@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WDRVM | الإدارة الصناعية الذكية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#101827;color:#eef3fa}
+header{background:#172a40;padding:20px;text-align:center;border-bottom:3px solid #16b8a5}
+header h1{margin:0;color:#36d6c1;font-size:26px}
+header p{color:#b6c8d8;margin:8px 0 0}
+.container{display:flex;min-height:calc(100vh - 90px)}
+nav{width:230px;background:#172335;padding:12px}
+nav button{display:block;width:100%;padding:14px;margin:5px 0;border:0;border-radius:8px;background:#24384f;color:white;text-align:right;font-size:15px;cursor:pointer}
+nav button.active,nav button:hover{background:#087e79}
+main{flex:1;padding:22px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h2{color:#39d5c1;margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}
+.card{background:#1d3046;padding:20px;border-radius:12px;border:1px solid #304760}
+.card span{color:#a9bdcf;font-size:14px}
+.card strong{display:block;font-size:27px;color:#39d5c1;margin-top:12px}
+.panel{background:#1b2c40;padding:20px;border-radius:12px;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #486078;border-radius:7px;background:#101d2d;color:white;font-size:15px}
+label{color:#c6d6e5}
+.action{background:#078d82;color:white;padding:12px 20px;border:0;border-radius:7px;cursor:pointer;font-size:15px}
+.action:hover{background:#0bb3a4}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:450px}
+th,td{padding:12px;border-bottom:1px solid #3a4e63;text-align:right}
+th{color:#39d5c1}
+.tablewrap{overflow-x:auto}
+.alert{background:#563d25;padding:15px;border-radius:8px;margin:10px 0}
+.good{color:#43d8a4}
+.muted{color:#9db1c5}
+@media(max-width:700px){
+.container{display:block}
+nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+nav button{font-size:13px;padding:12px}
+main{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WDRVM</h1>
+<p>نظام الإدارة الصناعية الذكية | شركة العنفات الريحية</p>
+</header>
+
+<div class="container">
+
+<nav>
+<button class="active" onclick="showPage('home',this)">🏭 لوحة القيادة</button>
+<button onclick="showPage('production',this)">⚙️ الإنتاج</button>
+<button onclick="showPage('maintenance',this)">🔧 الصيانة والأعطال</button>
+<button onclick="showPage('workers',this)">👷 العمال</button>
+<button onclick="showPage('purchases',this)">📦 المشتريات</button>
+<button onclick="showPage('inventory',this)">🏬 المخزون</button>
+<button onclick="showPage('energy',this)">⚡ الطاقة والهدر</button>
+<button onclick="showPage('reports',this)">📊 التقارير</button>
+<button onclick="showPage('ai',this)">🤖 التحليل الذكي</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<h2>لوحة قيادة المصنع</h2>
+<p class="muted">نظرة عامة على أداء المنشأة الصناعية</p>
+
+<div class="cards">
+<div class="card"><span>إنتاج اليوم</span><strong id="totalProduction">0</strong><small>وحدة</small></div>
+<div class="card"><span>الأعطال المسجلة</span><strong id="totalFaults">0</strong></div>
+<div class="card"><span>عدد العمال المسجلين</span><strong id="totalWorkers">0</strong></div>
+<div class="card"><span>مواد المخزون</span><strong id="totalStock">0</strong></div>
+</div>
+
+<div class="panel">
+<h3>حالة النظام</h3>
+<p class="good">● النظام يعمل محلياً</p>
+<p class="muted">البيانات محفوظة على هذا الجهاز.</p>
+</div>
+</section>
+
+<section id="production" class="page">
+<h2>إدارة الإنتاج</h2>
+<div class="panel">
+<label>تاريخ الإنتاج</label>
+<input type="date" id="prodDate">
+<label>اسم
