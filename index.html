@@ -2,85 +2,89 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WDRVM | الإدارة الصناعية الذكية</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WDRVM | الإدارة الصناعية الذكية 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#101827;color:#eef3fa}
-header{background:#172a40;padding:20px;text-align:center;border-bottom:3px solid #16b8a5}
-header h1{margin:0;color:#36d6c1;font-size:26px}
-header p{color:#b6c8d8;margin:8px 0 0}
-.container{display:flex;min-height:calc(100vh - 90px)}
-nav{width:230px;background:#172335;padding:12px}
-nav button{display:block;width:100%;padding:14px;margin:5px 0;border:0;border-radius:8px;background:#24384f;color:white;text-align:right;font-size:15px;cursor:pointer}
-nav button.active,nav button:hover{background:#087e79}
-main{flex:1;padding:22px;min-width:0}
+body{margin:0;background:#101827;color:#eef3fa;font-family:Tahoma,Arial}
+header{background:#172a40;padding:18px;text-align:center;border-bottom:3px solid #16b8a5}
+header h1{color:#39d5c1;margin:0}
+header p{color:#b6c8d8}
+.container{display:flex;min-height:85vh}
+nav{width:220px;background:#172335;padding:12px}
+nav button{display:block;width:100%;padding:13px;margin:5px 0;background:#24384f;color:white;border:0;border-radius:7px;text-align:right}
+nav button.active{background:#087e79}
+main{flex:1;padding:20px;min-width:0}
 .page{display:none}
 .page.active{display:block}
-h2{color:#39d5c1;margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}
-.card{background:#1d3046;padding:20px;border-radius:12px;border:1px solid #304760}
-.card span{color:#a9bdcf;font-size:14px}
-.card strong{display:block;font-size:27px;color:#39d5c1;margin-top:12px}
-.panel{background:#1b2c40;padding:20px;border-radius:12px;margin:15px 0}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #486078;border-radius:7px;background:#101d2d;color:white;font-size:15px}
+h2{color:#39d5c1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card,.panel{background:#1d3046;padding:17px;border-radius:10px;margin:12px 0}
+.card strong{display:block;font-size:27px;color:#39d5c1;margin-top:10px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#101d2d;color:white;border:1px solid #486078;border-radius:7px}
 label{color:#c6d6e5}
-.action{background:#078d82;color:white;padding:12px 20px;border:0;border-radius:7px;cursor:pointer;font-size:15px}
-.action:hover{background:#0bb3a4}
-table{width:100%;border-collapse:collapse;margin-top:15px;min-width:450px}
-th,td{padding:12px;border-bottom:1px solid #3a4e63;text-align:right}
+.action{background:#078d82;color:white;padding:12px 20px;border:0;border-radius:7px;margin:5px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{padding:10px;border-bottom:1px solid #40536a;text-align:right}
 th{color:#39d5c1}
 .tablewrap{overflow-x:auto}
-.alert{background:#563d25;padding:15px;border-radius:8px;margin:10px 0}
-.good{color:#43d8a4}
 .muted{color:#9db1c5}
+#login{max-width:430px;margin:50px auto;padding:25px;background:#1d3046;border-radius:12px}
+#app{display:none}
 @media(max-width:700px){
 .container{display:block}
-nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-nav button{font-size:13px;padding:12px}
-main{padding:13px}
+nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
+nav button{font-size:12px}
+main{padding:12px}
 }
 </style>
 </head>
 <body>
-
 <header>
 <h1>WDRVM</h1>
-<p>نظام الإدارة الصناعية الذكية | شركة العنفات الريحية</p>
-</header>
+<p>نظام الإدارة الصناعية الذكية | نموذج 2027</p>
+</header><div id="login">
+<h2>تسجيل الدخول إلى المصنع</h2>
+<label>البريد الإلكتروني</label>
+<input id="email" type="email">
+<label>كلمة المرور</label>
+<input id="password" type="password">
+<button class="action" onclick="signIn()">دخول</button>
+<button class="action" onclick="signUp()">إنشاء حساب</button>
+<p id="loginMsg"></p>
+</div>
 
+<div id="app">
 <div class="container">
-
 <nav>
-<button class="active" onclick="showPage('home',this)">🏭 لوحة القيادة</button>
-<button onclick="showPage('production',this)">⚙️ الإنتاج</button>
-<button onclick="showPage('maintenance',this)">🔧 الصيانة والأعطال</button>
-<button onclick="showPage('workers',this)">👷 العمال</button>
-<button onclick="showPage('purchases',this)">📦 المشتريات</button>
-<button onclick="showPage('inventory',this)">🏬 المخزون</button>
-<button onclick="showPage('energy',this)">⚡ الطاقة والهدر</button>
-<button onclick="showPage('reports',this)">📊 التقارير</button>
-<button onclick="showPage('ai',this)">🤖 التحليل الذكي</button>
+<button class="active" onclick="page('home',this)">🏭 لوحة القيادة</button>
+<button onclick="page('production',this)">⚙️ الإنتاج</button>
+<button onclick="page('maintenance',this)">🔧 الصيانة والأعطال</button>
+<button onclick="page('workers',this)">👷 العمال</button>
+<button onclick="page('purchases',this)">📦 المشتريات</button>
+<button onclick="page('inventory',this)">🏬 المخزون</button>
+<button onclick="page('energy',this)">⚡ الطاقة والهدر</button>
+<button onclick="page('reports',this)">📊 التقارير</button>
+<button onclick="page('ai',this)">🤖 التحليل الذكي</button>
+<button onclick="signOut()">تسجيل الخروج</button>
 </nav>
-
 <main>
 
 <section id="home" class="page active">
 <h2>لوحة قيادة المصنع</h2>
-<p class="muted">نظرة عامة على أداء المنشأة الصناعية</p>
-
 <div class="cards">
-<div class="card"><span>إنتاج اليوم</span><strong id="totalProduction">0</strong><small>وحدة</small></div>
-<div class="card"><span>الأعطال المسجلة</span><strong id="totalFaults">0</strong></div>
-<div class="card"><span>عدد العمال المسجلين</span><strong id="totalWorkers">0</strong></div>
-<div class="card"><span>مواد المخزون</span><strong id="totalStock">0</strong></div>
+<div class="card">إنتاج اليوم<strong id="prodCount">0</strong></div>
+<div class="card">الأعطال<strong id="faultCount">0</strong></div>
+<div class="card">العمال<strong id="workerCount">0</strong></div>
+<div class="card">المشتريات<strong id="purchaseCount">0</strong></div>
+<div class="card">المخزون<strong id="stockCount">0</strong></div>
 </div>
-
 <div class="panel">
 <h3>حالة النظام</h3>
-<p class="good">● النظام يعمل محلياً</p>
-<p class="muted">البيانات محفوظة على هذا الجهاز.</p>
+<p id="cloudStatus">جارٍ الاتصال بالسحابة...</p>
 </div>
+<button class="action" onclick="refreshAll()">تحديث البيانات</button>
 </section>
 
 <section id="production" class="page">
@@ -88,4 +92,269 @@ main{padding:13px}
 <div class="panel">
 <label>تاريخ الإنتاج</label>
 <input type="date" id="prodDate">
-<label>اسم
+<label>اسم المنتج</label>
+<input id="prodName">
+<label>الكمية المنتجة</label>
+<input type="number" id="prodQty">
+<label>الكمية المرفوضة</label>
+<input type="number" id="prodReject">
+<label>ملاحظات</label>
+<textarea id="prodNotes"></textarea>
+<button class="action" onclick="save('production',{date:val('prodDate'),name:val('prodName'),quantity:num('prodQty'),rejected:num('prodReject'),notes:val('prodNotes')})">حفظ الإنتاج</button>
+</div>
+</section>
+
+<section id="maintenance" class="page">
+<h2>الصيانة والأعطال</h2>
+<div class="panel">
+<label>اسم الآلة</label>
+<input id="machine">
+<label>نوع العطل</label>
+<input id="fault">
+<label>درجة الخطورة</label>
+<select id="severity">
+<option>منخفضة</option><option>متوسطة</option>
+<option>مرتفعة</option><option>حرجة</option>
+</select>
+<label>الإجراء المتخذ</label>
+<textarea id="repair"></textarea>
+<button class="action" onclick="save('maintenance',{machine:val('machine'),fault:val('fault'),severity:val('severity'),repair:val('repair')})">تسجيل العطل</button>
+</div>
+</section><section id="workers" class="page">
+<h2>إدارة العمال</h2>
+<div class="panel">
+<label>اسم العامل</label>
+<input id="workerName">
+<label>القسم</label>
+<input id="workerDept">
+<label>ساعات العمل</label>
+<input type="number" id="workerHours">
+<label>ملاحظات</label>
+<textarea id="workerNotes"></textarea>
+<button class="action" onclick="save('workers',{name:val('workerName'),department:val('workerDept'),hours:num('workerHours'),notes:val('workerNotes')})">حفظ العامل</button>
+</div>
+</section>
+
+<section id="purchases" class="page">
+<h2>المشتريات</h2>
+<div class="panel">
+<label>المادة</label>
+<input id="purchaseName">
+<label>المورد</label>
+<input id="supplier">
+<label>الكمية</label>
+<input type="number" id="purchaseQty">
+<label>التكلفة</label>
+<input type="number" id="purchaseCost">
+<button class="action" onclick="save('purchases',{name:val('purchaseName'),supplier:val('supplier'),quantity:num('purchaseQty'),cost:num('purchaseCost')})">حفظ المشتريات</button>
+</div>
+</section>
+
+<section id="inventory" class="page">
+<h2>إدارة المخزون</h2>
+<div class="panel">
+<label>اسم المادة</label>
+<input id="stockName">
+<label>الكمية المتوفرة</label>
+<input type="number" id="stockQty">
+<label>حد التنبيه الأدنى</label>
+<input type="number" id="stockMin">
+<label>الوحدة</label>
+<input id="stockUnit">
+<button class="action" onclick="save('inventory',{name:val('stockName'),quantity:num('stockQty'),minimum:num('stockMin'),unit:val('stockUnit')})">حفظ المخزون</button>
+</div>
+</section>
+
+<section id="energy" class="page">
+<h2>الطاقة والهدر</h2>
+<div class="panel">
+<label>الطاقة المستهلكة (كيلوواط)</label>
+<input type="number" id="energyUsed">
+<label>الإنتاج الكلي</label>
+<input type="number" id="energyProduction">
+<label>المواد الداخلة</label>
+<input type="number" id="rawMaterials">
+<label>الهدر الفعلي</label>
+<input type="number" id="waste">
+<button class="action" onclick="save('energy',{energy:num('energyUsed'),production:num('energyProduction'),materials:num('rawMaterials'),waste:num('waste')})">حفظ بيانات الطاقة والهدر</button>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h2>التقارير الصناعية</h2>
+<div class="panel">
+<button class="action" onclick="refreshAll()">تحديث التقارير</button>
+<button class="action" onclick="exportData()">تصدير JSON</button>
+<div id="reportArea"></div>
+</div>
+</section>
+
+<section id="ai" class="page">
+<h2>التحليل الذكي للمصنع</h2>
+<div class="panel">
+<p class="muted">تحليل بيانات الإنتاج والأعطال والهدر والمخزون.</p>
+<button class="action" onclick="analyze()">تحليل أداء المصنع</button>
+<div id="analysisResult"></div>
+</div>
+</section>
+
+</main>
+</div>
+</div><script>
+const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
+const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let records=[];
+let currentUser=null;
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value.trim();
+const num=id=>Number(el(id).value)||0;
+
+async function signIn(){
+const {data,error}=await db.auth.signInWithPassword({
+email:val('email'),password:val('password')
+});
+if(error){el('loginMsg').textContent=error.message;return}
+await startApp(data.user);
+}
+
+async function signUp(){
+const {data,error}=await db.auth.signUp({
+email:val('email'),password:val('password')
+});
+if(error){el('loginMsg').textContent=error.message;return}
+if(data.session)await startApp(data.user);
+else el('loginMsg').textContent='تحقق من بريدك الإلكتروني لتأكيد الحساب.';
+}
+
+async function signOut(){
+await db.auth.signOut();
+location.reload();
+}
+
+async function startApp(user){
+currentUser=user;
+el('login').style.display='none';
+el('app').style.display='block';
+await refreshAll();
+}
+
+function page(id,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+el(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+}
+
+async function save(category,data){
+if(!currentUser){alert('سجل الدخول أولاً');return}
+const {error}=await db.from('wdrvm_records').insert({
+user_id:currentUser.id,
+category:category,
+data:data
+});
+if(error){alert('فشل الحفظ: '+error.message);return}
+alert('تم الحفظ بنجاح في السحابة');
+await refreshAll();
+}
+
+async function refreshAll(){
+if(!currentUser)return;
+el('cloudStatus').textContent='جارٍ تحميل البيانات...';
+const {data,error}=await db.from('wdrvm_records')
+.select('*').order('created_at',{ascending:false});
+
+if(error){
+el('cloudStatus').textContent='خطأ: '+error.message;
+return;
+}
+
+records=data||[];
+el('cloudStatus').textContent='متصل بالسحابة وتم تحميل البيانات';
+updateDashboard();
+}
+
+function updateDashboard(){
+const count=c=>records.filter(r=>r.category===c).length;
+const today=new Date().toISOString().slice(0,10);
+
+el('prodCount').textContent=records.filter(r=>
+r.category==='production'&&r.data.date===today
+).reduce((s,r)=>s+(Number(r.data.quantity)||0),0);
+
+el('faultCount').textContent=count('maintenance');
+el('workerCount').textContent=count('workers');
+el('purchaseCount').textContent=count('purchases');
+el('stockCount').textContent=count('inventory');
+
+el('reportArea').innerHTML=
+'<p>إجمالي السجلات: '+records.length+'</p>'+
+'<p>الإنتاج: '+count('production')+'</p>'+
+'<p>الأعطال: '+count('maintenance')+'</p>'+
+'<p>المشتريات: '+count('purchases')+'</p>'+
+'<p>المخزون: '+count('inventory')+'</p>';
+}
+
+function exportData(){
+const blob=new Blob(
+[JSON.stringify(records,null,2)],
+{type:'application/json'}
+);
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='WDRVM-Report.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function analyze(){
+let faults=records.filter(r=>r.category==='maintenance');
+let energy=records.filter(r=>r.category==='energy');
+let stock=records.filter(r=>r.category==='inventory');
+
+let html='<h3>نتائج التحليل الصناعي</h3>';
+
+if(!records.length){
+html+='<p>لا توجد بيانات كافية للتحليل.</p>';
+}else{
+html+='<p>إجمالي سجلات الإنتاج: '+records.filter(r=>r.category==='production').length+'</p>';
+html+='<p>عدد الأعطال: '+faults.length+'</p>';
+
+if(faults.some(r=>r.data.severity==='حرجة')){
+html+='<p>⚠️ توجد أعطال حرجة تحتاج إلى تقييم فني عاجل.</p>';
+}
+
+if(energy.length){
+let e=energy[0].data;
+let rate=e.materials>0?e.waste/e.materials*100:0;
+html+='<p>نسبة الهدر: '+rate.toFixed(2)+'%</p>';
+if(rate>5)html+='<p>يوصى بمراجعة أسباب ارتفاع الهدر.</p>';
+}
+
+stock.forEach(r=>{
+if(r.data.quantity<=r.data.minimum){
+html+='<p>⚠️ المخزون منخفض: '+r.data.name+'</p>';
+}
+});
+
+html+='<p>التحليل أولي ويعتمد على البيانات المسجلة.</p>';
+}
+
+el('analysisResult').innerHTML=html;
+}
+
+db.auth.getSession().then(({data,error})=>{
+if(data&&data.session){
+startApp(data.session.user);
+}
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_OUT'){
+location.reload();
+}
+});
+</script>
+</body>
+</html>
