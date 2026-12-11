@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WDRVM 2027 | الإدارة الصناعية الذكية</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#eef2f6;
+color:#1e293b;
+}
+header{
+background:#102a43;
+color:white;
+padding:20px;
+text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{color:#b9d5ea}
+nav{
+display:flex;
+flex-wrap:wrap;
+background:#173f5f;
+justify-content:center;
+}
+nav button{
+border:0;
+padding:14px;
+background:transparent;
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+nav button:hover{background:#087e8b}
+main{padding:18px;max-width:1100px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:12px;
+}
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 2px 8px #0001;
+}
+.card strong{
+display:block;
+font-size:26px;
+color:#087e8b;
+margin-top:10px;
+}
+h2{color:#173f5f}
+input,select,textarea{
+width:100%;
+padding:12px;
+margin:7px 0;
+border:1px solid #ccd5df;
+border-radius:7px;
+font-size:15px;
+}
+.action{
+background:#087e8b;
+color:white;
+border:0;
+padding:12px 20px;
+border-radius:7px;
+cursor:pointer;
+}
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+margin-top:15px;
+}
+td,th{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+th{background:#173f5f;color:white}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WDRVM</h1>
+<p>نظام الإدارة الصناعية الذكية 2027</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">الرئيسية</button>
+<button onclick="showPage('production')">الإنتاج</button>
+<button onclick="showPage('machines')">الآلات</button>
+<button onclick="showPage('workers')">العمال</button>
+<button onclick="showPage('maintenance')">الصيانة</button>
+<button onclick="showPage('warehouse')">المخزون</button>
+<button onclick="showPage('reports')">التقارير</button>
+<button onclick="showPage('ai')">الذكاء الاصطناعي</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<h2>لوحة قيادة المصنع</h2>
+<div class="cards">
+<div class="card">إنتاج اليوم<strong id="totalProduction">0</strong></div>
+<div class="card">الأعطال<strong id="totalFaults">0</strong></div>
+<div class="card">عدد العمال<strong id="totalWorkers">0</strong></div>
+<div class="card">الآلات<strong id="totalMachines">0</strong></div>
+</div>
+</section><section id="production" class="page">
+<h2>إدارة الإنتاج</h2>
+<input id="productName" placeholder="اسم المنتج">
+<input id="productionQty" type="number" placeholder="الكمية المنتجة">
+<input id="productionWaste" type="number" placeholder="كمية الهدر">
+<button class="action" onclick="addProduction()">حفظ الإنتاج</button>
+<table>
+<thead><tr><th>المنتج</th><th>الإنتاج</th><th>الهدر</th></tr></thead>
+<tbody id="productionTable"></tbody>
+</table>
+</section>
+
+<section id="machines" class="page">
+<h2>إدارة الآلات</h2>
+<input id="machineName" placeholder="اسم الآلة">
+<select id="machineStatus">
+<option>تعمل</option>
+<option>متوقفة</option>
+<option>تحتاج صيانة</option>
+</select>
+<button class="action" onclick="addMachine()">إضافة آلة</button>
+<table><tbody id="machineTable"></tbody></table>
+</section>
+
+<section id="workers" class="page">
+<h2>إدارة العمال</h2>
+<input id="workerName" placeholder="اسم العامل">
+<input id="workerJob" placeholder="الاختصاص">
+<input id="workerHours" type="number" placeholder="ساعات العمل">
+<button class="action" onclick="addWorker()">إضافة عامل</button>
+<table><tbody id="workerTable"></tbody></table>
+</section>
+
+<section id="maintenance" class="page">
+<h2>الصيانة والأعطال</h2>
+<input id="faultMachine" placeholder="اسم الآلة">
+<textarea id="faultDescription" placeholder="وصف العطل"></textarea>
+<select id="faultPriority">
+<option>عادي</option>
+<option>متوسط</option>
+<option>عاجل</option>
+</select>
+<button class="action" onclick="addFault()">تسجيل العطل</button>
+<table><tbody id="faultTable"></tbody></table>
+</section>
+
+<section id="warehouse" class="page">
+<h2>المشتريات والمخزون</h2>
+<input id="materialName" placeholder="اسم المادة الأولية">
+<input id="materialQty" type="number" placeholder="الكمية">
+<input id="materialPrice" type="number" placeholder="سعر الوحدة">
+<button class="action" onclick="addMaterial()">إضافة للمخزون</button>
+<table><tbody id="materialTable"></tbody></table>
+</section>
+
+<section id="reports" class="page">
+<h2>التقارير الصناعية</h2>
+<button class="action" onclick="exportData()">تصدير تقرير JSON</button>
+<button class="action" onclick="window.print()">طباعة التقرير</button>
+<div id="reportContent"></div>
+</section>
+
+<section id="ai" class="page">
+<h2>المحلل الصناعي الذكي</h2>
+<textarea id="aiProblem" placeholder="اكتب المشكلة الصناعية بالتفصيل: الإنتاج، الهدر، الأعطال، العمال، الطاقة..."></textarea>
+<button class="action" onclick="analyzeProblem()">تحليل المشكلة</button>
+<div class="card" id="aiResult">نتائج التحليل ستظهر هنا.</div>
+</section></main>
+
+<script>
+let production=JSON.parse(localStorage.getItem("production")||"[]");
+let machines=JSON.parse(localStorage.getItem("machines")||"[]");
+let workers=JSON.parse(localStorage.getItem("workers")||"[]");
+let faults=JSON.parse(localStorage.getItem("faults")||"[]");
+let materials=JSON.parse(localStorage.getItem("materials")||"[]");
+
+function save(){
+localStorage.setItem("production",JSON.stringify(production));
+localStorage.setItem("machines",JSON.stringify(machines));
+localStorage.setItem("workers",JSON.stringify(workers));
+localStorage.setItem("faults",JSON.stringify(faults));
+localStorage.setItem("materials",JSON.stringify(materials));
+update();
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function addProduction(){
+production.push({
+name:productName.value,
+qty:+productionQty.value,
+waste:+productionWaste.value
+});
+save();
+productName.value="";
+productionQty.value="";
+productionWaste.value="";
+}
+
+function addMachine(){
+machines.push({name:machineName.value,status:machineStatus.value});
+save();
+machineName.value="";
+}
+
+function addWorker(){
+workers.push({
+name:workerName.value,
+job:workerJob.value,
+hours:+workerHours.value
+});
+save();
+workerName.value="";
+workerJob.value="";
+workerHours.value="";
+}
+
+function addFault(){
+faults.push({
+machine:faultMachine.value,
+description:faultDescription.value,
+priority:faultPriority.value
+});
+save();
+faultMachine.value="";
+faultDescription.value="";
+}
+
+function addMaterial(){
+materials.push({
+name:materialName.value,
+qty:+materialQty.value,
+price:+materialPrice.value
+});
+save();
+materialName.value="";
+materialQty.value="";
+materialPrice.value="";
+}
+
+function update(){
+totalProduction.textContent=production.reduce((s,x)=>s+x.qty,0);
+totalFaults.textContent=faults.length;
+totalWorkers.textContent=workers.length;
+totalMachines.textContent=machines.length;
+
+productionTable.innerHTML=production.map(x=>
+`<tr><td>${x.name}</td><td>${x.qty}</td><td>${x.waste}</td></tr>`).join("");
+
+machineTable.innerHTML=machines.map(x=>
+`<tr><td>${x.name}</td><td>${x.status}</td></tr>`).join("");
+
+workerTable.innerHTML=workers.map(x=>
+`<tr><td>${x.name}</td><td>${x.job}</td><td>${x.hours}</td></tr>`).join("");
+
+faultTable.innerHTML=faults.map(x=>
+`<tr><td>${x.machine}</td><td>${x.description}</td><td>${x.priority}</td></tr>`).join("");
+
+materialTable.innerHTML=materials.map(x=>
+`<tr><td>${x.name}</td><td>${x.qty}</td><td>${x.price}</td></tr>`).join("");
+
+reportContent.innerHTML="إجمالي الإنتاج: "+totalProduction.textContent+
+" | الأعطال: "+faults.length+
+" | العمال: "+workers.length+
+" | الآلات: "+machines.length;
+}
+
+function exportData(){
+let data={production,machines,workers,faults,materials};
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="WDRVM-Report.json";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function analyzeProblem(){
+let problem=aiProblem.value.trim();
+if(!problem){
+aiResult.textContent="يرجى كتابة المشكلة أولاً.";
+return;
+}
+let suggestions=[];
+if(problem.includes("هدر")) suggestions.push("تحليل أسباب الهدر وفحص المواد الأولية وضبط الآلات.");
+if(problem.includes("عطل")) suggestions.push("فحص الآلة وتسجيل سبب العطل وزمن التوقف.");
+if(problem.includes("إنتاج")) suggestions.push("مقارنة الإنتاج الفعلي بالخطة الإنتاجية.");
+if(problem.includes("عامل")) suggestions.push("مراجعة توزيع العمال وساعات العمل.");
+if(problem.includes("طاقة")) suggestions.push("مراجعة استهلاك الطاقة لكل وحدة منتجة.");
+if(!suggestions.length) suggestions.push("اجمع بيانات الإنتاج والمواد والعمال والآلات قبل اتخاذ القرار.");
+aiResult.textContent=suggestions.join(" ");
+}
+
+update();
+</script>
+</body>
+</html>
