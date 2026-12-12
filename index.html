@@ -61,8 +61,13 @@ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function num(v){let n=Number(v);return Number.isFinite(n)?n:0}
 function fmt(v){return num(v).toLocaleString('ar',{maximumFractionDigits:2})}
 function showAuth(msg=''){el('authMsg').textContent=msg}
-async function login(){let email=el('email').value.trim(),password=el('password').value;if(!email||!password){showAuth('أدخل البريد الإلكتروني وكلمة المرور.');return}showAuth('جارٍ تسجيل الدخول...');let {data,error}=await db.auth.signInWithPassword({email,password});if(error){showAuth(error.message);return}await startApp(data.user)}
-async function signup(){let email=el('email').value.trim(),password=el('password').value;if(!email||password.length<8){showAuth('أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}showAuth('جارٍ إنشاء الحساب...');let {data,error}=await db.auth.signUp({email,password});if(error){showAuth(error.message);return}if(data.session)await startApp(data.user);else showAuth('تم إنشاء الطلب. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.')}
+async function login(){
+showAuth('جارٍ الدخول إلى النظام...');
+const {data,error}=await db.auth.signInAnonymously();
+if(error){showAuth('خطأ في الدخول: '+error.message);return}
+await startApp(data.user);
+}
+  async function signup(){let email=el('email').value.trim(),password=el('password').value;if(!email||password.length<8){showAuth('أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}showAuth('جارٍ إنشاء الحساب...');let {data,error}=await db.auth.signUp({email,password});if(error){showAuth(error.message);return}if(data.session)await startApp(data.user);else showAuth('تم إنشاء الطلب. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.')}
 async function logout(){await db.auth.signOut();currentUser=null;el('appView').classList.add('hidden');el('userBar').classList.add('hidden');el('authView').classList.remove('hidden')}
 async function startApp(user){currentUser=user;el('authView').classList.add('hidden');el('appView').classList.remove('hidden');el('userBar').classList.remove('hidden');el('userEmail').textContent=user.email||'';buildTabs();await refreshAll()}
 db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session.user)});
