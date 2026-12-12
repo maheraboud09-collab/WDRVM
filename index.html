@@ -113,17 +113,42 @@ async function save(e){
 }
 function total(cat,key){return records.filter(r=>!cat||r.category===cat).reduce((s,r)=>s+(Number(r.data?.[key])||0),0)}
 function renderAll(){
- const sales=total('sales','amount'),salesCost=total('sales','cost');
- const expenses=total('expenses','amount')+total('maintenance','cost')+total('energy','cost')+total('workers','cost');
+ const sales=total('sales','amount');
+ const salesCost=total('sales','cost');
+ const operatingExpenses=total('expenses','amount');
+ const supportCosts=
+  total('maintenance','cost')+
+  total('energy','cost')+
+  total('workers','cost');
+
+ const expenses=operatingExpenses+supportCosts;
  const profit=sales-salesCost-expenses;
- const metrics=[['عدد السجلات',records.length],['إجمالي المبيعات',sales],['تكلفة المبيعات',salesCost],['المصاريف المسجلة',expenses],['صافي الربح التقديري',profit],['قيمة المخزون',records.filter(r=>r.category==='inventory').reduce((s,r)=>s+(Number(r.data?.quantity)||0)*(Number(r.data?.cost)||0),0)]];
- $('stats').innerHTML=metrics.map(([k,v])=>`<div class="stat"><span class="muted">${esc(k)}</span><b class="${typeof v==='number'&&v<0?'bad':'good'}">${fmt(v)}</b></div>`).join('');
- const notes=[];if(profit<0&&sales>0)notes.push('صافي النتيجة المسجلة سالب؛ راجع التكاليف والمصاريف.');
- const low=records.filter(r=>r.category==='inventory'&&Number(r.data?.quantity)<=Number(r.data?.min||0));if(low.length)notes.push(`يوجد ${low.length} صنف عند حد إعادة الطلب أو دونه.`);
- const critical=records.filter(r=>r.category==='maintenance'&&/حرج/.test(r.data?.priority||'')&&r.data?.status!=='مكتمل');if(critical.length)notes.push(`يوجد ${critical.length} عطل يحتاج متابعة عاجلة.`);
- $('insights').innerHTML=notes.length?notes.map(n=>`<p>• ${esc(n)}</p>`).join(''):'لا توجد تنبيهات آلية حالياً. دقة التحليل تعتمد على اكتمال البيانات المدخلة.';
- renderRows();$('reportBody').innerHTML=`<p>المبيعات: <b>${fmt(sales)}</b></p><p>تكلفة المبيعات: <b>${fmt(salesCost)}</b></p><p>المصاريف المسجلة: <b>${fmt(expenses)}</b></p><p>صافي الربح التقديري: <b class="${profit<0?'bad':'good'}">${fmt(profit)}</b></p><p>عدد السجلات: <b>${records.length}</b></p><p class="muted">التقارير تقديرية وتعتمد على صحة واكتمال البيانات؛ لا تمثل تدقيقاً محاسبياً مستقلاً.</p>`;
-}
+ const purchases=total('purchases','amount');
+ const investments=total('investments','amount');
+ const productionQty=total('production','quantity');
+ const soldQty=total('sales','quantity');
+
+ const inventoryValue=records
+  .filter(r=>r.category==='inventory')
+  .reduce((s,r)=>s+
+   (Number(r.data?.quantity)||0)*
+   (Number(r.data?.cost)||0),0);
+
+ const metrics=[
+  ['عدد السجلات',records.length],
+  ['كمية الإنتاج',productionQty],
+  ['كمية المبيعات',soldQty],
+  ['إجمالي المبيعات',sales],
+  ['تكلفة البضاعة المباعة',salesCost],
+  ['المصاريف التشغيلية',expenses],
+  ['صافي الربح التقديري',profit],
+  ['قيمة المخزون التقديرية',inventoryValue]
+ ];
+
+ $('stats').innerHTML=metrics.map(([k,v])=>
+  `<div class="stat">
+   <span class="muted">${esc(k)}</span>
+   <b class="${v<0?'bad':'
 function renderRows(){
  const f=$('filter').value;const list=records.filter(r=>f==='all'||r.category===f);
  $('recordRows').innerHTML=list.map(r=>{const d=r.data||{};return `<tr><td>${esc(d.date||r.created_at?.slice(0,10)||'')}</td><td>${esc(categories[r.category]||r.category)}</td><td>${esc(d.title||'')}</td><td>${fmt(d.quantity)}</td><td>${fmt(d.amount)}</td><td>${esc(d.status||'مسجل')}</td></tr>`}).join('')||'<tr><td colspan="6">لا توجد سجلات مطابقة.</td></tr>';
