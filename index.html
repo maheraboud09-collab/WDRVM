@@ -52,7 +52,7 @@ const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const $=id=>document.getElementById(id);
 const categories={production:'الإنتاج',maintenance:'الصيانة',inventory:'المخزون',sales:'المبيعات',expenses:'المصاريف',purchases:'المشتريات',investments:'الاستثمارات',workers:'الموارد البشرية',energy:'الطاقة'};
-let db=null,user=null,records=[],busy=false;
+let db=null,user=null,orgId=null,records=[],busy=false;
 const fmt=n=>(Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(id,msg){$(id).textContent=msg}
@@ -63,8 +63,12 @@ function initSupabase(){
 }
 async function enter(u){
  if(!u)throw Error('لم يتم العثور على حساب دخول صالح.');
- user=u;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userBar').classList.remove('hidden');
- $('userLabel').textContent='جلسة محفوظة';await loadRecords();
+ user=u;
+ const {data:org,error:orgError}=await db.rpc('wdrvm_bootstrap_org',{p_name:'مصنعي'});
+ if(orgError)throw orgError;
+ orgId=org;
+ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userBar').classList.remove('hidden');
+ $('userLabel').textContent='مساحة المصنع';await loadRecords();
 }
 async function login(){
  if(busy)return;setBusy(true);say('authMsg','جارٍ استعادة جلسة الدخول...');
@@ -80,7 +84,7 @@ async function login(){
 async function loadRecords(){
  if(!user)return;say('connectionNote','جارٍ تحميل السجلات الخاصة بجلسة هذا الجهاز...');
  try{
-  const {data,error}=await db.from('wdrvm_records').select('id,user_id,category,data,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(2000);
+  const {data,error}=await db.from('wdrvm_records').select('id,user_id,org_id,category,data,created_at').eq('org_id',orgId).order('created_at',{ascending:false}).limit(2000);
   if(error)throw error;records=data||[];say('connectionNote',`متصل بنجاح — ${records.length} سجل في حساب الدخول الحالي.`);
   renderAll();
  }catch(e){say('connectionNote','تعذر تحميل السجلات: '+e.message+' | تحقق من وجود الجدول وسياسة SELECT للمستخدم المسجل.');}
@@ -104,7 +108,7 @@ async function save(e){
  const data={title,quantity,amount,cost,date,status:$('status').value,notes:$('notes').value.trim()};
  setBusy(true);say('saveMsg','جارٍ حفظ السجل...');
  try{
-  const {error}=await db.from('wdrvm_records').insert({user_id:user.id,category,data});
+  const {error}=await db.from('wdrvm_records').insert({user_id:user.id,org_id:orgId,category,data});
   if(error)throw error;
   $('recordForm').reset();$('date').value=new Date().toISOString().slice(0,10);
   say('saveMsg','تم حفظ السجل. جارٍ تحديث لوحة البيانات...');await loadRecords();
