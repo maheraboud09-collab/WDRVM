@@ -211,19 +211,30 @@ let currentUser=null;
 const el=id=>document.getElementById(id);
 const val=id=>el(id).value.trim();
 const num=id=>Number(el(id).value)||0;
-
 async function signIn(){
-const {data,error}=await db.auth.signInWithPassword({
-email:val('email'),password:val('password')
-});
+const email=val('email'),password=el('password').value;
+if(!email||!password){el('loginMsg').textContent='أدخل البريد وكلمة المرور.';return}
+el('loginMsg').textContent='جارٍ التحقق...';
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error){el('loginMsg').textContent=error.message;return}
 await startApp(data.user);
+}catch(e){el('loginMsg').textContent=e.message}
 }
 
 async function signUp(){
-const {data,error}=await db.auth.signUp({
-email:val('email'),password:val('password')
-});
+const email=val('email'),password=el('password').value;
+if(!email||!password){el('loginMsg').textContent='أدخل البريد وكلمة المرور.';return}
+if(password.length<6){el('loginMsg').textContent='كلمة المرور 6 أحرف على الأقل.';return}
+el('loginMsg').textContent='جارٍ إنشاء الحساب...';
+try{
+const {data,error}=await db.auth.signUp({email,password});
+if(error){el('loginMsg').textContent=error.message;return}
+if(data.session)await startApp(data.user);
+else el('loginMsg').textContent='تم إنشاء الحساب. تحقق من بريدك لتأكيده.';
+}catch(e){el('loginMsg').textContent=e.message}
+}
+
 if(error){el('loginMsg').textContent=error.message;return}
 if(data.session)await startApp(data.user);
 else el('loginMsg').textContent='تحقق من بريدك الإلكتروني لتأكيد الحساب.';
