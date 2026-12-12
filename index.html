@@ -23,9 +23,12 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:11px;bor
 <body>
 <header><div><h1>WDRVM 2027</h1><small>نظام الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userEmail" class="muted"></span> <button class="secondary" onclick="logout()">خروج</button></div></header>
 <main id="authView" class="wrap auth card">
-<h2>تسجيل الدخول إلى النظام</h2><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
-<div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="password" type="password" autocomplete="current-password"></div>
-<div class="actions"><button onclick="login()">دخول</button><button class="secondary" onclick="signup()">إنشاء حساب</button></div><div id="authMsg" class="msg"></div>
+<h2>الدخول إلى نظام WDRVM</h2>
+<p class="muted">دخول مباشر وآمن إلى النظام الصناعي الذكي</p>
+<div class="actions">
+<button onclick="login()">دخول إلى النظام</button>
+</div>
+<div id="authMsg" class="msg"></div>
 </main>
 <main id="appView" class="wrap hidden">
 <div class="notice" id="connectionNote">متصل بقاعدة البيانات عند نجاح تسجيل الدخول. احفظ بياناتك بانتظام وصدّر نسخة احتياطية.</div>
