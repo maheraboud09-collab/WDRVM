@@ -28,6 +28,7 @@ footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
 </style></head>
 <body>
 <header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div class="badge">ENTERPRISE • CONTROL CENTER</div></header>
+<div id="cloudStatus" style="margin:12px 18px;padding:12px;border:1px solid #29415f;border-radius:10px;background:#10233d;color:#ffc766">جارٍ تهيئة الاتصال السحابي…</div>
 <nav id="nav">
 <button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="admin">إدارة المنشأة</button>
 </nav>
@@ -53,7 +54,42 @@ footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
 <section id="ai" class="page"><h2>المحلل الصناعي المساعد</h2><div class="note">تحليل إرشادي محلي يعتمد على البيانات والكلمات المدخلة؛ لا يتصل حالياً بنموذج ذكاء اصطناعي خارجي ولا يستبدل قرار المهندس.</div><div class="box"><label>صف المشكلة أو الهدف</label><textarea id="aiProblem" placeholder="مثال: ارتفاع الهدر وتوقف آلة الإنتاج..."></textarea><button class="btn primary" onclick="analyzeProblem()">تحليل المؤشرات وإظهار توصيات</button><div id="aiResult" class="note">ستظهر النتائج هنا.</div></div></section>
 <section id="admin" class="page"><h2>إدارة المنشأة وإعدادات النظام</h2><div class="box layout"><div><label>اسم المصنع / المنشأة</label><input id="factoryName" placeholder="اسم المنشأة"><label>رمز المنشأة</label><input id="factoryCode" placeholder="FACTORY-001"></div><div><label>العملة المعروضة</label><input id="currency" placeholder="ليرة سورية / USD"><label>ملاحظات المنشأة</label><textarea id="factoryNotes" placeholder="بيانات إضافية"></textarea></div></div><button class="btn primary" onclick="saveSettings()">حفظ إعدادات المنشأة</button><div class="note warn">إدارة عدة مصانع، صلاحيات المستخدمين، الاشتراكات والفوترة تحتاج خادماً موثوقاً ومصادقة وقواعد بيانات وسياسات وصول. هذه النسخة تحفظ البيانات محلياً في المتصفح ولا تنشئ اشتراكات أو حماية متعددة المستخدمين بعد.</div><div class="box"><h3>حالة التخزين</h3><div id="storageStatus" class="muted">التخزين المحلي لهذا المتصفح.</div></div></section>
 </main><footer>WDRVM 2027 • Industrial Management Platform • البيانات محلية على هذا الجهاز ما لم يتم ربط خدمة سحابية.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
+const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cloudUser=null, cloudOrg=null, cloudBusy=false;
+const cloudMessage=(msg,ok=false)=>{const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=ok?'#48d597':'#ffc766'}};
+async function initCloud(){
+ try{
+  let {data:{session},error}=await supabaseClient.auth.getSession(); if(error)throw error;
+  if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
+  cloudUser=session.user;
+  const boot=await supabaseClient.rpc('wdrvm_bootstrap_org',{p_name:settings.name||'مصنعي'});if(boot.error)throw boot.error;
+  cloudOrg=boot.data;
+  const loaded=await supabaseClient.from('wdrvm_records').select('id,category,data').eq('org_id',cloudOrg);
+  if(loaded.error)throw loaded.error;
+  for(const row of loaded.data||[]){if(keys.includes(row.category)&&Array.isArray(row.data))db[row.category]=row.data;}
+  keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));
+  cloudMessage('متصل بالسحابة — بيانات المصنع محفوظة على Supabase',true);render();
+  await syncCloud();
+ }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
+}
+async function syncCloud(){
+ if(!cloudUser||!cloudOrg||cloudBusy)return;cloudBusy=true;
+ try{
+  for(const k of keys){
+   const found=await supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle();
+   if(found.error)throw found.error;
+   const payload={user_id:cloudUser.id,org_id:cloudOrg,category:k,data:db[k]};
+   const saved=found.data?await supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):await supabaseClient.from('wdrvm_records').insert(payload);
+   if(saved.error)throw saved.error;
+  }
+  cloudMessage('متصل بالسحابة — تمت مزامنة بيانات المصنع',true);
+ }catch(e){cloudMessage('تعذر حفظ التغييرات سحابياً: '+(e.message||e));}
+ finally{cloudBusy=false;}
+}
 const keys=['production','machines','workers','faults','materials','quality','orders','finance','energy'];
 const defaults={production:[],machines:[],workers:[],faults:[],materials:[],quality:[],orders:[],finance:[],energy:[]};
 let db={};keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem(k)||'null')||defaults[k]}catch(e){db[k]=defaults[k]}});
@@ -61,7 +97,7 @@ let settings={};try{settings=JSON.parse(localStorage.getItem('wdrvm_settings')||
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(v)||0, today=()=>new Date().toISOString().slice(0,10);
-function persist(){keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));render()}
+function persist(){keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));render();syncCloud()}
 function rowDelete(key,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;db[key].splice(i,1);persist()}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
@@ -103,5 +139,5 @@ function importData(){let f=$('importFile').files[0];if(!f)return alert('اخت�
 function saveSettings(){settings={name:$('factoryName').value,code:$('factoryCode').value,currency:$('currency').value,notes:$('factoryNotes').value};localStorage.setItem('wdrvm_settings',JSON.stringify(settings));alert('تم حفظ إعدادات المنشأة')}
 function analyzeProblem(){let p=$('aiProblem').value.trim();if(!p)return $('aiResult').textContent='اكتب المشكلة أولاً.';let out=[];let prod=db.production.reduce((s,x)=>s+num(x.qty),0),waste=db.production.reduce((s,x)=>s+num(x.waste),0);if(/هدر|فاقد/.test(p)||waste>0)out.push('الهدر المسجل: '+waste+' من إنتاج '+prod+'. راجع أسباب الفاقد حسب خط الإنتاج والوردية والمواد.');if(/عطل|توقف|آلة/.test(p)||db.faults.some(x=>x.status!=='تم الإصلاح'))out.push('الأعطال غير المغلقة: '+db.faults.filter(x=>x.status!=='تم الإصلاح').length+'. رتّب المعالجة حسب الأولوية وسجّل سبب العطل وزمن التوقف.');if(/مخزون|مواد|مستودع/.test(p)||db.materials.some(x=>num(x.qty)<=num(x.min)))out.push('المواد عند حد إعادة الطلب أو أقل: '+db.materials.filter(x=>num(x.qty)<=num(x.min)).map(x=>x.name).join('، ')+'.');if(/طاقة|كهرباء/.test(p))out.push('إجمالي الاستهلاك المسجل: '+db.energy.reduce((s,x)=>s+num(x.qty),0)+' kWh. قارن الاستهلاك بوحدات الإنتاج للفترة نفسها.');if(/جودة|مطابقة|رفض/.test(p))out.push('متوسط المطابقة المسجل: '+(db.quality.length?(db.quality.reduce((s,x)=>s+num(x.passed),0)/Math.max(1,db.quality.reduce((s,x)=>s+num(x.checked),0))*100).toFixed(1)+'%':'لا توجد سجلات فحص')+'.');if(!out.length)out.push('ابدأ بتحديد المؤشر المتأثر، ثم اجمع بيانات الإنتاج والجودة والصيانة والمواد والطاقة للفترة نفسها قبل اعتماد أي قرار.');$('aiResult').innerHTML=out.map(x=>'• '+esc(x)).join('<br>')}
 if(settings.name)$('factoryName').value=settings.name;if(settings.code)$('factoryCode').value=settings.code;if(settings.currency)$('currency').value=settings.currency;if(settings.notes)$('factoryNotes').value=settings.notes;
-['productionDate','finDate','energyDate'].forEach(id=>$(id).value=today());render();
+['productionDate','finDate','energyDate'].forEach(id=>$(id).value=today());render();initCloud();
 </script></body></html>
