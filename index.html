@@ -1,372 +1,80 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WDRVM | الإدارة الصناعية الذكية 2027</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WDRVM 2027 | الإدارة الصناعية الذكية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#eef3fa;font-family:Tahoma,Arial}
-header{background:#172a40;padding:18px;text-align:center;border-bottom:3px solid #16b8a5}
-header h1{color:#39d5c1;margin:0}
-header p{color:#b6c8d8}
-.container{display:flex;min-height:85vh}
-nav{width:220px;background:#172335;padding:12px}
-nav button{display:block;width:100%;padding:13px;margin:5px 0;background:#24384f;color:white;border:0;border-radius:7px;text-align:right}
-nav button.active{background:#087e79}
-main{flex:1;padding:20px;min-width:0}
-.page{display:none}
-.page.active{display:block}
-h2{color:#39d5c1}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.card,.panel{background:#1d3046;padding:17px;border-radius:10px;margin:12px 0}
-.card strong{display:block;font-size:27px;color:#39d5c1;margin-top:10px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#101d2d;color:white;border:1px solid #486078;border-radius:7px}
-label{color:#c6d6e5}
-.action{background:#078d82;color:white;padding:12px 20px;border:0;border-radius:7px;margin:5px;cursor:pointer}
-table{width:100%;border-collapse:collapse;min-width:500px}
-td,th{padding:10px;border-bottom:1px solid #40536a;text-align:right}
-th{color:#39d5c1}
-.tablewrap{overflow-x:auto}
-.muted{color:#9db1c5}
-#login{max-width:430px;margin:50px auto;padding:25px;background:#1d3046;border-radius:12px}
-#app{display:none}
-@media(max-width:700px){
-.container{display:block}
-nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
-nav button{font-size:12px}
-main{padding:12px}
-}
-</style>
-</head>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#2b3b55;--text:#eef4ff;--muted:#a9b8ce;--accent:#36c6a0;--blue:#5aa7ff;--red:#ff6b78;--gold:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#09111e,#111d30);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:18px 4%;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b1424}
+h1{font-size:22px;margin:0}header small{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#06241c;font-weight:bold;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#5b2631;color:#fff}
+.wrap{max-width:1250px;margin:22px auto;padding:0 14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #0002}
+.auth{max-width:440px;margin:8vh auto}.auth h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0d1727;color:var(--text);font:inherit}textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}.msg{margin-top:12px;color:var(--gold);line-height:1.6}.hidden{display:none!important}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line)}nav button.active{background:var(--accent);color:#06241c}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px}.stat b{display:block;font-size:23px;margin-top:8px}.muted{color:var(--muted)}.good{color:var(--accent)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{color:var(--muted)}.tablebox{overflow:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.notice{padding:12px;border-radius:10px;background:#182b3d;color:#c9dcf4;line-height:1.7}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#243a52;color:#cfe3ff;font-size:12px}
+@media(max-width:600px){header{padding:15px}.wrap{margin:14px auto}.card{padding:14px}h1{font-size:18px}}
+</style></head>
 <body>
-<header>
-<h1>WDRVM</h1>
-<p>نظام الإدارة الصناعية الذكية | نموذج 2027</p>
-</header><div id="login">
-<h2>تسجيل الدخول إلى المصنع</h2>
-<label>البريد الإلكتروني</label>
-<input id="email" type="email">
-<label>كلمة المرور</label>
-<input id="password" type="password">
-<button class="action" onclick="signIn()">دخول</button>
-<button class="action" onclick="signUp()">إنشاء حساب</button>
-<p id="loginMsg"></p>
-</div>
-
-<div id="app">
-<div class="container">
-<nav>
-<button class="active" onclick="page('home',this)">🏭 لوحة القيادة</button>
-<button onclick="page('production',this)">⚙️ الإنتاج</button>
-<button onclick="page('maintenance',this)">🔧 الصيانة والأعطال</button>
-<button onclick="page('workers',this)">👷 العمال</button>
-<button onclick="page('purchases',this)">📦 المشتريات</button>
-<button onclick="page('inventory',this)">🏬 المخزون</button>
-<button onclick="page('energy',this)">⚡ الطاقة والهدر</button>
-<button onclick="page('reports',this)">📊 التقارير</button>
-<button onclick="page('ai',this)">🤖 التحليل الذكي</button>
-<button onclick="signOut()">تسجيل الخروج</button>
-</nav>
-<main>
-
-<section id="home" class="page active">
-<h2>لوحة قيادة المصنع</h2>
-<div class="cards">
-<div class="card">إنتاج اليوم<strong id="prodCount">0</strong></div>
-<div class="card">الأعطال<strong id="faultCount">0</strong></div>
-<div class="card">العمال<strong id="workerCount">0</strong></div>
-<div class="card">المشتريات<strong id="purchaseCount">0</strong></div>
-<div class="card">المخزون<strong id="stockCount">0</strong></div>
-</div>
-<div class="panel">
-<h3>حالة النظام</h3>
-<p id="cloudStatus">جارٍ الاتصال بالسحابة...</p>
-</div>
-<button class="action" onclick="refreshAll()">تحديث البيانات</button>
-</section>
-
-<section id="production" class="page">
-<h2>إدارة الإنتاج</h2>
-<div class="panel">
-<label>تاريخ الإنتاج</label>
-<input type="date" id="prodDate">
-<label>اسم المنتج</label>
-<input id="prodName">
-<label>الكمية المنتجة</label>
-<input type="number" id="prodQty">
-<label>الكمية المرفوضة</label>
-<input type="number" id="prodReject">
-<label>ملاحظات</label>
-<textarea id="prodNotes"></textarea>
-<button class="action" onclick="save('production',{date:val('prodDate'),name:val('prodName'),quantity:num('prodQty'),rejected:num('prodReject'),notes:val('prodNotes')})">حفظ الإنتاج</button>
-</div>
-</section>
-
-<section id="maintenance" class="page">
-<h2>الصيانة والأعطال</h2>
-<div class="panel">
-<label>اسم الآلة</label>
-<input id="machine">
-<label>نوع العطل</label>
-<input id="fault">
-<label>درجة الخطورة</label>
-<select id="severity">
-<option>منخفضة</option><option>متوسطة</option>
-<option>مرتفعة</option><option>حرجة</option>
-</select>
-<label>الإجراء المتخذ</label>
-<textarea id="repair"></textarea>
-<button class="action" onclick="save('maintenance',{machine:val('machine'),fault:val('fault'),severity:val('severity'),repair:val('repair')})">تسجيل العطل</button>
-</div>
-</section><section id="workers" class="page">
-<h2>إدارة العمال</h2>
-<div class="panel">
-<label>اسم العامل</label>
-<input id="workerName">
-<label>القسم</label>
-<input id="workerDept">
-<label>ساعات العمل</label>
-<input type="number" id="workerHours">
-<label>ملاحظات</label>
-<textarea id="workerNotes"></textarea>
-<button class="action" onclick="save('workers',{name:val('workerName'),department:val('workerDept'),hours:num('workerHours'),notes:val('workerNotes')})">حفظ العامل</button>
-</div>
-</section>
-
-<section id="purchases" class="page">
-<h2>المشتريات</h2>
-<div class="panel">
-<label>المادة</label>
-<input id="purchaseName">
-<label>المورد</label>
-<input id="supplier">
-<label>الكمية</label>
-<input type="number" id="purchaseQty">
-<label>التكلفة</label>
-<input type="number" id="purchaseCost">
-<button class="action" onclick="save('purchases',{name:val('purchaseName'),supplier:val('supplier'),quantity:num('purchaseQty'),cost:num('purchaseCost')})">حفظ المشتريات</button>
-</div>
-</section>
-
-<section id="inventory" class="page">
-<h2>إدارة المخزون</h2>
-<div class="panel">
-<label>اسم المادة</label>
-<input id="stockName">
-<label>الكمية المتوفرة</label>
-<input type="number" id="stockQty">
-<label>حد التنبيه الأدنى</label>
-<input type="number" id="stockMin">
-<label>الوحدة</label>
-<input id="stockUnit">
-<button class="action" onclick="save('inventory',{name:val('stockName'),quantity:num('stockQty'),minimum:num('stockMin'),unit:val('stockUnit')})">حفظ المخزون</button>
-</div>
-</section>
-
-<section id="energy" class="page">
-<h2>الطاقة والهدر</h2>
-<div class="panel">
-<label>الطاقة المستهلكة (كيلوواط)</label>
-<input type="number" id="energyUsed">
-<label>الإنتاج الكلي</label>
-<input type="number" id="energyProduction">
-<label>المواد الداخلة</label>
-<input type="number" id="rawMaterials">
-<label>الهدر الفعلي</label>
-<input type="number" id="waste">
-<button class="action" onclick="save('energy',{energy:num('energyUsed'),production:num('energyProduction'),materials:num('rawMaterials'),waste:num('waste')})">حفظ بيانات الطاقة والهدر</button>
-</div>
-</section>
-
-<section id="reports" class="page">
-<h2>التقارير الصناعية</h2>
-<div class="panel">
-<button class="action" onclick="refreshAll()">تحديث التقارير</button>
-<button class="action" onclick="exportData()">تصدير JSON</button>
-<div id="reportArea"></div>
-</div>
-</section>
-
-<section id="ai" class="page">
-<h2>التحليل الذكي للمصنع</h2>
-<div class="panel">
-<p class="muted">تحليل بيانات الإنتاج والأعطال والهدر والمخزون.</p>
-<button class="action" onclick="analyze()">تحليل أداء المصنع</button>
-<div id="analysisResult"></div>
-</div>
-</section>
-
+<header><div><h1>WDRVM 2027</h1><small>نظام الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userEmail" class="muted"></span> <button class="secondary" onclick="logout()">خروج</button></div></header>
+<main id="authView" class="wrap auth card">
+<h2>تسجيل الدخول إلى النظام</h2><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
+<div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="actions"><button onclick="login()">دخول</button><button class="secondary" onclick="signup()">إنشاء حساب</button></div><div id="authMsg" class="msg"></div>
 </main>
-</div>
-</div><script>
+<main id="appView" class="wrap hidden">
+<div class="notice" id="connectionNote">متصل بقاعدة البيانات عند نجاح تسجيل الدخول. احفظ بياناتك بانتظام وصدّر نسخة احتياطية.</div>
+<nav id="tabs"></nav>
+<section id="dashboard" class="page card">
+<div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" onclick="refreshAll()">تحديث البيانات</button></div>
+<div class="stats" id="stats"></div><div class="card" style="margin-top:15px"><h3>مساعد التحليل الذكي</h3><div id="insights" class="notice">يحلل النظام البيانات المسجلة محلياً ويعرض التنبيهات والتوصيات.</div></div>
+</section>
+<section id="entry" class="page card hidden"><div class="section-title"><h2 id="formTitle">إضافة سجل</h2><span class="pill" id="catPill"></span></div>
+<form id="recordForm" onsubmit="saveRecord(event)"><div id="fields" class="grid"></div><div class="actions"><button type="submit">حفظ السجل</button><button type="reset" class="secondary">تفريغ الحقول</button></div><div id="saveMsg" class="msg"></div></form></section>
+<section id="records" class="page card hidden"><div class="section-title"><h2>السجلات المحفوظة</h2><div class="actions"><button class="secondary" onclick="exportCSV()">تصدير CSV</button><button class="secondary" onclick="refreshAll()">تحديث</button></div></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>العنوان</th><th>القيمة</th><th>التفاصيل</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
+<section id="reports" class="page card hidden"><h2>التقارير المالية والتشغيلية</h2><div id="reportBody" class="notice"></div></section>
+</main>
+<script>
 const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let records=[];
-let currentUser=null;
-const el=id=>document.getElementById(id);
-const val=id=>el(id).value.trim();
-const num=id=>Number(el(id).value)||0;
-async function signIn(){
-const email=val('email'),password=el('password').value;
-if(!email||!password){el('loginMsg').textContent='أدخل البريد وكلمة المرور.';return}
-el('loginMsg').textContent='جارٍ التحقق...';
-try{
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){el('loginMsg').textContent=error.message;return}
-await startApp(data.user);
-}catch(e){el('loginMsg').textContent=e.message}
-}
-
-async function signUp(){
-const email=val('email'),password=el('password').value;
-if(!email||!password){el('loginMsg').textContent='أدخل البريد وكلمة المرور.';return}
-if(password.length<6){el('loginMsg').textContent='كلمة المرور 6 أحرف على الأقل.';return}
-el('loginMsg').textContent='جارٍ إنشاء الحساب...';
-try{
-const {data,error}=await db.auth.signUp({email,password});
-if(error){el('loginMsg').textContent=error.message;return}
-if(data.session)await startApp(data.user);
-else el('loginMsg').textContent='تم إنشاء الحساب. تحقق من بريدك لتأكيده.';
-}catch(e){el('loginMsg').textContent=e.message}
-}
-
-if(error){el('loginMsg').textContent=error.message;return}
-if(data.session)await startApp(data.user);
-else el('loginMsg').textContent='تحقق من بريدك الإلكتروني لتأكيد الحساب.';
-}
-
-async function signOut(){
-await db.auth.signOut();
-location.reload();
-}
-
-async function startApp(user){
-currentUser=user;
-el('login').style.display='none';
-el('app').style.display='block';
-await refreshAll();
-}
-
-function page(id,button){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-el(id).classList.add('active');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-}
-
-async function save(category,data){
-if(!currentUser){alert('سجل الدخول أولاً');return}
-const {error}=await db.from('wdrvm_records').insert({
-user_id:currentUser.id,
-category:category,
-data:data
-});
-if(error){alert('فشل الحفظ: '+error.message);return}
-alert('تم الحفظ بنجاح في السحابة');
-await refreshAll();
-}
-
-async function refreshAll(){
-if(!currentUser)return;
-el('cloudStatus').textContent='جارٍ تحميل البيانات...';
-const {data,error}=await db.from('wdrvm_records')
-.select('*').order('created_at',{ascending:false});
-
-if(error){
-el('cloudStatus').textContent='خطأ: '+error.message;
-return;
-}
-
-records=data||[];
-el('cloudStatus').textContent='متصل بالسحابة وتم تحميل البيانات';
-updateDashboard();
-}
-
-function updateDashboard(){
-const count=c=>records.filter(r=>r.category===c).length;
-const today=new Date().toISOString().slice(0,10);
-
-el('prodCount').textContent=records.filter(r=>
-r.category==='production'&&r.data.date===today
-).reduce((s,r)=>s+(Number(r.data.quantity)||0),0);
-
-el('faultCount').textContent=count('maintenance');
-el('workerCount').textContent=count('workers');
-el('purchaseCount').textContent=count('purchases');
-el('stockCount').textContent=count('inventory');
-
-el('reportArea').innerHTML=
-'<p>إجمالي السجلات: '+records.length+'</p>'+
-'<p>الإنتاج: '+count('production')+'</p>'+
-'<p>الأعطال: '+count('maintenance')+'</p>'+
-'<p>المشتريات: '+count('purchases')+'</p>'+
-'<p>المخزون: '+count('inventory')+'</p>';
-}
-
-function exportData(){
-const blob=new Blob(
-[JSON.stringify(records,null,2)],
-{type:'application/json'}
-);
-const a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='WDRVM-Report.json';
-a.click();
-URL.revokeObjectURL(a.href);
-}
-
-function analyze(){
-let faults=records.filter(r=>r.category==='maintenance');
-let energy=records.filter(r=>r.category==='energy');
-let stock=records.filter(r=>r.category==='inventory');
-
-let html='<h3>نتائج التحليل الصناعي</h3>';
-
-if(!records.length){
-html+='<p>لا توجد بيانات كافية للتحليل.</p>';
-}else{
-html+='<p>إجمالي سجلات الإنتاج: '+records.filter(r=>r.category==='production').length+'</p>';
-html+='<p>عدد الأعطال: '+faults.length+'</p>';
-
-if(faults.some(r=>r.data.severity==='حرجة')){
-html+='<p>⚠️ توجد أعطال حرجة تحتاج إلى تقييم فني عاجل.</p>';
-}
-
-if(energy.length){
-let e=energy[0].data;
-let rate=e.materials>0?e.waste/e.materials*100:0;
-html+='<p>نسبة الهدر: '+rate.toFixed(2)+'%</p>';
-if(rate>5)html+='<p>يوصى بمراجعة أسباب ارتفاع الهدر.</p>';
-}
-
-stock.forEach(r=>{
-if(r.data.quantity<=r.data.minimum){
-html+='<p>⚠️ المخزون منخفض: '+r.data.name+'</p>';
-}
-});
-
-html+='<p>التحليل أولي ويعتمد على البيانات المسجلة.</p>';
-}
-
-el('analysisResult').innerHTML=html;
-}
-
-db.auth.getSession().then(({data,error})=>{
-if(data&&data.session){
-startApp(data.session.user);
-}
-});
-
-db.auth.onAuthStateChange((event,session)=>{
-if(event==='SIGNED_OUT'){
-location.reload();
-}
-});
-</script>
-</body>
-</html>
+let currentUser=null, allRecords=[], currentCategory='production';
+const modules=[
+['production','الإنتاج',[['title','اسم المنتج/خط الإنتاج','text'],['quantity','الكمية المنتجة','number'],['unit','وحدة القياس','text'],['waste','الهدر','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
+['maintenance','الأعطال والصيانة',[['title','اسم الآلة/العطل','text'],['status','الحالة','select',['مفتوح','قيد المعالجة','تم الإصلاح']],['cost','تكلفة الصيانة','number'],['priority','الأولوية','select',['عادي','متوسط','حرج']],['date','التاريخ','date'],['notes','وصف العطل والإجراء','textarea']]],
+['inventory','جرد المخزون',[['title','اسم المادة/الصنف','text'],['quantity','الكمية الموجودة','number'],['min','حد إعادة الطلب','number'],['unit','الوحدة','text'],['unit_cost','تكلفة الوحدة','number'],['date','تاريخ الجرد','date'],['notes','ملاحظات','textarea']]],
+['sales','المبيعات',[['title','المنتج/الجهة','text'],['quantity','الكمية المباعة','number'],['amount','قيمة المبيعات','number'],['cost','تكلفة البضاعة المباعة','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
+['expenses','المصاريف',[['title','بند المصروف','text'],['amount','قيمة المصروف','number'],['date','التاريخ','date'],['notes','تفاصيل','textarea']]],
+['purchases','المشتريات',[['title','المادة/المورد','text'],['quantity','الكمية المشتراة','number'],['amount','قيمة الشراء','number'],['date','التاريخ','date'],['notes','تفاصيل','textarea']]],
+['investments','الاستثمارات',[['title','اسم الاستثمار','text'],['capital','رأس المال المستثمر','number'],['return_amount','العائد المحقق','number'],['date','تاريخ الاستثمار','date'],['status','الحالة','select',['قائم','مغلق','قيد التقييم']],['notes','ملاحظات','textarea']]],
+['workers','العمال والموارد البشرية',[['title','اسم العامل/الموظف','text'],['role','المهمة','text'],['salary','الأجر/الراتب','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
+['energy','الطاقة والهدر',[['title','نوع الطاقة/المورد','text'],['quantity','الاستهلاك','number'],['cost','التكلفة','number'],['waste','الهدر','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]]
+];
+const labels=Object.fromEntries(modules.map(m=>[m[0],m[1]]));
+function el(id){return document.getElementById(id)}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function num(v){let n=Number(v);return Number.isFinite(n)?n:0}
+function fmt(v){return num(v).toLocaleString('ar',{maximumFractionDigits:2})}
+function showAuth(msg=''){el('authMsg').textContent=msg}
+async function login(){let email=el('email').value.trim(),password=el('password').value;if(!email||!password){showAuth('أدخل البريد الإلكتروني وكلمة المرور.');return}showAuth('جارٍ تسجيل الدخول...');let {data,error}=await db.auth.signInWithPassword({email,password});if(error){showAuth(error.message);return}await startApp(data.user)}
+async function signup(){let email=el('email').value.trim(),password=el('password').value;if(!email||password.length<8){showAuth('أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}showAuth('جارٍ إنشاء الحساب...');let {data,error}=await db.auth.signUp({email,password});if(error){showAuth(error.message);return}if(data.session)await startApp(data.user);else showAuth('تم إنشاء الطلب. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.')}
+async function logout(){await db.auth.signOut();currentUser=null;el('appView').classList.add('hidden');el('userBar').classList.add('hidden');el('authView').classList.remove('hidden')}
+async function startApp(user){currentUser=user;el('authView').classList.add('hidden');el('appView').classList.remove('hidden');el('userBar').classList.remove('hidden');el('userEmail').textContent=user.email||'';buildTabs();await refreshAll()}
+db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session.user)});
+function buildTabs(){let t=[['dashboard','لوحة المؤشرات'],['entry','إضافة سجل'],['records','السجلات'],['reports','التقارير']];el('tabs').innerHTML=t.map(([id,name])=>`<button onclick="tab('${id}',this)">${name}</button>`).join('');el('tabs').querySelector('button').classList.add('active')}
+function tab(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));el(id).classList.remove('hidden');document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='entry'&&!el('fields').children.length)renderForm(currentCategory)}
+function chooseCategory(cat){currentCategory=cat;renderForm(cat)}
+function renderForm(cat){let m=modules.find(x=>x[0]===cat)||modules[0];el('formTitle').textContent='إضافة: '+m[1];el('catPill').textContent=m[1];el('fields').innerHTML=`<div class="field"><label>القسم</label><select id="category" onchange="chooseCategory(this.value)">${modules.map(x=>`<option value="${x[0]}" ${x[0]===cat?'selected':''}>${x[1]}</option>`).join('')}</select></div>`+m[2].map(f=>{let [key,label,type,opts]=f;let input=type==='textarea'?`<textarea id="f_${key}" placeholder="${safe(label)}"></textarea>`:type==='select'?`<select id="f_${key}">${opts.map(o=>`<option>${safe(o)}</option>`).join('')}</select>`:`<input id="f_${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} ${key==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':''} ${['title','quantity','amount','capital'].includes(key)?'required':''}>`;return `<div class="field"><label>${safe(label)}</label>${input}</div>`}).join('')}
+async function saveRecord(e){e.preventDefault();if(!currentUser)return;let cat=el('category').value,m=modules.find(x=>x[0]===cat),data={};for(let f of m[2]){let [k,label,type]=f,v=el('f_'+k).value;if(type==='number'&&v!==''&&num(v)<0){el('saveMsg').textContent='لا يسمح بإدخال أرقام سالبة.';return}data[k]=type==='number'?(v===''?0:num(v)):v}if(!data.title){el('saveMsg').textContent='اكتب عنوان السجل أولاً.';return}el('saveMsg').textContent='جارٍ الحفظ...';let {error}=await db.from('wdrvm_records').insert({user_id:currentUser.id,category:cat,data});if(error){el('saveMsg').textContent='تعذر الحفظ: '+error.message+' — تحقق من صلاحيات RLS والجدول.';return}el('saveMsg').textContent='تم حفظ السجل بنجاح.';el('recordForm').reset();await refreshAll()}
+async function refreshAll(){if(!currentUser)return;el('connectionNote').textContent='جارٍ تحميل بياناتك...';let {data,error}=await db.from('wdrvm_records').select('id,user_id,category,data,created_at').order('created_at',{ascending:false}).limit(2000);if(error){el('connectionNote').textContent='خطأ في تحميل البيانات: '+error.message;return}allRecords=data||[];el('connectionNote').textContent='تم الاتصال وتحميل '+allRecords.length+' سجل. بياناتك مرتبطة بحسابك.';renderDashboard();renderRows();renderReports()}
+function sum(cat,key){return allRecords.filter(r=>r.category===cat).reduce((s,r)=>s+num((r.data||{})[key]),0)}
+function renderDashboard(){let revenue=sum('sales','amount'),cogs=sum('sales','cost'),expenses=sum('expenses','amount')+sum('maintenance','cost')+sum('energy','cost')+sum('workers','salary'),profit=revenue-cogs-expenses,capital=sum('investments','capital'),returns=sum('investments','return_amount');let cards=[['إجمالي المبيعات',revenue],['تكلفة البضاعة',cogs],['المصاريف المسجلة',expenses],['صافي الربح التقديري',profit],['رأس المال المستثمر',capital],['عوائد الاستثمارات',returns]];el('stats').innerHTML=cards.map(([k,v])=>`<div class="stat"><span class="muted">${k}</span><b class="${v<0?'bad':'good'}">${fmt(v)}</b></div>`).join('');let notes=[];for(let r of allRecords.filter(x=>x.category==='inventory')){let d=r.data||{};if(num(d.quantity)<=num(d.min))notes.push('تنبيه مخزون: '+d.title+' وصل إلى حد إعادة الطلب أو دونه.')}for(let r of allRecords.filter(x=>x.category==='maintenance')){let d=r.data||{};if(d.priority==='حرج'&&d.status!=='تم الإصلاح')notes.push('عطل حرج مفتوح: '+d.title+'.')}let waste=sum('production','waste'),produced=sum('production','quantity');if(produced>0&&waste/produced>.05)notes.push('نسبة الهدر المسجلة مرتفعة: '+(waste/produced*100).toFixed(1)+'%. راجع أسباب الفاقد.');if(revenue>0&&profit<0)notes.push('النتيجة الحالية سالبة؛ راجع تكلفة البضاعة والمصاريف المسجلة.');if(!notes.length)notes.push('لا توجد تنبيهات آلية حالياً. أضف بيانات الأقسام بانتظام لتحسين دقة التحليل.');el('insights').innerHTML=notes.map(n=>`<p>• ${safe(n)}</p>`).join('')+`<p class="muted">هذا تحليل آلي مبني على قواعد وبياناتك، وليس نموذج ذكاء اصطناعي سحابياً.</p>`}
+function renderRows(){el('recordRows').innerHTML=allRecords.map(r=>{let d=r.data||{},v=d.amount??d.capital??d.cost??d.quantity??'';return `<tr><td>${safe((r.created_at||'').slice(0,10))}</td><td>${safe(labels[r.category]||r.category)}</td><td>${safe(d.title||'—')}</td><td>${safe(v)}</td><td>${safe(d.notes||d.status||'—')}</td></tr>`}).join('')||'<tr><td colspan="5">لا توجد سجلات بعد.</td></tr>'}
+function renderReports(){let revenue=sum('sales','amount'),cogs=sum('sales','cost'),expenses=sum('expenses','amount')+sum('maintenance','cost')+sum('energy','cost')+sum('workers','salary'),profit=revenue-cogs-expenses,capital=sum('investments','capital'),ret=sum('investments','return_amount'),roi=capital?((ret-capital)/capital*100):null;el('reportBody').innerHTML=`<p>إجمالي المبيعات: <b>${fmt(revenue)}</b></p><p>تكلفة البضاعة المباعة: <b>${fmt(cogs)}</b></p><p>المصاريف التشغيلية المسجلة: <b>${fmt(expenses)}</b></p><p>صافي الربح التقديري: <b class="${profit<0?'bad':'good'}">${fmt(profit)}</b></p><hr><p>رأس المال المستثمر: <b>${fmt(capital)}</b></p><p>العائد المسجل: <b>${fmt(ret)}</b></p><p>العائد على الاستثمار (العائد ناقص رأس المال ÷ رأس المال): <b>${roi===null?'لا تتوفر بيانات كافية':roi.toFixed(2)+'%'}</b></p><p class="muted">الأرقام تقديرية وتعتمد على اكتمال تسجيل المبيعات وتكلفة البضاعة وجميع المصاريف. لا تُعد المبيعات ربحاً صافياً.</p>`}
+function exportCSV(){let rows=[['date','category','title','value','details'],...allRecords.map(r=>{let d=r.data||{};return [r.created_at||'',labels[r.category]||r.category,d.title||'',d.amount??d.capital??d.cost??d.quantity??'',d.notes||d.status||'']})];let csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='WDRVM-records.csv';a.click();URL.revokeObjectURL(a.href)}
+</script></body></html>
