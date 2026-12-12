@@ -1,316 +1,107 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b33">
 <title>WDRVM 2027 | الإدارة الصناعية الذكية</title>
 <style>
-*{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#eef2f6;
-color:#1e293b;
-}
-header{
-background:#102a43;
-color:white;
-padding:20px;
-text-align:center;
-}
-header h1{margin:0;font-size:25px}
-header p{color:#b9d5ea}
-nav{
-display:flex;
-flex-wrap:wrap;
-background:#173f5f;
-justify-content:center;
-}
-nav button{
-border:0;
-padding:14px;
-background:transparent;
-color:white;
-font-size:15px;
-cursor:pointer;
-}
-nav button:hover{background:#087e8b}
-main{padding:18px;max-width:1100px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.cards{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-gap:12px;
-}
-.card{
-background:white;
-padding:20px;
-border-radius:12px;
-box-shadow:0 2px 8px #0001;
-}
-.card strong{
-display:block;
-font-size:26px;
-color:#087e8b;
-margin-top:10px;
-}
-h2{color:#173f5f}
-input,select,textarea{
-width:100%;
-padding:12px;
-margin:7px 0;
-border:1px solid #ccd5df;
-border-radius:7px;
-font-size:15px;
-}
-.action{
-background:#087e8b;
-color:white;
-border:0;
-padding:12px 20px;
-border-radius:7px;
-cursor:pointer;
-}
-table{
-width:100%;
-border-collapse:collapse;
-background:white;
-margin-top:15px;
-}
-td,th{
-padding:12px;
-border:1px solid #ddd;
-text-align:center;
-}
-th{background:#173f5f;color:white}
-</style>
-</head>
+:root{--bg:#081426;--panel:#10233d;--panel2:#142c49;--line:#29415f;--txt:#e8f0fa;--muted:#9bb0c9;--cyan:#32d6d0;--blue:#438cff;--red:#ff647c;--gold:#ffc766;--green:#48d597}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#163b60 0,transparent 35%),var(--bg);color:var(--txt);font-family:Arial,Tahoma,sans-serif}
+header{padding:22px 18px;background:linear-gradient(120deg,#0d2745,#071426);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:26px;letter-spacing:2px}.brand p{margin:7px 0 0;color:var(--muted)}.badge{border:1px solid #287b85;color:var(--cyan);padding:8px 12px;border-radius:20px;font-size:12px}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#0b1c31;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 14px;border-radius:9px;white-space:nowrap;cursor:pointer}
+nav button.active,nav button:hover,.btn.primary{background:linear-gradient(120deg,#087e91,#1764a5);border-color:#28c7cb}
+main{max-width:1450px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
+h2{font-size:21px;margin:4px 0 18px}h3{margin:0 0 12px;color:#b9d8f3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-bottom:17px}
+.card,.box{background:linear-gradient(145deg,#132b48,#0e2037);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 10px 28px #0002}
+.metric{color:var(--muted);font-size:13px}.value{font-size:29px;font-weight:bold;color:var(--cyan);margin-top:9px}.sub{font-size:12px;color:var(--muted);margin-top:7px}
+.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:12px;background:#091a2e;border:1px solid #304965;border-radius:8px;color:var(--txt);font:inherit;margin:4px 0}
+textarea{min-height:90px;resize:vertical}.btn{margin:5px 3px 5px 0}.btn.danger{border-color:#853d52;color:#ff9cad}.btn.good{border-color:#267e68;color:#79e6b7}
+.tablewrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:520px;background:#0b1c30}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}th{background:#193553;color:#bde8f0}td{color:#dbe7f5}
+.note{padding:12px;border-radius:9px;background:#102e42;color:#b8e9e9;font-size:13px;margin:10px 0}.warn{background:#392b1b;color:#ffdda0}.muted{color:var(--muted)}.pill{padding:4px 8px;border-radius:20px;background:#173c54;color:#91e6df;font-size:12px}
+footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
+@media(max-width:600px){header{padding:16px}.brand h1{font-size:22px}main{padding:12px}.value{font-size:25px}}
+</style></head>
 <body>
-
-<header>
-<h1>WDRVM</h1>
-<p>نظام الإدارة الصناعية الذكية 2027</p>
-</header>
-
-<nav>
-<button onclick="showPage('home')">الرئيسية</button>
-<button onclick="showPage('production')">الإنتاج</button>
-<button onclick="showPage('machines')">الآلات</button>
-<button onclick="showPage('workers')">العمال</button>
-<button onclick="showPage('maintenance')">الصيانة</button>
-<button onclick="showPage('warehouse')">المخزون</button>
-<button onclick="showPage('reports')">التقارير</button>
-<button onclick="showPage('ai')">الذكاء الاصطناعي</button>
+<header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div class="badge">ENTERPRISE • CONTROL CENTER</div></header>
+<nav id="nav">
+<button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="admin">إدارة المنشأة</button>
 </nav>
-
 <main>
-
-<section id="home" class="page active">
-<h2>لوحة قيادة المصنع</h2>
-<div class="cards">
-<div class="card">إنتاج اليوم<strong id="totalProduction">0</strong></div>
-<div class="card">الأعطال<strong id="totalFaults">0</strong></div>
-<div class="card">عدد العمال<strong id="totalWorkers">0</strong></div>
-<div class="card">الآلات<strong id="totalMachines">0</strong></div>
-</div>
-</section><section id="production" class="page">
-<h2>إدارة الإنتاج</h2>
-<input id="productName" placeholder="اسم المنتج">
-<input id="productionQty" type="number" placeholder="الكمية المنتجة">
-<input id="productionWaste" type="number" placeholder="كمية الهدر">
-<button class="action" onclick="addProduction()">حفظ الإنتاج</button>
-<table>
-<thead><tr><th>المنتج</th><th>الإنتاج</th><th>الهدر</th></tr></thead>
-<tbody id="productionTable"></tbody>
-</table>
-</section>
-
-<section id="machines" class="page">
-<h2>إدارة الآلات</h2>
-<input id="machineName" placeholder="اسم الآلة">
-<select id="machineStatus">
-<option>تعمل</option>
-<option>متوقفة</option>
-<option>تحتاج صيانة</option>
-</select>
-<button class="action" onclick="addMachine()">إضافة آلة</button>
-<table><tbody id="machineTable"></tbody></table>
-</section>
-
-<section id="workers" class="page">
-<h2>إدارة العمال</h2>
-<input id="workerName" placeholder="اسم العامل">
-<input id="workerJob" placeholder="الاختصاص">
-<input id="workerHours" type="number" placeholder="ساعات العمل">
-<button class="action" onclick="addWorker()">إضافة عامل</button>
-<table><tbody id="workerTable"></tbody></table>
-</section>
-
-<section id="maintenance" class="page">
-<h2>الصيانة والأعطال</h2>
-<input id="faultMachine" placeholder="اسم الآلة">
-<textarea id="faultDescription" placeholder="وصف العطل"></textarea>
-<select id="faultPriority">
-<option>عادي</option>
-<option>متوسط</option>
-<option>عاجل</option>
-</select>
-<button class="action" onclick="addFault()">تسجيل العطل</button>
-<table><tbody id="faultTable"></tbody></table>
-</section>
-
-<section id="warehouse" class="page">
-<h2>المشتريات والمخزون</h2>
-<input id="materialName" placeholder="اسم المادة الأولية">
-<input id="materialQty" type="number" placeholder="الكمية">
-<input id="materialPrice" type="number" placeholder="سعر الوحدة">
-<button class="action" onclick="addMaterial()">إضافة للمخزون</button>
-<table><tbody id="materialTable"></tbody></table>
-</section>
-
-<section id="reports" class="page">
-<h2>التقارير الصناعية</h2>
-<button class="action" onclick="exportData()">تصدير تقرير JSON</button>
-<button class="action" onclick="window.print()">طباعة التقرير</button>
-<div id="reportContent"></div>
-</section>
-
-<section id="ai" class="page">
-<h2>المحلل الصناعي الذكي</h2>
-<textarea id="aiProblem" placeholder="اكتب المشكلة الصناعية بالتفصيل: الإنتاج، الهدر، الأعطال، العمال، الطاقة..."></textarea>
-<button class="action" onclick="analyzeProblem()">تحليل المشكلة</button>
-<div class="card" id="aiResult">نتائج التحليل ستظهر هنا.</div>
-</section></main>
-
+<section id="home" class="page active"><h2>لوحة قيادة المصنع</h2><div class="grid">
+<div class="card"><div class="metric">إجمالي الإنتاج المسجل</div><div class="value" id="mProd">0</div><div class="sub">وحدة إنتاج</div></div>
+<div class="card"><div class="metric">أعطال مسجلة</div><div class="value" id="mFault">0</div><div class="sub">كل سجلات الصيانة</div></div>
+<div class="card"><div class="metric">الآلات</div><div class="value" id="mMachines">0</div><div class="sub">ضمن سجل المنشأة</div></div>
+<div class="card"><div class="metric">العاملون</div><div class="value" id="mWorkers">0</div><div class="sub">ضمن سجل الموارد البشرية</div></div>
+<div class="card"><div class="metric">قيمة المخزون التقديرية</div><div class="value" id="mStock">0</div><div class="sub">حسب أسعار الوحدات المدخلة</div></div>
+<div class="card"><div class="metric">طلبات قيد المتابعة</div><div class="value" id="mOrders">0</div><div class="sub">طلبات غير مكتملة</div></div>
+</div><div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
+<section id="production" class="page"><h2>إدارة الإنتاج والتخطيط</h2><div class="box"><div class="layout"><div><label>المنتج / الصنف</label><input id="productName" placeholder="اسم المنتج"><label>الكمية المنتجة</label><input id="productionQty" type="number" min="0" placeholder="0"></div><div><label>كمية الهدر</label><input id="productionWaste" type="number" min="0" placeholder="0"><label>تاريخ الإنتاج</label><input id="productionDate" type="date"></div></div><button class="btn primary" onclick="addProduction()">حفظ سجل الإنتاج</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>كفاءة الإنتاج</th><th>إجراء</th></tr></thead><tbody id="productionTable"></tbody></table></div></section>
+<section id="machines" class="page"><h2>إدارة الأصول والآلات</h2><div class="box layout"><div><label>اسم / رمز الآلة</label><input id="machineName" placeholder="مثال: M-01"><label>القسم</label><input id="machineDept" placeholder="القسم"></div><div><label>حالة الآلة</label><select id="machineStatus"><option>تعمل</option><option>متوقفة</option><option>تحتاج صيانة</option></select><label>تاريخ آخر صيانة</label><input id="machineService" type="date"></div></div><button class="btn primary" onclick="addMachine()">إضافة آلة</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>القسم</th><th>الحالة</th><th>آخر صيانة</th><th>إجراء</th></tr></thead><tbody id="machineTable"></tbody></table></div></section>
+<section id="maintenance" class="page"><h2>الصيانة وإدارة الأعطال</h2><div class="box layout"><div><label>الآلة</label><input id="faultMachine" placeholder="اسم الآلة"><label>الأولوية</label><select id="faultPriority"><option>عادي</option><option>متوسط</option><option>عاجل</option></select></div><div><label>وصف العطل والإجراء المطلوب</label><textarea id="faultDescription" placeholder="وصف المشكلة..."></textarea><label>الحالة</label><select id="faultStatus"><option>مفتوح</option><option>قيد الإصلاح</option><option>تم الإصلاح</option></select></div></div><button class="btn primary" onclick="addFault()">تسجيل العطل</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>الوصف</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="faultTable"></tbody></table></div></section>
+<section id="workers" class="page"><h2>الموارد البشرية والدوام</h2><div class="box layout"><div><label>اسم العامل</label><input id="workerName" placeholder="الاسم الكامل"><label>الوظيفة / الاختصاص</label><input id="workerJob" placeholder="الوظيفة"></div><div><label>ساعات العمل</label><input id="workerHours" type="number" min="0" placeholder="8"><label>الوردية</label><select id="workerShift"><option>صباحية</option><option>مسائية</option><option>ليلية</option></select></div></div><button class="btn primary" onclick="addWorker()">إضافة عامل</button><div class="tablewrap"><table><thead><tr><th>العامل</th><th>الاختصاص</th><th>الساعات</th><th>الوردية</th><th>إجراء</th></tr></thead><tbody id="workerTable"></tbody></table></div></section>
+<section id="warehouse" class="page"><h2>المستودعات والمشتريات</h2><div class="box layout"><div><label>اسم المادة</label><input id="materialName" placeholder="المادة الأولية"><label>الكمية المتوفرة</label><input id="materialQty" type="number" min="0" placeholder="0"></div><div><label>سعر الوحدة</label><input id="materialPrice" type="number" min="0" placeholder="0"><label>حد إعادة الطلب</label><input id="materialMin" type="number" min="0" placeholder="الحد الأدنى"></div></div><button class="btn primary" onclick="addMaterial()">إضافة / تحديث مادة</button><div class="tablewrap"><table><thead><tr><th>المادة</th><th>الكمية</th><th>سعر الوحدة</th><th>القيمة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="materialTable"></tbody></table></div></section>
+<section id="quality" class="page"><h2>ضبط الجودة والفحص</h2><div class="box layout"><div><label>المنتج / خط الإنتاج</label><input id="qualityProduct" placeholder="اسم المنتج"><label>الكمية المفحوصة</label><input id="qualityChecked" type="number" min="0" placeholder="0"></div><div><label>الكمية المطابقة</label><input id="qualityPassed" type="number" min="0" placeholder="0"><label>ملاحظات الفحص</label><input id="qualityNotes" placeholder="الملاحظات"></div></div><button class="btn primary" onclick="addQuality()">حفظ نتيجة الفحص</button><div class="tablewrap"><table><thead><tr><th>المنتج</th><th>المفحوص</th><th>المطابق</th><th>نسبة المطابقة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="qualityTable"></tbody></table></div></section>
+<section id="orders" class="page"><h2>الطلبات وأوامر التشغيل</h2><div class="box layout"><div><label>رقم الطلب</label><input id="orderNo" placeholder="ORD-001"><label>العميل / الجهة</label><input id="orderClient" placeholder="اسم العميل"></div><div><label>المنتج والكمية</label><input id="orderItem" placeholder="المنتج"><input id="orderQty" type="number" min="0" placeholder="الكمية"></div></div><button class="btn primary" onclick="addOrder()">إضافة طلب</button><div class="tablewrap"><table><thead><tr><th>الرقم</th><th>العميل</th><th>المنتج</th><th>الكمية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="orderTable"></tbody></table></div></section>
+<section id="finance" class="page"><h2>التكاليف والحسابات التشغيلية</h2><div class="note">سجل المصروفات والإيرادات التشغيلية لمتابعة الربحية. هذه لوحة تسجيل وليست نظاماً محاسبياً قانونياً.</div><div class="box layout"><div><label>نوع الحركة</label><select id="finType"><option>مصروف</option><option>إيراد</option></select><label>البند</label><input id="finName" placeholder="مواد، أجور، مبيعات..."></div><div><label>المبلغ</label><input id="finAmount" type="number" min="0" placeholder="0"><label>التاريخ</label><input id="finDate" type="date"></div></div><button class="btn primary" onclick="addFinance()">تسجيل الحركة</button><div class="grid"><div class="card"><div class="metric">الإيرادات</div><div class="value" id="incomeTotal">0</div></div><div class="card"><div class="metric">المصروفات</div><div class="value" id="expenseTotal">0</div></div><div class="card"><div class="metric">الصافي</div><div class="value" id="netTotal">0</div></div></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البند</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="financeTable"></tbody></table></div></section>
+<section id="energy" class="page"><h2>مراقبة الطاقة والاستهلاك</h2><div class="box layout"><div><label>القسم / الآلة</label><input id="energySource" placeholder="مصدر الاستهلاك"><label>كمية الاستهلاك (kWh)</label><input id="energyQty" type="number" min="0" placeholder="0"></div><div><label>تكلفة الوحدة</label><input id="energyRate" type="number" min="0" placeholder="0"><label>التاريخ</label><input id="energyDate" type="date"></div></div><button class="btn primary" onclick="addEnergy()">حفظ قراءة الطاقة</button><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المصدر</th><th>الاستهلاك</th><th>التكلفة التقديرية</th><th>إجراء</th></tr></thead><tbody id="energyTable"></tbody></table></div></section>
+<section id="reports" class="page"><h2>مركز التقارير والنسخ الاحتياطي</h2><div class="box"><p class="muted">تصدير نسخة كاملة من بيانات هذا الجهاز بصيغة JSON أو ملف CSV للإنتاج.</p><button class="btn primary" onclick="exportData()">تنزيل النسخة الاحتياطية الكاملة</button><button class="btn" onclick="exportProductionCSV()">تصدير الإنتاج CSV</button><button class="btn" onclick="window.print()">طباعة الصفحة</button><label>استعادة نسخة JSON سابقة</label><input type="file" id="importFile" accept=".json,application/json"><button class="btn good" onclick="importData()">استعادة البيانات من ملف</button><div class="note warn">الاستعادة تستبدل سجلات النظام الحالية على هذا الجهاز. احتفظ بنسخة احتياطية قبل الاستعادة.</div><div id="reportContent" class="note"></div></div></section>
+<section id="ai" class="page"><h2>المحلل الصناعي المساعد</h2><div class="note">تحليل إرشادي محلي يعتمد على البيانات والكلمات المدخلة؛ لا يتصل حالياً بنموذج ذكاء اصطناعي خارجي ولا يستبدل قرار المهندس.</div><div class="box"><label>صف المشكلة أو الهدف</label><textarea id="aiProblem" placeholder="مثال: ارتفاع الهدر وتوقف آلة الإنتاج..."></textarea><button class="btn primary" onclick="analyzeProblem()">تحليل المؤشرات وإظهار توصيات</button><div id="aiResult" class="note">ستظهر النتائج هنا.</div></div></section>
+<section id="admin" class="page"><h2>إدارة المنشأة وإعدادات النظام</h2><div class="box layout"><div><label>اسم المصنع / المنشأة</label><input id="factoryName" placeholder="اسم المنشأة"><label>رمز المنشأة</label><input id="factoryCode" placeholder="FACTORY-001"></div><div><label>العملة المعروضة</label><input id="currency" placeholder="ليرة سورية / USD"><label>ملاحظات المنشأة</label><textarea id="factoryNotes" placeholder="بيانات إضافية"></textarea></div></div><button class="btn primary" onclick="saveSettings()">حفظ إعدادات المنشأة</button><div class="note warn">إدارة عدة مصانع، صلاحيات المستخدمين، الاشتراكات والفوترة تحتاج خادماً موثوقاً ومصادقة وقواعد بيانات وسياسات وصول. هذه النسخة تحفظ البيانات محلياً في المتصفح ولا تنشئ اشتراكات أو حماية متعددة المستخدمين بعد.</div><div class="box"><h3>حالة التخزين</h3><div id="storageStatus" class="muted">التخزين المحلي لهذا المتصفح.</div></div></section>
+</main><footer>WDRVM 2027 • Industrial Management Platform • البيانات محلية على هذا الجهاز ما لم يتم ربط خدمة سحابية.</footer>
 <script>
-let production=JSON.parse(localStorage.getItem("production")||"[]");
-let machines=JSON.parse(localStorage.getItem("machines")||"[]");
-let workers=JSON.parse(localStorage.getItem("workers")||"[]");
-let faults=JSON.parse(localStorage.getItem("faults")||"[]");
-let materials=JSON.parse(localStorage.getItem("materials")||"[]");
-
-function save(){
-localStorage.setItem("production",JSON.stringify(production));
-localStorage.setItem("machines",JSON.stringify(machines));
-localStorage.setItem("workers",JSON.stringify(workers));
-localStorage.setItem("faults",JSON.stringify(faults));
-localStorage.setItem("materials",JSON.stringify(materials));
-update();
+const keys=['production','machines','workers','faults','materials','quality','orders','finance','energy'];
+const defaults={production:[],machines:[],workers:[],faults:[],materials:[],quality:[],orders:[],finance:[],energy:[]};
+let db={};keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem(k)||'null')||defaults[k]}catch(e){db[k]=defaults[k]}});
+let settings={};try{settings=JSON.parse(localStorage.getItem('wdrvm_settings')||'{}')}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0, today=()=>new Date().toISOString().slice(0,10);
+function persist(){keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));render()}
+function rowDelete(key,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;db[key].splice(i,1);persist()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function addProduction(){let name=$('productName').value.trim(),qty=num($('productionQty').value),waste=num($('productionWaste').value);if(!name||qty<=0)return alert('أدخل اسم المنتج وكمية صحيحة');db.production.push({name,qty,waste,date:$('productionDate').value||today()});['productName','productionQty','productionWaste'].forEach(id=>$(id).value='');persist()}
+function addMachine(){let name=$('machineName').value.trim();if(!name)return alert('أدخل اسم الآلة');db.machines.push({name,dept:$('machineDept').value,status:$('machineStatus').value,service:$('machineService').value});$('machineName').value='';$('machineDept').value='';persist()}
+function addWorker(){let name=$('workerName').value.trim();if(!name)return alert('أدخل اسم العامل');db.workers.push({name,job:$('workerJob').value,hours:num($('workerHours').value),shift:$('workerShift').value});$('workerName').value='';$('workerJob').value='';$('workerHours').value='';persist()}
+function addFault(){let machine=$('faultMachine').value.trim();if(!machine)return alert('أدخل اسم الآلة');db.faults.push({machine,description:$('faultDescription').value,priority:$('faultPriority').value,status:$('faultStatus').value,date:today()});$('faultMachine').value='';$('faultDescription').value='';persist()}
+function addMaterial(){let name=$('materialName').value.trim(),qty=num($('materialQty').value),price=num($('materialPrice').value),min=num($('materialMin').value);if(!name)return alert('أدخل اسم المادة');let old=db.materials.find(x=>x.name.toLowerCase()===name.toLowerCase());if(old){old.qty=qty;old.price=price;old.min=min}else db.materials.push({name,qty,price,min});$('materialName').value='';$('materialQty').value='';$('materialPrice').value='';$('materialMin').value='';persist()}
+function addQuality(){let product=$('qualityProduct').value.trim(),checked=num($('qualityChecked').value),passed=num($('qualityPassed').value);if(!product||checked<=0||passed>checked)return alert('تحقق من المنتج والكميات؛ المطابق لا يتجاوز المفحوص');db.quality.push({product,checked,passed,notes:$('qualityNotes').value,date:today()});persist();['qualityProduct','qualityChecked','qualityPassed','qualityNotes'].forEach(id=>$(id).value='')}
+function addOrder(){let no=$('orderNo').value.trim(),client=$('orderClient').value.trim(),item=$('orderItem').value.trim(),qty=num($('orderQty').value);if(!no||!item||qty<=0)return alert('أدخل رقم الطلب والمنتج والكمية');db.orders.push({no,client,item,qty,status:'جديد',date:today()});persist();['orderNo','orderClient','orderItem','orderQty'].forEach(id=>$(id).value='')}
+function addFinance(){let amount=num($('finAmount').value),name=$('finName').value.trim();if(!name||amount<=0)return alert('أدخل البند والمبلغ');db.finance.push({type:$('finType').value,name,amount,date:$('finDate').value||today()});persist();$('finName').value='';$('finAmount').value=''}
+function addEnergy(){let source=$('energySource').value.trim(),qty=num($('energyQty').value),rate=num($('energyRate').value);if(!source||qty<=0)return alert('أدخل المصدر والاستهلاك');db.energy.push({source,qty,rate,date:$('energyDate').value||today()});persist();['energySource','energyQty','energyRate'].forEach(id=>$(id).value='')}
+function table(id,html){$(id).innerHTML=html}
+function render(){
+$('mProd').textContent=db.production.reduce((s,x)=>s+num(x.qty),0).toLocaleString();
+$('mFault').textContent=db.faults.filter(x=>x.status!=='تم الإصلاح').length;
+$('mMachines').textContent=db.machines.length;$('mWorkers').textContent=db.workers.length;
+$('mStock').textContent=db.materials.reduce((s,x)=>s+num(x.qty)*num(x.price),0).toLocaleString();
+$('mOrders').textContent=db.orders.filter(x=>x.status!=='مكتمل').length;
+$('opsSummary').innerHTML='كفاءة الإنتاج الإجمالية: <b>'+(()=>{let q=db.production.reduce((s,x)=>s+num(x.qty),0),w=db.production.reduce((s,x)=>s+num(x.waste),0);return q?((q-w)/q*100).toFixed(1)+'%':'—'})()+'</b><br>سجلات الجودة: '+db.quality.length+'<br>قراءات الطاقة: '+db.energy.length;
+let alerts=[];db.faults.filter(x=>x.status!=='تم الإصلاح').forEach(x=>alerts.push('عطل '+x.machine+' ('+x.priority+')'));db.materials.filter(x=>num(x.qty)<=num(x.min)).forEach(x=>alerts.push('مخزون منخفض: '+x.name));$('alerts').innerHTML=alerts.length?alerts.map(x=>'• '+esc(x)).join('<br>'):'لا توجد تنبيهات مسجلة.';
+table('productionTable',db.production.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+num(x.qty)+'</td><td>'+num(x.waste)+'</td><td>'+ (num(x.qty)?((num(x.qty)-num(x.waste))/num(x.qty)*100).toFixed(1)+'%':'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'production\','+i+')">حذف</button></td></tr>').join(''));
+table('machineTable',db.machines.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.dept)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.service||'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'machines\','+i+')">حذف</button></td></tr>').join(''));
+table('workerTable',db.workers.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.job)+'</td><td>'+num(x.hours)+'</td><td>'+esc(x.shift||'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'workers\','+i+')">حذف</button></td></tr>').join(''));
+table('faultTable',db.faults.map((x,i)=>'<tr><td>'+esc(x.machine)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.priority)+'</td><td><select onchange="db.faults['+i+'].status=this.value;persist()"><option '+(x.status==='مفتوح'?'selected':'')+'>مفتوح</option><option '+(x.status==='قيد الإصلاح'?'selected':'')+'>قيد الإصلاح</option><option '+(x.status==='تم الإصلاح'?'selected':'')+'>تم الإصلاح</option></select></td><td><button class="btn danger" onclick="rowDelete(\'faults\','+i+')">حذف</button></td></tr>').join(''));
+table('materialTable',db.materials.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+num(x.qty)+'</td><td>'+num(x.price)+'</td><td>'+(num(x.qty)*num(x.price)).toLocaleString()+'</td><td>'+(num(x.qty)<=num(x.min)?'<span style="color:var(--gold)">منخفض</span>':'متوفر')+'</td><td><button class="btn danger" onclick="rowDelete(\'materials\','+i+')">حذف</button></td></tr>').join(''));
+table('qualityTable',db.quality.map((x,i)=>'<tr><td>'+esc(x.product)+'</td><td>'+num(x.checked)+'</td><td>'+num(x.passed)+'</td><td>'+(x.checked?(x.passed/x.checked*100).toFixed(1):0)+'%</td><td>'+esc(x.notes)+'</td><td><button class="btn danger" onclick="rowDelete(\'quality\','+i+')">حذف</button></td></tr>').join(''));
+table('orderTable',db.orders.map((x,i)=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.client)+'</td><td>'+esc(x.item)+'</td><td>'+num(x.qty)+'</td><td><select onchange="db.orders['+i+'].status=this.value;persist()"><option '+(x.status==='جديد'?'selected':'')+'>جديد</option><option '+(x.status==='قيد التنفيذ'?'selected':'')+'>قيد التنفيذ</option><option '+(x.status==='مكتمل'?'selected':'')+'>مكتمل</option></select></td><td><button class="btn danger" onclick="rowDelete(\'orders\','+i+')">حذف</button></td></tr>').join(''));
+let inc=db.finance.filter(x=>x.type==='إيراد').reduce((s,x)=>s+x.amount,0),out=db.finance.filter(x=>x.type==='مصروف').reduce((s,x)=>s+x.amount,0);$('incomeTotal').textContent=inc.toLocaleString();$('expenseTotal').textContent=out.toLocaleString();$('netTotal').textContent=(inc-out).toLocaleString();
+table('financeTable',db.finance.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.name)+'</td><td>'+num(x.amount).toLocaleString()+'</td><td><button class="btn danger" onclick="rowDelete(\'finance\','+i+')">حذف</button></td></tr>').join(''));
+table('energyTable',db.energy.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.source)+'</td><td>'+num(x.qty)+'</td><td>'+(num(x.qty)*num(x.rate)).toLocaleString()+'</td><td><button class="btn danger" onclick="rowDelete(\'energy\','+i+')">حذف</button></td></tr>').join(''));
+$('reportContent').textContent='إجمالي الإنتاج: '+$('mProd').textContent+' | أعطال مفتوحة: '+$('mFault').textContent+' | العمال: '+db.workers.length+' | الآلات: '+db.machines.length+' | المواد: '+db.materials.length;
+$('storageStatus').textContent='التخزين المحلي يعمل • '+keys.reduce((s,k)=>s+db[k].length,0)+' سجل • آخر تحديث: '+new Date().toLocaleString('ar');
 }
-
-function showPage(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-}
-
-function addProduction(){
-production.push({
-name:productName.value,
-qty:+productionQty.value,
-waste:+productionWaste.value
-});
-save();
-productName.value="";
-productionQty.value="";
-productionWaste.value="";
-}
-
-function addMachine(){
-machines.push({name:machineName.value,status:machineStatus.value});
-save();
-machineName.value="";
-}
-
-function addWorker(){
-workers.push({
-name:workerName.value,
-job:workerJob.value,
-hours:+workerHours.value
-});
-save();
-workerName.value="";
-workerJob.value="";
-workerHours.value="";
-}
-
-function addFault(){
-faults.push({
-machine:faultMachine.value,
-description:faultDescription.value,
-priority:faultPriority.value
-});
-save();
-faultMachine.value="";
-faultDescription.value="";
-}
-
-function addMaterial(){
-materials.push({
-name:materialName.value,
-qty:+materialQty.value,
-price:+materialPrice.value
-});
-save();
-materialName.value="";
-materialQty.value="";
-materialPrice.value="";
-}
-
-function update(){
-totalProduction.textContent=production.reduce((s,x)=>s+x.qty,0);
-totalFaults.textContent=faults.length;
-totalWorkers.textContent=workers.length;
-totalMachines.textContent=machines.length;
-
-productionTable.innerHTML=production.map(x=>
-`<tr><td>${x.name}</td><td>${x.qty}</td><td>${x.waste}</td></tr>`).join("");
-
-machineTable.innerHTML=machines.map(x=>
-`<tr><td>${x.name}</td><td>${x.status}</td></tr>`).join("");
-
-workerTable.innerHTML=workers.map(x=>
-`<tr><td>${x.name}</td><td>${x.job}</td><td>${x.hours}</td></tr>`).join("");
-
-faultTable.innerHTML=faults.map(x=>
-`<tr><td>${x.machine}</td><td>${x.description}</td><td>${x.priority}</td></tr>`).join("");
-
-materialTable.innerHTML=materials.map(x=>
-`<tr><td>${x.name}</td><td>${x.qty}</td><td>${x.price}</td></tr>`).join("");
-
-reportContent.innerHTML="إجمالي الإنتاج: "+totalProduction.textContent+
-" | الأعطال: "+faults.length+
-" | العمال: "+workers.length+
-" | الآلات: "+machines.length;
-}
-
-function exportData(){
-let data={production,machines,workers,faults,materials};
-let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="WDRVM-Report.json";
-a.click();
-URL.revokeObjectURL(a.href);
-}
-
-function analyzeProblem(){
-let problem=aiProblem.value.trim();
-if(!problem){
-aiResult.textContent="يرجى كتابة المشكلة أولاً.";
-return;
-}
-let suggestions=[];
-if(problem.includes("هدر")) suggestions.push("تحليل أسباب الهدر وفحص المواد الأولية وضبط الآلات.");
-if(problem.includes("عطل")) suggestions.push("فحص الآلة وتسجيل سبب العطل وزمن التوقف.");
-if(problem.includes("إنتاج")) suggestions.push("مقارنة الإنتاج الفعلي بالخطة الإنتاجية.");
-if(problem.includes("عامل")) suggestions.push("مراجعة توزيع العمال وساعات العمل.");
-if(problem.includes("طاقة")) suggestions.push("مراجعة استهلاك الطاقة لكل وحدة منتجة.");
-if(!suggestions.length) suggestions.push("اجمع بيانات الإنتاج والمواد والعمال والآلات قبل اتخاذ القرار.");
-aiResult.textContent=suggestions.join(" ");
-}
-
-update();
-</script>
-</body>
-</html>
+function exportData(){let data={app:'WDRVM 2027',version:2,exportedAt:new Date().toISOString(),settings,db};download('WDRVM-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json')}
+function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportProductionCSV(){let rows=[['date','product','quantity','waste'],...db.production.map(x=>[x.date,x.name,x.qty,x.waste])];download('WDRVM-production.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')}
+function importData(){let f=$('importFile').files[0];if(!f)return alert('اختر ملف النسخة الاحتياطية');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),incoming=d.db||d;if(!confirm('سيتم استبدال البيانات الحالية. هل تتابع؟'))return;keys.forEach(k=>db[k]=Array.isArray(incoming[k])?incoming[k]:[]);settings=d.settings||{};keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));render();alert('تمت استعادة البيانات')}catch(e){alert('ملف النسخة الاحتياطية غير صالح')}};r.readAsText(f)}
+function saveSettings(){settings={name:$('factoryName').value,code:$('factoryCode').value,currency:$('currency').value,notes:$('factoryNotes').value};localStorage.setItem('wdrvm_settings',JSON.stringify(settings));alert('تم حفظ إعدادات المنشأة')}
+function analyzeProblem(){let p=$('aiProblem').value.trim();if(!p)return $('aiResult').textContent='اكتب المشكلة أولاً.';let out=[];let prod=db.production.reduce((s,x)=>s+num(x.qty),0),waste=db.production.reduce((s,x)=>s+num(x.waste),0);if(/هدر|فاقد/.test(p)||waste>0)out.push('الهدر المسجل: '+waste+' من إنتاج '+prod+'. راجع أسباب الفاقد حسب خط الإنتاج والوردية والمواد.');if(/عطل|توقف|آلة/.test(p)||db.faults.some(x=>x.status!=='تم الإصلاح'))out.push('الأعطال غير المغلقة: '+db.faults.filter(x=>x.status!=='تم الإصلاح').length+'. رتّب المعالجة حسب الأولوية وسجّل سبب العطل وزمن التوقف.');if(/مخزون|مواد|مستودع/.test(p)||db.materials.some(x=>num(x.qty)<=num(x.min)))out.push('المواد عند حد إعادة الطلب أو أقل: '+db.materials.filter(x=>num(x.qty)<=num(x.min)).map(x=>x.name).join('، ')+'.');if(/طاقة|كهرباء/.test(p))out.push('إجمالي الاستهلاك المسجل: '+db.energy.reduce((s,x)=>s+num(x.qty),0)+' kWh. قارن الاستهلاك بوحدات الإنتاج للفترة نفسها.');if(/جودة|مطابقة|رفض/.test(p))out.push('متوسط المطابقة المسجل: '+(db.quality.length?(db.quality.reduce((s,x)=>s+num(x.passed),0)/Math.max(1,db.quality.reduce((s,x)=>s+num(x.checked),0))*100).toFixed(1)+'%':'لا توجد سجلات فحص')+'.');if(!out.length)out.push('ابدأ بتحديد المؤشر المتأثر، ثم اجمع بيانات الإنتاج والجودة والصيانة والمواد والطاقة للفترة نفسها قبل اعتماد أي قرار.');$('aiResult').innerHTML=out.map(x=>'• '+esc(x)).join('<br>')}
+if(settings.name)$('factoryName').value=settings.name;if(settings.code)$('factoryCode').value=settings.code;if(settings.currency)$('currency').value=settings.currency;if(settings.notes)$('factoryNotes').value=settings.notes;
+['productionDate','finDate','energyDate'].forEach(id=>$(id).value=today());render();
+</script></body></html>
