@@ -1,88 +1,158 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1424">
 <title>WDRVM 2027 | الإدارة الصناعية الذكية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#2b3b55;--text:#eef4ff;--muted:#a9b8ce;--accent:#36c6a0;--blue:#5aa7ff;--red:#ff6b78;--gold:#f3c969}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#09111e,#111d30);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
-header{padding:18px 4%;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b1424}
-h1{font-size:22px;margin:0}header small{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#06241c;font-weight:bold;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#5b2631;color:#fff}
-.wrap{max-width:1250px;margin:22px auto;padding:0 14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #0002}
-.auth{max-width:440px;margin:8vh auto}.auth h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0d1727;color:var(--text);font:inherit}textarea{min-height:75px;resize:vertical}
-.field{margin-bottom:12px}.msg{margin-top:12px;color:var(--gold);line-height:1.6}.hidden{display:none!important}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav button{background:var(--panel2);color:var(--text);border:1px solid var(--line)}nav button.active{background:var(--accent);color:#06241c}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px}.stat b{display:block;font-size:23px;margin-top:8px}.muted{color:var(--muted)}.good{color:var(--accent)}.bad{color:var(--red)}
-table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{color:var(--muted)}.tablebox{overflow:auto}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.notice{padding:12px;border-radius:10px;background:#182b3d;color:#c9dcf4;line-height:1.7}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#243a52;color:#cfe3ff;font-size:12px}
-@media(max-width:600px){header{padding:15px}.wrap{margin:14px auto}.card{padding:14px}h1{font-size:18px}}
-</style></head>
+:root{color-scheme:dark;--bg:#08111f;--panel:rgba(17,29,48,.94);--panel2:#1a2a42;--line:#2c405d;--txt:#edf5ff;--muted:#a9bad0;--accent:#42d6ad;--blue:#6eb5ff;--red:#ff7583;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#153553 0,transparent 38%),radial-gradient(ellipse at 85% 85%,#123c3c 0,transparent 36%),linear-gradient(145deg,#07101d,#101d31 55%,#091522);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+#particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.65}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px max(16px,calc((100% - 1200px)/2));border-bottom:1px solid #ffffff18;background:#081321c9;backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+h1{font-size:21px;margin:0}header small,.muted{color:var(--muted)}.wrap{max-width:1200px;margin:24px auto;padding:0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0003;backdrop-filter:blur(10px)}
+.auth{max-width:440px;margin:9vh auto}.auth h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}input,select,textarea{width:100%;min-height:45px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0b1728;color:var(--txt);font:inherit;font-size:16px}textarea{min-height:85px}
+.field{margin-bottom:12px}button{min-height:44px;padding:10px 15px;border:0;border-radius:10px;background:var(--accent);color:#06241c;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#622b39;color:white}button:disabled{opacity:.55;cursor:not-allowed}
+.actions,nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.msg{margin-top:12px;color:var(--gold);line-height:1.7;overflow-wrap:anywhere}.hidden{display:none!important}
+nav{margin:0 0 15px}nav button{background:#172840;color:var(--txt);border:1px solid var(--line)}nav button.active{background:var(--accent);color:#06241c}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.stat{background:linear-gradient(145deg,#1c3049,#132239);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.stat b{display:block;font-size:22px;margin-top:9px;overflow-wrap:anywhere}.good{color:var(--accent)}.bad{color:var(--red)}
+.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{color:var(--muted)}
+.notice{padding:13px;border-radius:11px;background:#172b40;border:1px solid #2b4560;color:#d4e5f7;line-height:1.8}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#213b52;color:#cfe7ff;font-size:12px}
+.bar{height:9px;background:#263a51;border-radius:9px;overflow:hidden;margin:7px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){header{padding:13px 15px}h1{font-size:18px}.wrap{margin:15px auto}.card{padding:14px}.auth{margin:7vh auto}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
 <body>
-<header><div><h1>WDRVM 2027</h1><small>نظام الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userEmail" class="muted"></span> <button class="secondary" onclick="logout()">خروج</button></div></header>
+<canvas id="particles" aria-hidden="true"></canvas>
+<header><div><h1>WDRVM 2027</h1><small>منصة الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userLabel" class="muted"></span> <button class="secondary" id="logoutBtn" type="button">إخفاء الجلسة</button></div></header>
 <main id="authView" class="wrap auth card">
-<h2>الدخول إلى نظام WDRVM</h2>
-<p class="muted">دخول مباشر وآمن إلى النظام الصناعي الذكي</p>
-<div class="actions">
-<button onclick="login()">دخول إلى النظام</button>
-</div>
-<div id="authMsg" class="msg"></div>
+<h2>الدخول إلى النظام</h2><p class="muted">دخول آمن مع استعادة الجلسة المحفوظة على هذا الجهاز.</p>
+<button id="loginBtn" type="button">دخول إلى النظام</button><div id="authMsg" class="msg" role="status" aria-live="polite"></div>
 </main>
 <main id="appView" class="wrap hidden">
-<div class="notice" id="connectionNote">متصل بقاعدة البيانات عند نجاح تسجيل الدخول. احفظ بياناتك بانتظام وصدّر نسخة احتياطية.</div>
-<nav id="tabs"></nav>
-<section id="dashboard" class="page card">
-<div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" onclick="refreshAll()">تحديث البيانات</button></div>
-<div class="stats" id="stats"></div><div class="card" style="margin-top:15px"><h3>مساعد التحليل الذكي</h3><div id="insights" class="notice">يحلل النظام البيانات المسجلة محلياً ويعرض التنبيهات والتوصيات.</div></div>
-</section>
-<section id="entry" class="page card hidden"><div class="section-title"><h2 id="formTitle">إضافة سجل</h2><span class="pill" id="catPill"></span></div>
-<form id="recordForm" onsubmit="saveRecord(event)"><div id="fields" class="grid"></div><div class="actions"><button type="submit">حفظ السجل</button><button type="reset" class="secondary">تفريغ الحقول</button></div><div id="saveMsg" class="msg"></div></form></section>
-<section id="records" class="page card hidden"><div class="section-title"><h2>السجلات المحفوظة</h2><div class="actions"><button class="secondary" onclick="exportCSV()">تصدير CSV</button><button class="secondary" onclick="refreshAll()">تحديث</button></div></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>العنوان</th><th>القيمة</th><th>التفاصيل</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
+<div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
+<nav id="tabs" aria-label="أقسام النظام">
+<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button>
+</nav>
+<section id="dashboard" class="page card"><div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" id="refreshBtn" type="button">تحديث البيانات</button></div><div id="stats" class="stats"></div><h3>مراقبة الأداء</h3><div id="insights" class="notice">تظهر التنبيهات بعد تسجيل البيانات.</div></section>
+<section id="entry" class="page card hidden"><div class="section-title"><h2>إضافة سجل جديد</h2><span id="catPill" class="pill">الإنتاج</span></div>
+<form id="recordForm"><div class="grid"><div class="field"><label for="category">القسم</label><select id="category"></select></div><div class="field"><label for="title">العنوان / اسم المادة</label><input id="title" required maxlength="160" placeholder="مثال: إنتاج الوردية الصباحية"></div><div class="field"><label for="quantity">الكمية</label><input id="quantity" type="number" min="0" step="any" value="0"></div><div class="field"><label for="amount">القيمة المالية</label><input id="amount" type="number" min="0" step="any" value="0"></div><div class="field"><label for="cost">التكلفة</label><input id="cost" type="number" min="0" step="any" value="0"></div><div class="field"><label for="date">التاريخ</label><input id="date" type="date" required></div><div class="field"><label for="status">الحالة</label><select id="status"><option>مسجل</option><option>قيد التنفيذ</option><option>مكتمل</option><option>بحاجة إلى متابعة</option></select></div><div class="field"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="1500" placeholder="تفاصيل إضافية..."></textarea></div></div><div class="actions"><button id="saveBtn" type="submit">حفظ السجل</button><button class="secondary" type="reset">تفريغ الحقول</button></div><div id="saveMsg" class="msg" aria-live="polite"></div></form></section>
+<section id="records" class="page card hidden"><div class="section-title"><h2>السجلات المحفوظة</h2><div class="actions"><button id="csvBtn" class="secondary" type="button">تصدير CSV</button><button id="recordsRefresh" class="secondary" type="button">تحديث</button></div></div><div class="field"><label for="filter">تصفية حسب القسم</label><select id="filter"><option value="all">كل الأقسام</option></select></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>العنوان</th><th>الكمية</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
 <section id="reports" class="page card hidden"><h2>التقارير المالية والتشغيلية</h2><div id="reportBody" class="notice"></div></section>
-</main>
+</main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
 <script>
+(()=> {
+'use strict';
 const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, allRecords=[], currentCategory='production';
-const modules=[
-['production','الإنتاج',[['title','اسم المنتج/خط الإنتاج','text'],['quantity','الكمية المنتجة','number'],['unit','وحدة القياس','text'],['waste','الهدر','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
-['maintenance','الأعطال والصيانة',[['title','اسم الآلة/العطل','text'],['status','الحالة','select',['مفتوح','قيد المعالجة','تم الإصلاح']],['cost','تكلفة الصيانة','number'],['priority','الأولوية','select',['عادي','متوسط','حرج']],['date','التاريخ','date'],['notes','وصف العطل والإجراء','textarea']]],
-['inventory','جرد المخزون',[['title','اسم المادة/الصنف','text'],['quantity','الكمية الموجودة','number'],['min','حد إعادة الطلب','number'],['unit','الوحدة','text'],['unit_cost','تكلفة الوحدة','number'],['date','تاريخ الجرد','date'],['notes','ملاحظات','textarea']]],
-['sales','المبيعات',[['title','المنتج/الجهة','text'],['quantity','الكمية المباعة','number'],['amount','قيمة المبيعات','number'],['cost','تكلفة البضاعة المباعة','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
-['expenses','المصاريف',[['title','بند المصروف','text'],['amount','قيمة المصروف','number'],['date','التاريخ','date'],['notes','تفاصيل','textarea']]],
-['purchases','المشتريات',[['title','المادة/المورد','text'],['quantity','الكمية المشتراة','number'],['amount','قيمة الشراء','number'],['date','التاريخ','date'],['notes','تفاصيل','textarea']]],
-['investments','الاستثمارات',[['title','اسم الاستثمار','text'],['capital','رأس المال المستثمر','number'],['return_amount','العائد المحقق','number'],['date','تاريخ الاستثمار','date'],['status','الحالة','select',['قائم','مغلق','قيد التقييم']],['notes','ملاحظات','textarea']]],
-['workers','العمال والموارد البشرية',[['title','اسم العامل/الموظف','text'],['role','المهمة','text'],['salary','الأجر/الراتب','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]],
-['energy','الطاقة والهدر',[['title','نوع الطاقة/المورد','text'],['quantity','الاستهلاك','number'],['cost','التكلفة','number'],['waste','الهدر','number'],['date','التاريخ','date'],['notes','ملاحظات','textarea']]]
-];
-const labels=Object.fromEntries(modules.map(m=>[m[0],m[1]]));
-function el(id){return document.getElementById(id)}
-function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function num(v){let n=Number(v);return Number.isFinite(n)?n:0}
-function fmt(v){return num(v).toLocaleString('ar',{maximumFractionDigits:2})}
-function showAuth(msg=''){el('authMsg').textContent=msg}
-async function login(){
-showAuth('جارٍ الدخول إلى النظام...');
-const {data,error}=await db.auth.signInAnonymously();
-if(error){showAuth('خطأ في الدخول: '+error.message);return}
-await startApp(data.user);
+const $=id=>document.getElementById(id);
+const categories={production:'الإنتاج',maintenance:'الصيانة',inventory:'المخزون',sales:'المبيعات',expenses:'المصاريف',purchases:'المشتريات',investments:'الاستثمارات',workers:'الموارد البشرية',energy:'الطاقة'};
+let db=null,user=null,records=[],busy=false;
+const fmt=n=>(Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(id,msg){$(id).textContent=msg}
+function setBusy(v){busy=v;$('loginBtn').disabled=v;$('saveBtn').disabled=v}
+function initSupabase(){
+ if(!window.supabase?.createClient)throw Error('تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد فتح التطبيق.');
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage,flowType:'pkce'}});
 }
-  async function signup(){let email=el('email').value.trim(),password=el('password').value;if(!email||password.length<8){showAuth('أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}showAuth('جارٍ إنشاء الحساب...');let {data,error}=await db.auth.signUp({email,password});if(error){showAuth(error.message);return}if(data.session)await startApp(data.user);else showAuth('تم إنشاء الطلب. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.')}
-async function logout(){await db.auth.signOut();currentUser=null;el('appView').classList.add('hidden');el('userBar').classList.add('hidden');el('authView').classList.remove('hidden')}
-async function startApp(user){currentUser=user;el('authView').classList.add('hidden');el('appView').classList.remove('hidden');el('userBar').classList.remove('hidden');el('userEmail').textContent=user.email||'';buildTabs();await refreshAll()}
-db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session.user)});
-function buildTabs(){let t=[['dashboard','لوحة المؤشرات'],['entry','إضافة سجل'],['records','السجلات'],['reports','التقارير']];el('tabs').innerHTML=t.map(([id,name])=>`<button onclick="tab('${id}',this)">${name}</button>`).join('');el('tabs').querySelector('button').classList.add('active')}
-function tab(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));el(id).classList.remove('hidden');document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='entry'&&!el('fields').children.length)renderForm(currentCategory)}
-function chooseCategory(cat){currentCategory=cat;renderForm(cat)}
-function renderForm(cat){let m=modules.find(x=>x[0]===cat)||modules[0];el('formTitle').textContent='إضافة: '+m[1];el('catPill').textContent=m[1];el('fields').innerHTML=`<div class="field"><label>القسم</label><select id="category" onchange="chooseCategory(this.value)">${modules.map(x=>`<option value="${x[0]}" ${x[0]===cat?'selected':''}>${x[1]}</option>`).join('')}</select></div>`+m[2].map(f=>{let [key,label,type,opts]=f;let input=type==='textarea'?`<textarea id="f_${key}" placeholder="${safe(label)}"></textarea>`:type==='select'?`<select id="f_${key}">${opts.map(o=>`<option>${safe(o)}</option>`).join('')}</select>`:`<input id="f_${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} ${key==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':''} ${['title','quantity','amount','capital'].includes(key)?'required':''}>`;return `<div class="field"><label>${safe(label)}</label>${input}</div>`}).join('')}
-async function saveRecord(e){e.preventDefault();if(!currentUser)return;let cat=el('category').value,m=modules.find(x=>x[0]===cat),data={};for(let f of m[2]){let [k,label,type]=f,v=el('f_'+k).value;if(type==='number'&&v!==''&&num(v)<0){el('saveMsg').textContent='لا يسمح بإدخال أرقام سالبة.';return}data[k]=type==='number'?(v===''?0:num(v)):v}if(!data.title){el('saveMsg').textContent='اكتب عنوان السجل أولاً.';return}el('saveMsg').textContent='جارٍ الحفظ...';let {error}=await db.from('wdrvm_records').insert({user_id:currentUser.id,category:cat,data});if(error){el('saveMsg').textContent='تعذر الحفظ: '+error.message+' — تحقق من صلاحيات RLS والجدول.';return}el('saveMsg').textContent='تم حفظ السجل بنجاح.';el('recordForm').reset();await refreshAll()}
-async function refreshAll(){if(!currentUser)return;el('connectionNote').textContent='جارٍ تحميل بياناتك...';let {data,error}=await db.from('wdrvm_records').select('id,user_id,category,data,created_at').order('created_at',{ascending:false}).limit(2000);if(error){el('connectionNote').textContent='خطأ في تحميل البيانات: '+error.message;return}allRecords=data||[];el('connectionNote').textContent='تم الاتصال وتحميل '+allRecords.length+' سجل. بياناتك مرتبطة بحسابك.';renderDashboard();renderRows();renderReports()}
-function sum(cat,key){return allRecords.filter(r=>r.category===cat).reduce((s,r)=>s+num((r.data||{})[key]),0)}
-function renderDashboard(){let revenue=sum('sales','amount'),cogs=sum('sales','cost'),expenses=sum('expenses','amount')+sum('maintenance','cost')+sum('energy','cost')+sum('workers','salary'),profit=revenue-cogs-expenses,capital=sum('investments','capital'),returns=sum('investments','return_amount');let cards=[['إجمالي المبيعات',revenue],['تكلفة البضاعة',cogs],['المصاريف المسجلة',expenses],['صافي الربح التقديري',profit],['رأس المال المستثمر',capital],['عوائد الاستثمارات',returns]];el('stats').innerHTML=cards.map(([k,v])=>`<div class="stat"><span class="muted">${k}</span><b class="${v<0?'bad':'good'}">${fmt(v)}</b></div>`).join('');let notes=[];for(let r of allRecords.filter(x=>x.category==='inventory')){let d=r.data||{};if(num(d.quantity)<=num(d.min))notes.push('تنبيه مخزون: '+d.title+' وصل إلى حد إعادة الطلب أو دونه.')}for(let r of allRecords.filter(x=>x.category==='maintenance')){let d=r.data||{};if(d.priority==='حرج'&&d.status!=='تم الإصلاح')notes.push('عطل حرج مفتوح: '+d.title+'.')}let waste=sum('production','waste'),produced=sum('production','quantity');if(produced>0&&waste/produced>.05)notes.push('نسبة الهدر المسجلة مرتفعة: '+(waste/produced*100).toFixed(1)+'%. راجع أسباب الفاقد.');if(revenue>0&&profit<0)notes.push('النتيجة الحالية سالبة؛ راجع تكلفة البضاعة والمصاريف المسجلة.');if(!notes.length)notes.push('لا توجد تنبيهات آلية حالياً. أضف بيانات الأقسام بانتظام لتحسين دقة التحليل.');el('insights').innerHTML=notes.map(n=>`<p>• ${safe(n)}</p>`).join('')+`<p class="muted">هذا تحليل آلي مبني على قواعد وبياناتك، وليس نموذج ذكاء اصطناعي سحابياً.</p>`}
-function renderRows(){el('recordRows').innerHTML=allRecords.map(r=>{let d=r.data||{},v=d.amount??d.capital??d.cost??d.quantity??'';return `<tr><td>${safe((r.created_at||'').slice(0,10))}</td><td>${safe(labels[r.category]||r.category)}</td><td>${safe(d.title||'—')}</td><td>${safe(v)}</td><td>${safe(d.notes||d.status||'—')}</td></tr>`}).join('')||'<tr><td colspan="5">لا توجد سجلات بعد.</td></tr>'}
-function renderReports(){let revenue=sum('sales','amount'),cogs=sum('sales','cost'),expenses=sum('expenses','amount')+sum('maintenance','cost')+sum('energy','cost')+sum('workers','salary'),profit=revenue-cogs-expenses,capital=sum('investments','capital'),ret=sum('investments','return_amount'),roi=capital?((ret-capital)/capital*100):null;el('reportBody').innerHTML=`<p>إجمالي المبيعات: <b>${fmt(revenue)}</b></p><p>تكلفة البضاعة المباعة: <b>${fmt(cogs)}</b></p><p>المصاريف التشغيلية المسجلة: <b>${fmt(expenses)}</b></p><p>صافي الربح التقديري: <b class="${profit<0?'bad':'good'}">${fmt(profit)}</b></p><hr><p>رأس المال المستثمر: <b>${fmt(capital)}</b></p><p>العائد المسجل: <b>${fmt(ret)}</b></p><p>العائد على الاستثمار (العائد ناقص رأس المال ÷ رأس المال): <b>${roi===null?'لا تتوفر بيانات كافية':roi.toFixed(2)+'%'}</b></p><p class="muted">الأرقام تقديرية وتعتمد على اكتمال تسجيل المبيعات وتكلفة البضاعة وجميع المصاريف. لا تُعد المبيعات ربحاً صافياً.</p>`}
-function exportCSV(){let rows=[['date','category','title','value','details'],...allRecords.map(r=>{let d=r.data||{};return [r.created_at||'',labels[r.category]||r.category,d.title||'',d.amount??d.capital??d.cost??d.quantity??'',d.notes||d.status||'']})];let csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='WDRVM-records.csv';a.click();URL.revokeObjectURL(a.href)}
-</script></body></html>
+async function enter(u){
+ if(!u)throw Error('لم يتم العثور على حساب دخول صالح.');
+ user=u;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userBar').classList.remove('hidden');
+ $('userLabel').textContent='جلسة محفوظة';await loadRecords();
+}
+async function login(){
+ if(busy)return;setBusy(true);say('authMsg','جارٍ استعادة جلسة الدخول...');
+ try{
+  const {data:s,error:se}=await db.auth.getSession();if(se)throw se;
+  if(s.session){await enter(s.session.user);say('authMsg','');return;}
+  say('authMsg','جارٍ إنشاء هوية دخول لهذا المتصفح...');
+  const {data,error}=await db.auth.signInAnonymously();if(error)throw error;
+  await enter(data.user);say('authMsg','');
+ }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. راجع تفعيل Anonymous sign-ins وسياسات قاعدة البيانات.');}
+ finally{setBusy(false)}
+}
+async function loadRecords(){
+ if(!user)return;say('connectionNote','جارٍ تحميل السجلات الخاصة بجلسة هذا الجهاز...');
+ try{
+  const {data,error}=await db.from('wdrvm_records').select('id,user_id,category,data,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(2000);
+  if(error)throw error;records=data||[];say('connectionNote',`متصل بنجاح — ${records.length} سجل في حساب الدخول الحالي.`);
+  renderAll();
+ }catch(e){say('connectionNote','تعذر تحميل السجلات: '+e.message+' | تحقق من وجود الجدول وسياسة SELECT للمستخدم المسجل.');}
+}
+function switchTab(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+}
+function setupCategories(){
+ for(const [k,v] of Object.entries(categories)){
+  $('category').add(new Option(v,k));$('filter').add(new Option(v,k));
+ }
+ $('category').addEventListener('change',()=> $('catPill').textContent=categories[$('category').value]);
+}
+async function save(e){
+ e.preventDefault();if(!user||busy)return;
+ const category=$('category').value,title=$('title').value.trim(),date=$('date').value;
+ const quantity=Number($('quantity').value),amount=Number($('amount').value),cost=Number($('cost').value);
+ if(!title||!date){say('saveMsg','يرجى إدخال العنوان والتاريخ.');return;}
+ if([quantity,amount,cost].some(n=>!Number.isFinite(n)||n<0)){say('saveMsg','تأكد من أن الأرقام صحيحة وغير سالبة.');return;}
+ const data={title,quantity,amount,cost,date,status:$('status').value,notes:$('notes').value.trim()};
+ setBusy(true);say('saveMsg','جارٍ حفظ السجل...');
+ try{
+  const {error}=await db.from('wdrvm_records').insert({user_id:user.id,category,data});
+  if(error)throw error;
+  $('recordForm').reset();$('date').value=new Date().toISOString().slice(0,10);
+  say('saveMsg','تم حفظ السجل. جارٍ تحديث لوحة البيانات...');await loadRecords();
+ }catch(err){say('saveMsg','فشل الحفظ: '+err.message+' | افحص سياسة INSERT وصحة بنية الجدول.');}
+ finally{setBusy(false)}
+}
+function total(cat,key){return records.filter(r=>!cat||r.category===cat).reduce((s,r)=>s+(Number(r.data?.[key])||0),0)}
+function renderAll(){
+ const sales=total('sales','amount'),salesCost=total('sales','cost');
+ const expenses=total('expenses','amount')+total('maintenance','cost')+total('energy','cost')+total('workers','cost');
+ const profit=sales-salesCost-expenses;
+ const metrics=[['عدد السجلات',records.length],['إجمالي المبيعات',sales],['تكلفة المبيعات',salesCost],['المصاريف المسجلة',expenses],['صافي الربح التقديري',profit],['قيمة المخزون',records.filter(r=>r.category==='inventory').reduce((s,r)=>s+(Number(r.data?.quantity)||0)*(Number(r.data?.cost)||0),0)]];
+ $('stats').innerHTML=metrics.map(([k,v])=>`<div class="stat"><span class="muted">${esc(k)}</span><b class="${typeof v==='number'&&v<0?'bad':'good'}">${fmt(v)}</b></div>`).join('');
+ const notes=[];if(profit<0&&sales>0)notes.push('صافي النتيجة المسجلة سالب؛ راجع التكاليف والمصاريف.');
+ const low=records.filter(r=>r.category==='inventory'&&Number(r.data?.quantity)<=Number(r.data?.min||0));if(low.length)notes.push(`يوجد ${low.length} صنف عند حد إعادة الطلب أو دونه.`);
+ const critical=records.filter(r=>r.category==='maintenance'&&/حرج/.test(r.data?.priority||'')&&r.data?.status!=='مكتمل');if(critical.length)notes.push(`يوجد ${critical.length} عطل يحتاج متابعة عاجلة.`);
+ $('insights').innerHTML=notes.length?notes.map(n=>`<p>• ${esc(n)}</p>`).join(''):'لا توجد تنبيهات آلية حالياً. دقة التحليل تعتمد على اكتمال البيانات المدخلة.';
+ renderRows();$('reportBody').innerHTML=`<p>المبيعات: <b>${fmt(sales)}</b></p><p>تكلفة المبيعات: <b>${fmt(salesCost)}</b></p><p>المصاريف المسجلة: <b>${fmt(expenses)}</b></p><p>صافي الربح التقديري: <b class="${profit<0?'bad':'good'}">${fmt(profit)}</b></p><p>عدد السجلات: <b>${records.length}</b></p><p class="muted">التقارير تقديرية وتعتمد على صحة واكتمال البيانات؛ لا تمثل تدقيقاً محاسبياً مستقلاً.</p>`;
+}
+function renderRows(){
+ const f=$('filter').value;const list=records.filter(r=>f==='all'||r.category===f);
+ $('recordRows').innerHTML=list.map(r=>{const d=r.data||{};return `<tr><td>${esc(d.date||r.created_at?.slice(0,10)||'')}</td><td>${esc(categories[r.category]||r.category)}</td><td>${esc(d.title||'')}</td><td>${fmt(d.quantity)}</td><td>${fmt(d.amount)}</td><td>${esc(d.status||'مسجل')}</td></tr>`}).join('')||'<tr><td colspan="6">لا توجد سجلات مطابقة.</td></tr>';
+}
+function exportCSV(){
+ const rows=[['date','category','title','quantity','amount','cost','status','notes'],...records.map(r=>{const d=r.data||{};return[d.date||r.created_at||'',categories[r.category]||r.category,d.title||'',d.quantity??'',d.amount??'',d.cost??'',d.status||'',d.notes||''];})];
+ const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='WDRVM-backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function background(){
+ const c=$('particles'),ctx=c.getContext('2d');if(!ctx)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let w=0,h=0,pts=[],raf=0;
+ function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);pts=Array.from({length:Math.min(55,Math.floor(innerWidth/22))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:1+Math.random()*1.5}));}
+ function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(let i=0;i<pts.length;i++){const p=pts[i];if(!reduce){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;}
+ ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(113,190,220,.55)';ctx.fill();
+ for(let j=i+1;j<pts.length;j++){const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(91,166,205,${(1-d/115)*.13})`;ctx.stroke();}}
+ }if(!reduce)raf=requestAnimationFrame(draw);}
+ resize();draw();addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();draw();});
+}
+function start(){
+ setupCategories();$('date').value=new Date().toISOString().slice(0,10);
+ $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});
+ $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
+ try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
+ catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
+ background();
+}
+start();
+})();
+</script>
+</body></html>
