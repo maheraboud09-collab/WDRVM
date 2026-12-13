@@ -14,6 +14,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  deployments: write
 
 # Serialize deployments. Never cancel an active Pages deployment: GitHub Pages can retain its deployment lock.
 concurrency:
@@ -37,6 +38,23 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
+      - name: Clear abandoned Pages deployment lock
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const staleSha = '9d2746cf09ef9aed092749cc3660fd44afaa6c92';
+            const { owner, repo } = context.repo;
+            const deployments = await github.paginate(github.rest.repos.listDeployments, {
+              owner, repo, environment: 'github-pages', per_page: 100
+            });
+            for (const deployment of deployments.filter(d => d.sha === staleSha && d.environment === 'github-pages')) {
+              core.info(`Deactivating abandoned deployment ${deployment.id} for ${staleSha}`);
+              await github.rest.repos.createDeploymentStatus({
+                owner, repo, deployment_id: deployment.id, state: 'inactive',
+                description: 'Clearing abandoned deployment lock before the current WDRVM release.'
+              });
+              await github.rest.repos.deleteDeployment({ owner, repo, deployment_id: deployment.id });
+            }
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
