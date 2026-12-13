@@ -19,8 +19,8 @@ jobs:
           for (const file of ['wdrvm-cloud.html', 'index.html']) {
             if (!fs.existsSync(file)) continue;
             const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-              .filter(m => !/\\bsrc\\s*=/.test(m[1]));
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+              .filter(m => !/\bsrc\s*=/.test(m[1]));
             if (!scripts.length) throw new Error(`No inline scripts found in ${file}`);
             scripts.forEach((m, i) => new vm.Script(m[2], { filename: `${file}:inline-${i + 1}` }));
             console.log(`Validated ${scripts.length} inline script(s) in ${file}`);
