@@ -1,0 +1,9 @@
+{
+  "appId": "com.wdrvm.enterprise",
+  "appName": "WDRVM 2027",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
