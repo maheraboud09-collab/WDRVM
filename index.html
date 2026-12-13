@@ -1,33 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1424">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b33">
 <title>WDRVM 2027 | الإدارة الصناعية الذكية</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#08111f;--panel:rgba(17,29,48,.94);--panel2:#1a2a42;--line:#2c405d;--txt:#edf5ff;--muted:#a9bad0;--accent:#42d6ad;--blue:#6eb5ff;--red:#ff7583;--gold:#ffd27a}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#153553 0,transparent 38%),radial-gradient(ellipse at 85% 85%,#123c3c 0,transparent 36%),linear-gradient(145deg,#07101d,#101d31 55%,#091522);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
-#particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.65}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px max(16px,calc((100% - 1200px)/2));border-bottom:1px solid #ffffff18;background:#081321c9;backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
-h1{font-size:21px;margin:0}header small,.muted{color:var(--muted)}.wrap{max-width:1200px;margin:24px auto;padding:0 14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0003;backdrop-filter:blur(10px)}
-.auth{max-width:440px;margin:9vh auto}.auth h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}input,select,textarea{width:100%;min-height:45px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0b1728;color:var(--txt);font:inherit;font-size:16px}textarea{min-height:85px}
-.field{margin-bottom:12px}button{min-height:44px;padding:10px 15px;border:0;border-radius:10px;background:var(--accent);color:#06241c;font-weight:bold;font-size:14px;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#622b39;color:white}button:disabled{opacity:.55;cursor:not-allowed}
-.actions,nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.msg{margin-top:12px;color:var(--gold);line-height:1.7;overflow-wrap:anywhere}.hidden{display:none!important}
-nav{margin:0 0 15px}nav button{background:#172840;color:var(--txt);border:1px solid var(--line)}nav button.active{background:var(--accent);color:#06241c}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.stat{background:linear-gradient(145deg,#1c3049,#132239);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.stat b{display:block;font-size:22px;margin-top:9px;overflow-wrap:anywhere}.good{color:var(--accent)}.bad{color:var(--red)}
-.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{color:var(--muted)}
-.notice{padding:13px;border-radius:11px;background:#172b40;border:1px solid #2b4560;color:#d4e5f7;line-height:1.8}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#213b52;color:#cfe7ff;font-size:12px}
-.bar{height:9px;background:#263a51;border-radius:9px;overflow:hidden;margin:7px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));width:0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:600px){header{padding:13px 15px}h1{font-size:18px}.wrap{margin:15px auto}.card{padding:14px}.auth{margin:7vh auto}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+:root{--bg:#081426;--panel:#10233d;--panel2:#142c49;--line:#29415f;--txt:#e8f0fa;--muted:#9bb0c9;--cyan:#32d6d0;--blue:#438cff;--red:#ff647c;--gold:#ffc766;--green:#48d597}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#163b60 0,transparent 35%),var(--bg);color:var(--txt);font-family:Arial,Tahoma,sans-serif}
+header{padding:22px 18px;background:linear-gradient(120deg,#0d2745,#071426);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:26px;letter-spacing:2px}.brand p{margin:7px 0 0;color:var(--muted)}.badge{border:1px solid #287b85;color:var(--cyan);padding:8px 12px;border-radius:20px;font-size:12px}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#0b1c31;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 14px;border-radius:9px;white-space:nowrap;cursor:pointer}
+nav button.active,nav button:hover,.btn.primary{background:linear-gradient(120deg,#087e91,#1764a5);border-color:#28c7cb}
+main{max-width:1450px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
+h2{font-size:21px;margin:4px 0 18px}h3{margin:0 0 12px;color:#b9d8f3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-bottom:17px}
+.card,.box{background:linear-gradient(145deg,#132b48,#0e2037);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 10px 28px #0002}
+.metric{color:var(--muted);font-size:13px}.value{font-size:29px;font-weight:bold;color:var(--cyan);margin-top:9px}.sub{font-size:12px;color:var(--muted);margin-top:7px}
+.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:12px;background:#091a2e;border:1px solid #304965;border-radius:8px;color:var(--txt);font:inherit;margin:4px 0}
+textarea{min-height:90px;resize:vertical}.btn{margin:5px 3px 5px 0}.btn.danger{border-color:#853d52;color:#ff9cad}.btn.good{border-color:#267e68;color:#79e6b7}
+.tablewrap{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:520px;background:#0b1c30}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}th{background:#193553;color:#bde8f0}td{color:#dbe7f5}
+.note{padding:12px;border-radius:9px;background:#102e42;color:#b8e9e9;font-size:13px;margin:10px 0}.warn{background:#392b1b;color:#ffdda0}.muted{color:var(--muted)}.pill{padding:4px 8px;border-radius:20px;background:#173c54;color:#91e6df;font-size:12px}
+footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
+.value-intro{border:1px solid #287b85;background:#10384a;padding:16px;border-radius:13px;margin-bottom:15px;line-height:1.8}.value-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.value-grid .box{padding:14px}.value-result{font-size:25px;font-weight:bold;color:var(--green);margin-top:7px}.value-small{font-size:12px;color:var(--muted);line-height:1.7}.value-highlight{border-color:#287b85}.value-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media print{nav,#cloudStatus,.value-actions,button{display:none!important}body{background:white;color:#111}.page{display:none!important}#value.page{display:block!important}.box,.card{background:white;color:#111;border:1px solid #bbb;box-shadow:none}.value-intro{background:#eee;color:#111}.value-result{color:#075}}
+@media(max-width:600px){header{padding:16px}.brand h1{font-size:22px}main{padding:12px}.value{font-size:25px}}
 </style>
-
 <link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#071b33">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,518 +37,274 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <link rel="apple-touch-icon" href="./icons/icon-192.svg">
 </head>
 <body>
-<canvas id="particles" aria-hidden="true"></canvas>
-<header><div><h1>WDRVM 2027</h1><small>منصة الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userLabel" class="muted"></span> <button class="secondary" id="logoutBtn" type="button">تسجيل الخروج</button></div></header>
-<main id="authView" class="wrap auth card">
-<h2>الدخول إلى WDRVM 2027</h2><p class="muted">حساب دائم يتيح فتح بيانات منشأتك من أكثر من جهاز. استخدم البريد وكلمة مرور لا تقل عن 8 أحرف.</p>
-<div class="field"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@factory.com"></div>
-<div class="field"><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
-<div class="actions"><button id="signInBtn" type="button">تسجيل الدخول</button><button id="signUpBtn" class="secondary" type="button">إنشاء حساب منشأة</button></div>
-<hr style="border-color:var(--line);margin:18px 0">
-<button id="loginBtn" class="secondary" type="button">دخول تجريبي مؤقت على هذا الجهاز</button>
-<div id="authMsg" class="msg" role="status" aria-live="polite"></div>
-</main>
-<main id="recoveryView" class="wrap auth card hidden">
-<h2>تعيين كلمة مرور جديدة</h2>
-<p class="muted">أدخل كلمة مرور جديدة لا تقل عن 8 أحرف لتأمين حساب WDRVM.</p>
-<div class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
-<div class="field"><label for="confirmPassword">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="أعد كتابة كلمة المرور"></div>
-<div class="actions"><button id="saveNewPassword" type="button">حفظ كلمة المرور والدخول</button></div>
-<div id="recoveryMsg" class="msg" role="status" aria-live="polite"></div>
-</main>
-<main id="appView" class="wrap hidden">
-<section class="card"><div class="section-title"><h3>تأمين حساب المنشأة</h3><span class="pill">وصول من أجهزة متعددة</span></div>
-<p class="muted">حسابك الحالي يعمل ويحفظ البيانات. لتأمين الدخول من هاتف آخر أو كمبيوتر، اربطه ببريد تملكه وكلمة مرور ثابتة. لا تسجّل الخروج ولا تمسح بيانات المتصفح قبل تأكيد البريد.</p>
-<div class="grid"><div class="field"><label for="linkEmail">البريد الإلكتروني</label><input id="linkEmail" type="email" autocomplete="email"></div><div class="field"><label for="linkPassword">كلمة المرور</label><input id="linkPassword" type="password" minlength="8" autocomplete="new-password"></div></div>
-<div class="actions"><button id="linkAccountBtn" type="button">تحويل الحساب الحالي إلى حساب دائم</button><button id="recoverBtn" class="secondary" type="button">إرسال رابط استعادة كلمة المرور</button></div><div id="accountMsg" class="msg" aria-live="polite"></div></section>
-<div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div><div id="subscriptionNote" class="notice" role="status" aria-live="polite" style="margin-top:10px">جارٍ التحقق من الاشتراك والصلاحيات...</div>
-<nav id="tabs" aria-label="أقسام النظام">
-<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button><button type="button" data-tab="assets">المعدات والصيانة</button>
+<header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="badge" href="./records-legacy.html" style="text-decoration:none">السجلات السابقة والحسابات</a><div class="badge">ENTERPRISE • CONTROL CENTER</div></div></header>
+<div id="cloudStatus" style="margin:12px 18px;padding:12px;border:1px solid #29415f;border-radius:10px;background:#10233d;color:#ffc766">جارٍ تهيئة الاتصال السحابي…</div>
+<nav id="nav">
+<button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="value">العائد المالي</button><button data-page="admin">إدارة المنشأة</button>
 </nav>
-<section id="dashboard" class="page card"><div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" id="refreshBtn" type="button">تحديث البيانات</button></div><div id="stats" class="stats"></div><h3>مراقبة الأداء</h3><div id="insights" class="notice">تظهر التنبيهات بعد تسجيل البيانات.</div></section>
-<section id="entry" class="page card hidden"><div class="section-title"><h2>إضافة سجل جديد</h2><span id="catPill" class="pill">الإنتاج</span></div>
-<form id="recordForm"><div class="grid"><div class="field"><label for="category">القسم</label><select id="category"></select></div><div class="field"><label for="title">العنوان / اسم المادة</label><input id="title" required maxlength="160" placeholder="مثال: إنتاج الوردية الصباحية"></div><div class="field"><label for="quantity">الكمية</label><input id="quantity" type="number" min="0" step="any" value="0"></div><div class="field"><label for="amount">القيمة المالية</label><input id="amount" type="number" min="0" step="any" value="0"></div><div class="field"><label for="cost">التكلفة</label><input id="cost" type="number" min="0" step="any" value="0"></div><div class="field"><label for="date">التاريخ</label><input id="date" type="date" required></div><div class="field"><label for="status">الحالة</label><select id="status"><option>مسجل</option><option>قيد التنفيذ</option><option>مكتمل</option><option>بحاجة إلى متابعة</option></select></div><div class="field"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="1500" placeholder="تفاصيل إضافية..."></textarea></div></div><div class="actions"><button id="saveBtn" type="submit">حفظ السجل</button><button class="secondary" type="reset">تفريغ الحقول</button></div><div id="saveMsg" class="msg" aria-live="polite"></div></form></section>
-<section id="records" class="page card hidden"><div class="section-title"><h2>السجلات المحفوظة</h2><div class="actions"><button id="csvBtn" class="secondary" type="button">تصدير CSV</button><button id="recordsRefresh" class="secondary" type="button">تحديث</button></div></div><div class="field"><label for="filter">تصفية حسب القسم</label><select id="filter"><option value="all">كل الأقسام</option></select></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>العنوان</th><th>الكمية</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
-<section id="reports" class="page card hidden"><h2>التقارير المالية والتشغيلية</h2><div id="reportBody" class="notice"></div></section>
-<section id="team" class="page card hidden">
- <div class="section-title"><h2>فريق المنشأة والصلاحيات</h2><button class="secondary" id="teamRefresh" type="button">تحديث الفريق</button></div>
- <div id="teamRole" class="notice">يتم التحقق من صلاحيتك...</div>
- <div id="teamAdmin" class="hidden">
-  <h3>إضافة عضو لديه حساب مسبقاً</h3>
-  <div class="grid">
-   <div class="field"><label for="memberEmail">البريد الإلكتروني للحساب</label><input id="memberEmail" type="email" autocomplete="off" placeholder="name@example.com"></div>
-   <div class="field"><label for="memberRole">الصلاحية</label><select id="memberRole"><option value="employee">موظف</option><option value="viewer">مشاهد فقط</option><option value="manager">مدير تشغيل</option><option value="admin">مدير — للمالك فقط</option></select></div>
-  </div>
-  <button type="button" id="memberAdd">إضافة العضو</button><div id="teamMsg" class="msg" aria-live="polite"></div>
- </div>
- <h3>الأعضاء الحاليون</h3><div class="tablebox"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصلاحية</th><th>تاريخ الانضمام</th><th>إجراءات</th></tr></thead><tbody id="teamRows"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
- <p class="muted">يمكن إضافة الحسابات المسجلة مسبقاً فقط. لا يمكن إزالة مالك المنشأة أو تغيير صلاحياته.</p>
-</section>
-<section id="audit" class="page card hidden">
- <div class="section-title"><h2>سجل تدقيق إدارة الفريق</h2><button class="secondary" id="auditRefresh" type="button">تحديث السجل</button></div>
- <div class="notice">يسجل النظام تلقائياً إضافة الأعضاء وتغيير الصلاحيات وإزالة الأعضاء.</div>
- <div class="tablebox"><table><thead><tr><th>التاريخ</th><th>المنفذ</th><th>العضو المستهدف</th><th>العملية</th><th>الصلاحية السابقة</th><th>الصلاحية الجديدة</th></tr></thead><tbody id="auditRows"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
- <div id="auditMsg" class="msg" aria-live="polite"></div>
-</section>
-<section id="assets" class="page card hidden">
-<div class="section-title"><h2>إدارة المعدات والصيانة</h2><button class="secondary" id="assetsRefresh" type="button">تحديث</button></div>
-<div class="grid">
-<div class="field"><label>رمز المعدة</label><input id="assetCode" maxlength="40"></div>
-<div class="field"><label>اسم المعدة</label><input id="assetName" maxlength="160"></div>
-<div class="field"><label>الموقع</label><input id="assetLocation"></div>
-<div class="field"><label>الأهمية</label><select id="assetCriticality"><option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option><option value="critical">حرجة</option></select></div>
-<div class="field"><label>ملاحظات</label><input id="assetNotes"></div></div>
-<button id="assetSave" type="button">حفظ المعدة</button><div id="assetMsg" class="msg"></div>
-<h3>سجل المعدات</h3><div class="tablebox"><table><thead><tr><th>الرمز</th><th>المعدة</th><th>الموقع</th><th>الأهمية</th><th>الحالة</th></tr></thead><tbody id="assetRows"></tbody></table></div>
-<h3>فتح أمر صيانة</h3><div class="grid">
-<div class="field"><label>المعدة</label><select id="maintenanceAsset"></select></div>
-<div class="field"><label>نوع الصيانة</label><select id="maintenanceType"><option value="corrective">تصحيحية</option><option value="preventive">وقائية</option><option value="inspection">فحص</option></select></div>
-<div class="field"><label>الأولوية</label><select id="maintenancePriority"><option value="low">منخفضة</option><option value="normal" selected>عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
-<div class="field"><label>الموعد</label><input id="maintenanceDate" type="datetime-local"></div>
-<div class="field"><label>المكلف بالصيانة</label><select id="maintenanceAssignee"><option value="">غير محدد</option></select></div>
-<div class="field"><label>وصف العمل أو العطل</label><input id="maintenanceDescription" maxlength="2000"></div></div>
-<button id="maintenanceCreate" type="button">إنشاء أمر الصيانة</button><div id="maintenanceMsg" class="msg"></div>
-<h3>أوامر الصيانة</h3><div class="tablebox"><table><thead><tr><th>رقم</th><th>المعدة</th><th>النوع</th><th>الأولوية</th><th>الوصف</th><th>المكلف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="maintenanceRows"></tbody></table></div>
-<hr><h3>مخزون قطع الغيار</h3>
-<div class="grid">
- <div class="field"><label>رمز القطعة</label><input id="partCode" maxlength="50"></div>
- <div class="field"><label>اسم القطعة</label><input id="partName" maxlength="160"></div>
- <div class="field"><label>وحدة القياس</label><input id="partUnit" maxlength="30" value="قطعة"></div>
- <div class="field"><label>حد إعادة الطلب</label><input id="partReorder" type="number" min="0" step="any" value="0"></div>
- <div class="field"><label>الرصيد الافتتاحي</label><input id="partOpening" type="number" min="0" step="any" value="0"></div>
-</div>
-<button id="partSave" type="button">إضافة قطعة / تحديث بياناتها</button><div id="partMsg" class="msg"></div>
-<div class="tablebox"><table><thead><tr><th>الرمز</th><th>القطعة</th><th>الوحدة</th><th>المتوفر</th><th>حد الطلب</th><th>التنبيه</th></tr></thead><tbody id="partRows"></tbody></table></div>
-<h3>حركة المخزون وربطها بأمر الصيانة</h3>
-<div class="grid">
- <div class="field"><label>القطعة</label><select id="movementPart"></select></div>
- <div class="field"><label>نوع الحركة</label><select id="movementType"><option value="receipt">إضافة إلى المخزون</option><option value="issue">صرف لأمر صيانة</option></select></div>
- <div class="field"><label>الكمية</label><input id="movementQty" type="number" min="0.001" step="any" value="1"></div>
- <div class="field"><label>أمر الصيانة (إلزامي عند الصرف)</label><select id="movementOrder"><option value="">اختر الأمر</option></select></div>
- <div class="field"><label>ملاحظة</label><input id="movementNote" maxlength="500"></div>
-</div>
-<button id="movementSave" type="button">تسجيل حركة المخزون</button><div id="movementMsg" class="msg"></div>
-<div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القطعة</th><th>الحركة</th><th>الكمية</th><th>أمر الصيانة</th><th>المنفذ</th></tr></thead><tbody id="movementRows"></tbody></table></div>
-</section>
-</main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
+<main>
+<section id="home" class="page active"><h2>لوحة قيادة المصنع</h2><div class="note"><b>عرض توضيحي لصاحب المصنع:</b> يمكنك تشغيل بيانات مصنع افتراضي لرؤية اللوحات والمؤشرات دون خلطها ببيانات منشأتك. البيانات الافتراضية محلية ولا تُرفع إلى السحابة، ويمكن استعادة بيانات الجهاز السابقة عند الخروج من العرض. <button class="btn primary" onclick="activateDemoMode()">تشغيل العرض التوضيحي</button> <button class="btn" onclick="exitDemoMode()">إنهاء العرض واستعادة بياناتي</button></div><div id="demoNotice" class="note warn" style="display:none">أنت الآن في وضع العرض التوضيحي. جميع الأرقام والسجلات المعروضة افتراضية وليست نتائج مصنع حقيقي.</div><div class="grid">
+<div class="card"><div class="metric">إجمالي الإنتاج المسجل</div><div class="value" id="mProd">0</div><div class="sub">وحدة إنتاج</div></div>
+<div class="card"><div class="metric">أعطال مسجلة</div><div class="value" id="mFault">0</div><div class="sub">كل سجلات الصيانة</div></div>
+<div class="card"><div class="metric">الآلات</div><div class="value" id="mMachines">0</div><div class="sub">ضمن سجل المنشأة</div></div>
+<div class="card"><div class="metric">العاملون</div><div class="value" id="mWorkers">0</div><div class="sub">ضمن سجل الموارد البشرية</div></div>
+<div class="card"><div class="metric">قيمة المخزون التقديرية</div><div class="value" id="mStock">0</div><div class="sub">حسب أسعار الوحدات المدخلة</div></div>
+<div class="card"><div class="metric">طلبات قيد المتابعة</div><div class="value" id="mOrders">0</div><div class="sub">طلبات غير مكتملة</div></div>
+</div><div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
+<section id="production" class="page"><h2>إدارة الإنتاج والتخطيط</h2><div class="box"><div class="layout"><div><label>المنتج / الصنف</label><input id="productName" placeholder="اسم المنتج"><label>الكمية المنتجة</label><input id="productionQty" type="number" min="0" placeholder="0"></div><div><label>كمية الهدر</label><input id="productionWaste" type="number" min="0" placeholder="0"><label>تاريخ الإنتاج</label><input id="productionDate" type="date"></div></div><button class="btn primary" onclick="addProduction()">حفظ سجل الإنتاج</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>كفاءة الإنتاج</th><th>إجراء</th></tr></thead><tbody id="productionTable"></tbody></table></div></section>
+<section id="machines" class="page"><h2>إدارة الأصول والآلات</h2><div class="box layout"><div><label>اسم / رمز الآلة</label><input id="machineName" placeholder="مثال: M-01"><label>القسم</label><input id="machineDept" placeholder="القسم"></div><div><label>حالة الآلة</label><select id="machineStatus"><option>تعمل</option><option>متوقفة</option><option>تحتاج صيانة</option></select><label>تاريخ آخر صيانة</label><input id="machineService" type="date"></div></div><button class="btn primary" onclick="addMachine()">إضافة آلة</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>القسم</th><th>الحالة</th><th>آخر صيانة</th><th>إجراء</th></tr></thead><tbody id="machineTable"></tbody></table></div></section>
+<section id="maintenance" class="page"><h2>الصيانة وإدارة الأعطال</h2><div class="box layout"><div><label>الآلة</label><input id="faultMachine" placeholder="اسم الآلة"><label>الأولوية</label><select id="faultPriority"><option>عادي</option><option>متوسط</option><option>عاجل</option></select></div><div><label>وصف العطل والإجراء المطلوب</label><textarea id="faultDescription" placeholder="وصف المشكلة..."></textarea><label>الحالة</label><select id="faultStatus"><option>مفتوح</option><option>قيد الإصلاح</option><option>تم الإصلاح</option></select></div></div><button class="btn primary" onclick="addFault()">تسجيل العطل</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>الوصف</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="faultTable"></tbody></table></div></section>
+<section id="workers" class="page"><h2>الموارد البشرية والدوام</h2><div class="box layout"><div><label>اسم العامل</label><input id="workerName" placeholder="الاسم الكامل"><label>الوظيفة / الاختصاص</label><input id="workerJob" placeholder="الوظيفة"></div><div><label>ساعات العمل</label><input id="workerHours" type="number" min="0" placeholder="8"><label>الوردية</label><select id="workerShift"><option>صباحية</option><option>مسائية</option><option>ليلية</option></select></div></div><button class="btn primary" onclick="addWorker()">إضافة عامل</button><div class="tablewrap"><table><thead><tr><th>العامل</th><th>الاختصاص</th><th>الساعات</th><th>الوردية</th><th>إجراء</th></tr></thead><tbody id="workerTable"></tbody></table></div></section>
+<section id="warehouse" class="page"><h2>المستودعات والمشتريات</h2><div class="box layout"><div><label>اسم المادة</label><input id="materialName" placeholder="المادة الأولية"><label>الكمية المتوفرة</label><input id="materialQty" type="number" min="0" placeholder="0"></div><div><label>سعر الوحدة</label><input id="materialPrice" type="number" min="0" placeholder="0"><label>حد إعادة الطلب</label><input id="materialMin" type="number" min="0" placeholder="الحد الأدنى"></div></div><button class="btn primary" onclick="addMaterial()">إضافة / تحديث مادة</button><div class="tablewrap"><table><thead><tr><th>المادة</th><th>الكمية</th><th>سعر الوحدة</th><th>القيمة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="materialTable"></tbody></table></div></section>
+<section id="quality" class="page"><h2>ضبط الجودة والفحص</h2><div class="box layout"><div><label>المنتج / خط الإنتاج</label><input id="qualityProduct" placeholder="اسم المنتج"><label>الكمية المفحوصة</label><input id="qualityChecked" type="number" min="0" placeholder="0"></div><div><label>الكمية المطابقة</label><input id="qualityPassed" type="number" min="0" placeholder="0"><label>ملاحظات الفحص</label><input id="qualityNotes" placeholder="الملاحظات"></div></div><button class="btn primary" onclick="addQuality()">حفظ نتيجة الفحص</button><div class="tablewrap"><table><thead><tr><th>المنتج</th><th>المفحوص</th><th>المطابق</th><th>نسبة المطابقة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="qualityTable"></tbody></table></div></section>
+<section id="orders" class="page"><h2>الطلبات وأوامر التشغيل</h2><div class="box layout"><div><label>رقم الطلب</label><input id="orderNo" placeholder="ORD-001"><label>العميل / الجهة</label><input id="orderClient" placeholder="اسم العميل"></div><div><label>المنتج والكمية</label><input id="orderItem" placeholder="المنتج"><input id="orderQty" type="number" min="0" placeholder="الكمية"></div></div><button class="btn primary" onclick="addOrder()">إضافة طلب</button><div class="tablewrap"><table><thead><tr><th>الرقم</th><th>العميل</th><th>المنتج</th><th>الكمية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="orderTable"></tbody></table></div></section>
+<section id="finance" class="page"><h2>التكاليف والحسابات التشغيلية</h2><div class="note">سجل المصروفات والإيرادات التشغيلية لمتابعة الربحية. هذه لوحة تسجيل وليست نظاماً محاسبياً قانونياً.</div><div class="box layout"><div><label>نوع الحركة</label><select id="finType"><option>مصروف</option><option>إيراد</option></select><label>البند</label><input id="finName" placeholder="مواد، أجور، مبيعات..."></div><div><label>المبلغ</label><input id="finAmount" type="number" min="0" placeholder="0"><label>التاريخ</label><input id="finDate" type="date"></div></div><button class="btn primary" onclick="addFinance()">تسجيل الحركة</button><div class="grid"><div class="card"><div class="metric">الإيرادات</div><div class="value" id="incomeTotal">0</div></div><div class="card"><div class="metric">المصروفات</div><div class="value" id="expenseTotal">0</div></div><div class="card"><div class="metric">الصافي</div><div class="value" id="netTotal">0</div></div></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البند</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="financeTable"></tbody></table></div></section>
+<section id="energy" class="page"><h2>مراقبة الطاقة والاستهلاك</h2><div class="box layout"><div><label>القسم / الآلة</label><input id="energySource" placeholder="مصدر الاستهلاك"><label>كمية الاستهلاك (kWh)</label><input id="energyQty" type="number" min="0" placeholder="0"></div><div><label>تكلفة الوحدة</label><input id="energyRate" type="number" min="0" placeholder="0"><label>التاريخ</label><input id="energyDate" type="date"></div></div><button class="btn primary" onclick="addEnergy()">حفظ قراءة الطاقة</button><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المصدر</th><th>الاستهلاك</th><th>التكلفة التقديرية</th><th>إجراء</th></tr></thead><tbody id="energyTable"></tbody></table></div></section>
+<section id="reports" class="page"><h2>مركز التقارير والنسخ الاحتياطي</h2><div class="box"><p class="muted">تصدير نسخة كاملة من بيانات هذا الجهاز بصيغة JSON أو ملف CSV للإنتاج.</p><button class="btn primary" onclick="exportData()">تنزيل النسخة الاحتياطية الكاملة</button><button class="btn" onclick="exportProductionCSV()">تصدير الإنتاج CSV</button><button class="btn" onclick="window.print()">طباعة الصفحة</button><label>استعادة نسخة JSON سابقة</label><input type="file" id="importFile" accept=".json,application/json"><button class="btn good" onclick="importData()">استعادة البيانات من ملف</button><div class="note warn">الاستعادة تستبدل سجلات النظام الحالية على هذا الجهاز. احتفظ بنسخة احتياطية قبل الاستعادة.</div><div id="reportContent" class="note"></div></div></section>
+<section id="ai" class="page"><h2>المحلل الصناعي المساعد</h2><div class="note">تحليل إرشادي محلي يعتمد على البيانات والكلمات المدخلة؛ لا يتصل حالياً بنموذج ذكاء اصطناعي خارجي ولا يستبدل قرار المهندس.</div><div class="box"><label>صف المشكلة أو الهدف</label><textarea id="aiProblem" placeholder="مثال: ارتفاع الهدر وتوقف آلة الإنتاج..."></textarea><button class="btn primary" onclick="analyzeProblem()">تحليل المؤشرات وإظهار توصيات</button><div id="aiResult" class="note">ستظهر النتائج هنا.</div></div></section>
+<section id="admin" class="page"><h2>إدارة المنشأة وإعدادات النظام</h2><div class="box layout"><div><label>اسم المصنع / المنشأة</label><input id="factoryName" placeholder="اسم المنشأة"><label>رمز المنشأة</label><input id="factoryCode" placeholder="FACTORY-001"></div><div><label>العملة المعروضة</label><input id="currency" placeholder="ليرة سورية / USD"><label>ملاحظات المنشأة</label><textarea id="factoryNotes" placeholder="بيانات إضافية"></textarea></div></div><button class="btn primary" onclick="saveSettings()">حفظ إعدادات المنشأة</button><div class="box"><h3>حساب المنشأة والوصول من أكثر من جهاز</h3><div class="note">اربط بيانات المصنع بحساب دائم حتى تتمكن من فتح المنشأة نفسها من هاتف أو كمبيوتر آخر. استخدم البريد وكلمة مرور قوية واحتفظ بهما بأمان.</div><label>البريد الإلكتروني لمالك المنشأة</label><input id="factoryAccountEmail" type="email" autocomplete="email" placeholder="name@factory.com"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="factoryAccountPassword" type="password" autocomplete="new-password" minlength="8" placeholder="كلمة مرور قوية"><div class="value-actions"><button class="btn primary" onclick="secureFactoryAccount()">حفظ الحساب الحالي وربطه بالبريد</button><button class="btn" onclick="loginFactoryAccount()">دخول إلى منشأتي من هذا الجهاز</button><button class="btn" onclick="resetFactoryPassword()">نسيت كلمة المرور؟</button><button class="btn danger" onclick="signOutFactory()">تسجيل الخروج من هذا الجهاز</button></div><div id="factoryAccountMessage" class="note">الحساب الحالي مجهول مؤقتاً حتى تربطه ببريدك، أو سجل الدخول بحساب منشأة سبق إنشاؤه.</div><div id="passwordRecoveryPanel" class="box" style="display:none;margin-top:12px"><h3>تعيين كلمة مرور جديدة</h3><label>كلمة المرور الجديدة</label><input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password"><button class="btn primary" onclick="saveRecoveredFactoryPassword()">حفظ كلمة المرور</button><div id="recoveryStatus" class="note" aria-live="polite"></div></div></div><div class="box"><h3>اشتراك المنشأة</h3><div id="mySubscription" class="note">جارٍ تحميل بيانات الاشتراك…</div><button class="btn" onclick="loadSubscriptions()">تحديث حالة الاشتراك</button></div>
+<div class="box"><h3>إدارة اشتراكات جميع المصانع — مدير المنصة فقط</h3><button id="platformLoginButton" class="btn primary" onclick="sendPlatformAdminLogin()">تسجيل دخول مدير المنصة عبر البريد</button><div id="platformLoginMessage" class="note">اضغط لإرسال رابط دخول آمن إلى بريد حساب مدير المنصة.</div><div id="platformAdminStatus" class="note warn">يتم التحقق من صلاحية مدير المنصة من قاعدة البيانات.</div><div id="platformSubscriptions" class="tablewrap"></div>
+<div class="layout"><div><label>معرّف المنشأة</label><input id="subOrgId" placeholder="UUID"><label>الخطة</label><select id="subPlan"><option value="trial">تجريبي</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>حالة الاشتراك</label><select id="subStatus"><option value="trial">تجريبي</option><option value="active">فعال</option><option value="past_due">متأخر</option><option value="cancelled">ملغى</option><option value="expired">منتهي</option><option value="suspended">معلق</option></select></div><div><label>دورة الفوترة</label><select id="subCycle"><option value="">غير محددة</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>قيمة الاشتراك</label><input id="subAmount" type="number" min="0" step="0.01" value="0"><label>العملة</label><input id="subCurrency" value="USD"></div><div><label>تاريخ البداية</label><input id="subStart" type="date"><label>تاريخ الانتهاء</label><input id="subEnd" type="date"><label>ملاحظات</label><input id="subNotes" placeholder="ملاحظات إدارية"></div></div><button class="btn primary" onclick="adminSetSubscription()">حفظ الاشتراك</button></div><div class="box"><h3>حالة التخزين</h3><div id="storageStatus" class="muted">التخزين المحلي لهذا المتصفح.</div></div></section>
+<section id="value" class="page"><h2>دراسة الأثر المالي والعائد المتوقع</h2><div class="value-intro"><b>منظور مدير المصنع:</b> لا نطلب شراء برنامج بناءً على وعود عامة. أدخل أرقام مصنعك الفعلية وحدد نسب التحسين المراد اختبارها؛ سيحسب النظام التوفير والتكلفة وفترة الاسترداد. <b>النتائج تقديرية وليست ضماناً للأرباح</b>، ويجب إثباتها بتجربة تشغيلية ومقارنة خط أساس موثق.</div><div class="box"><h3>1) خط الأساس الشهري للمصنع</h3><div class="value-grid"><div><label>تكلفة ساعة توقف المصنع</label><input id="roiDowntimeCost" type="number" min="0" value="0"><div class="value-small">الإنتاج المفقود + كلفة التعطل المباشرة لكل ساعة.</div></div><div><label>ساعات التوقف غير المخطط شهرياً</label><input id="roiDowntimeHours" type="number" min="0" step="0.1" value="0"></div><div><label>تكلفة الهدر والتالف شهرياً</label><input id="roiWasteCost" type="number" min="0" value="0"></div><div><label>فاتورة الطاقة الشهرية</label><input id="roiEnergyCost" type="number" min="0" value="0"></div><div><label>اشتراك WDRVM الشهري</label><input id="roiSubscription" type="number" min="0" value="0"></div><div><label>تكلفة التهيئة والتدريب لمرة واحدة</label><input id="roiSetup" type="number" min="0" value="0"></div></div></div><div class="box" style="margin-top:14px"><h3>2) افتراضات التحسين المراد اختبارها</h3><div class="value-grid"><div><label>خفض ساعات التوقف المتوقع %</label><input id="roiDowntimeReduction" type="number" min="0" max="100" value="10"></div><div><label>خفض الهدر المتوقع %</label><input id="roiWasteReduction" type="number" min="0" max="100" value="5"></div><div><label>خفض استهلاك الطاقة المتوقع %</label><input id="roiEnergyReduction" type="number" min="0" max="100" value="3"></div><div><label>العملة</label><input id="roiCurrency" value="USD" maxlength="12"></div></div><div class="value-actions"><button class="btn primary" onclick="calculateROI(true)">احسب العائد واحفظ الافتراضات</button><button class="btn" onclick="resetROI()">إعادة ضبط الحاسبة</button><button class="btn good" onclick="window.print()">طباعة دراسة الجدوى</button></div></div><div class="grid" style="margin-top:14px"><div class="card value-highlight"><div class="metric">التوفير الشهري المتوقع</div><div class="value-result" id="roiMonthlySaving">—</div><div class="value-small">قبل خصم الاشتراك.</div></div><div class="card"><div class="metric">صافي الأثر الشهري بعد الاشتراك</div><div class="value-result" id="roiNetMonthly">—</div></div><div class="card"><div class="metric">صافي الأثر في أول 12 شهراً</div><div class="value-result" id="roiFirstYear">—</div></div><div class="card"><div class="metric">استرداد تكلفة التهيئة</div><div class="value-result" id="roiPayback">—</div></div></div><div class="box"><h3>3) ملخص قرار الإدارة</h3><div id="roiNarrative" class="note">أدخل بيانات المصنع ثم احسب العائد.</div><div class="value-small">الحساب يجمع وفر التوقف والهدر والطاقة، ثم يخصم الاشتراك والتهيئة. لا يحتسب إيرادات إضافية أو وفورات غير مدخلة.</div></div></section></main><footer>WDRVM 2027 • Industrial Management Platform • البيانات محلية على هذا الجهاز ما لم يتم ربط خدمة سحابية.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(()=> {
-'use strict';
 const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
-const $=id=>document.getElementById(id);
-const categories={production:'الإنتاج',maintenance:'الصيانة',inventory:'المخزون',sales:'المبيعات',expenses:'المصاريف',purchases:'المشتريات',investments:'الاستثمارات',workers:'الموارد البشرية',energy:'الطاقة'};
-let db=null,user=null,orgId=null,records=[],busy=false,recoveryMode=false,subscriptionCanWrite=false,subscriptionState=null;
-const fmt=n=>(Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function say(id,msg){$(id).textContent=msg}
-function setBusy(v){busy=v;$('loginBtn').disabled=v;$('saveBtn').disabled=v}
-function initSupabase(){
- if(!window.supabase?.createClient)throw Error('تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد فتح التطبيق.');
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage,flowType:'pkce'}});
-}
-async function loadSubscriptionStatus(){
- if(!user||!orgId)return;
- say('subscriptionNote','جارٍ التحقق من حالة الاشتراك...');
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cloudUser=null, cloudOrg=null, cloudBusy=false;
+const cloudMessage=(msg,ok=false)=>{const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=ok?'#48d597':'#ffc766'}};
+async function initCloud(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){cloudMessage('وضع العرض التوضيحي — البيانات افتراضية ومحفوظة محلياً فقط',true);return}
  try{
-  const [sub,role]=await Promise.all([
-   db.rpc('wdrvm_get_my_subscription'),
-   db.rpc('wdrvm_my_role',{p_org:orgId})
-  ]);
-  if(sub.error)throw sub.error;if(role.error)throw role.error;
-  const row=(sub.data||[]).find(x=>x.organization_id===orgId)||null;
-  const now=Date.now(),start=row?.starts_at?new Date(row.starts_at).getTime():0,end=row?.ends_at?new Date(row.ends_at).getTime():null;
-  const canWrite=!!row&&['trial','active'].includes(row.status)&&start<=now&&(end===null||end>now);
-  const days=end===null?null:Math.max(0,Math.ceil((end-now)/86400000));
-  subscriptionState=row?{...row,can_write:canWrite,days_remaining:days}:null;
-  const r=subscriptionState,roleName={owner:'مالك المنشأة',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'}[role.data]||'غير محددة';
-  subscriptionCanWrite=canWrite;
-  if(!r){say('subscriptionNote','لا يوجد اشتراك مسجل لهذه المنشأة. تواصل مع مدير المنصة.');}
-  else{
-   const expiry=r.ends_at?new Date(r.ends_at).toLocaleDateString('ar'):'غير محدد';
-   const statusName=r.status==='trial'?'تجريبي':r.status==='active'?'فعال':r.status==='past_due'?'متأخر':r.status==='suspended'?'معلق':r.status==='cancelled'?'ملغى':'منتهي';
-   say('subscriptionNote','الاشتراك: '+statusName+' | تاريخ الانتهاء: '+expiry+' | الأيام المتبقية: '+(r.days_remaining??'—')+' | صلاحيتك: '+roleName+(subscriptionCanWrite?' | يمكنك تسجيل التعديلات':' | القراءة متاحة، والكتابة غير متاحة حالياً'));
-  }
-  $('saveBtn').disabled=!subscriptionCanWrite;
- }catch(e){subscriptionCanWrite=false;$('saveBtn').disabled=true;say('subscriptionNote','تعذر التحقق من الاشتراك والصلاحيات؛ تم إيقاف الحفظ احتياطياً. '+(e.message||e));}
+  let {data:{session},error}=await supabaseClient.auth.getSession(); if(error)throw error;
+  if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
+  cloudUser=session.user;
+  const boot=await supabaseClient.rpc('wdrvm_bootstrap_org',{p_name:settings.name||'مصنعي'});if(boot.error)throw boot.error;
+  cloudOrg=boot.data;
+  // Never copy data left by a different signed-in user into this tenant.
+  const previousUser=localStorage.getItem('wdrvm_last_cloud_user');
+  const previousOrg=localStorage.getItem('wdrvm_last_cloud_org');
+  const identityChanged=(previousUser&&previousUser!==cloudUser.id)||(previousOrg&&previousOrg!==cloudOrg);
+  if(identityChanged)keys.forEach(k=>{db[k]=[];localStorage.setItem(k,'[]')});
+  const loaded=await supabaseClient.from('wdrvm_records').select('id,category,data').eq('org_id',cloudOrg);
+  if(loaded.error)throw loaded.error;
+  const seen=new Set();
+  for(const row of loaded.data||[]){if(keys.includes(row.category)&&Array.isArray(row.data)){db[row.category]=row.data;seen.add(row.category)}}
+  if(identityChanged)for(const k of keys)if(!seen.has(k))db[k]=[];
+  keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));
+  localStorage.setItem('wdrvm_last_cloud_user',cloudUser.id);
+  localStorage.setItem('wdrvm_last_cloud_org',cloudOrg);
+  cloudMessage('متصل بالسحابة — بيانات المنشأة محفوظة على Supabase',true);render();
+  await syncCloud();
+ }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
 }
-async function enter(u){
- if(!u)throw Error('لم يتم العثور على حساب دخول صالح.');
- user=u;
- const {data:org,error:orgError}=await db.rpc('wdrvm_bootstrap_org',{p_name:'مصنعي'});
- if(orgError)throw orgError;
- orgId=org;
- $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userBar').classList.remove('hidden');
- $('userLabel').textContent='مساحة المصنع';
- await loadSubscriptionStatus();
- await loadRecords();
-}
-async function login(){
- if(busy)return;setBusy(true);say('authMsg','جارٍ بدء جلسة تجريبية...');
- try{const {data:s,error:se}=await db.auth.getSession();if(se)throw se;
-  if(s.session){await enter(s.session.user);say('authMsg','');return}
-  const {data,error}=await db.auth.signInAnonymously();if(error)throw error;
-  await enter(data.user);say('authMsg','بدأت جلسة مؤقتة. اربطها ببريد وكلمة مرور من لوحة تأمين الحساب حتى تستعيدها من جهاز آخر.');
- }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. تحقق من تفعيل الدخول المجهول وإعدادات Supabase.')}
- finally{setBusy(false)}
-}
-async function signInWithEmail(){
- if(busy)return;const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
- if(!email||!password){say('authMsg','أدخل البريد الإلكتروني وكلمة المرور.');return}
- setBusy(true);say('authMsg','جارٍ تسجيل الدخول...');
- try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await enter(r.data.user);say('authMsg','')}
- catch(e){say('authMsg','تعذر تسجيل الدخول: '+(e.message||e))}
- finally{setBusy(false)}
-}
-async function signUpWithEmail(){
- if(busy)return;const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('authMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
- setBusy(true);say('authMsg','جارٍ إنشاء حساب المنشأة...');
- try{const r=await db.auth.signUp({email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}});if(r.error)throw r.error;
-  if(r.data.session&&r.data.user){await enter(r.data.user);say('authMsg','تم إنشاء الحساب وربطه بالمنشأة.')}
-  else say('authMsg','تم إرسال رسالة تأكيد إلى بريدك. افتحها ثم ارجع إلى التطبيق وسجل الدخول بالبريد وكلمة المرور.')}
- catch(e){say('authMsg','تعذر إنشاء الحساب: '+(e.message||e))}
- finally{setBusy(false)}
-}
-async function linkCurrentAccount(){
- const email=$('linkEmail').value.trim().toLowerCase(),password=$('linkPassword').value;
- const button=$('linkAccountBtn');
- if(!user){say('accountMsg','انتهت جلسة الدخول. أعد فتح التطبيق وسجّل الدخول أولاً.');return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('accountMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
- button.disabled=true;
+let cloudSyncPending=false,cloudRetryTimer=null,cloudRetryDelay=3000;
+async function syncCloud(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'||!cloudUser||!cloudOrg)return;
+ cloudSyncPending=true;
+ if(cloudBusy)return;
+ if(cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}
+ cloudBusy=true;
  try{
-  say('accountMsg','جارٍ تأمين الحساب وربط بيانات المصنع...');
-  const sameEmail=!user.is_anonymous&&user.email&&user.email.toLowerCase()===email;
-  const payload=sameEmail?{password}:{email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}};
-  const {data,error}=await db.auth.updateUser(payload);if(error)throw error;
-  if(data.user)user=data.user;
-  const confirmed=!!(data.user?.email_confirmed_at||data.user?.confirmed_at);
-  if(confirmed){
-   say('accountMsg','الحساب دائم ومؤكد. استخدم البريد وكلمة المرور نفسيهما للدخول من أي جهاز.');
-  }else{
-   say('accountMsg','تم حفظ طلب تأمين الحساب. أرسلنا رسالة تأكيد إلى '+email+'. افتح رسالة التأكيد واضغط الرابط. لا تسجّل الخروج من هذا الجهاز ولا تمسح بيانات المتصفح قبل إتمام التأكيد. بعد التأكيد يمكنك الدخول من أي جهاز بالبريد وكلمة المرور.');
-  }
- }catch(e){
-  const message=e.message||String(e);
-  say('accountMsg','لم يكتمل ربط الحساب: '+message+( /already registered|already been registered|user already exists/i.test(message)?' — هذا البريد مرتبط بحساب آخر؛ لا تنشئ حساباً جديداً حتى لا تنفصل سجلات المصنع.':''));
- }finally{button.disabled=false}
-}
-async function recoverAccount(){
- const email=$('linkEmail').value.trim().toLowerCase()||$('authEmail').value.trim().toLowerCase();
- if(!email){say('accountMsg','أدخل البريد الإلكتروني أولاً.');return}
- try{say('accountMsg','جارٍ إرسال رابط الاستعادة...');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://maheraboud09-collab.github.io/WDRVM/'});if(r.error)throw r.error;say('accountMsg','إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.')}
- catch(e){say('accountMsg','تعذر إرسال رابط الاستعادة: '+(e.message||e))}
-}
-
-let currentRole=null,teamMembers=[];
-async function loadTeam(){
- if(!user||!orgId)return;
- say('teamRole','جارٍ التحقق من الصلاحيات...');
- $('teamRows').innerHTML='<tr><td colspan="5">جارٍ التحميل...</td></tr>';
- try{
-  const roleRes=await db.rpc('wdrvm_my_role',{p_org:orgId});
-  if(roleRes.error)throw roleRes.error;
-  currentRole=roleRes.data;
-  $('teamRole').textContent='صلاحيتك الحالية: '+({owner:'مالك المنشأة',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'}[currentRole]||'غير محددة');
-  const canManage=['owner','admin','manager'].includes(currentRole);
-  $('teamAdmin').classList.toggle('hidden',!['owner','admin'].includes(currentRole));
-  if(!canManage){$('teamRows').innerHTML='<tr><td colspan="5">لا تملك صلاحية عرض قائمة الفريق.</td></tr>';return}
-  const result=await db.rpc('wdrvm_list_members',{p_org:orgId});
-  if(result.error)throw result.error;
-  teamMembers=result.data||[];
-  $('teamRows').innerHTML=teamMembers.map(m=>{
-   const roleNames={owner:'المالك',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'};
-   const canEdit=['owner','admin'].includes(currentRole)&&m.role!=='owner'&&!(currentRole==='admin'&&m.role==='admin');
-   const controls=canEdit?'<select data-role="'+esc(m.user_id)+'"><option value="employee" '+(m.role==='employee'?'selected':'')+'>موظف</option><option value="viewer" '+(m.role==='viewer'?'selected':'')+'>مشاهد فقط</option><option value="manager" '+(m.role==='manager'?'selected':'')+'>مدير تشغيل</option>'+(currentRole==='owner'?'<option value="admin" '+(m.role==='admin'?'selected':'')+'>مدير</option>':'')+'</select><button class="secondary" data-save="'+esc(m.user_id)+'" type="button">حفظ</button><button class="danger" data-remove="'+esc(m.user_id)+'" type="button">إزالة</button>':'—';
-   return '<tr><td>'+esc(m.display_name)+'</td><td>'+esc(m.email)+'</td><td>'+esc(roleNames[m.role]||m.role)+'</td><td>'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString('ar'):'—')+'</td><td>'+controls+'</td></tr>';
-  }).join('')||'<tr><td colspan="5">لا يوجد أعضاء.</td></tr>';
- }catch(e){say('teamRole','تعذر تحميل الفريق: '+(e.message||e));$('teamRows').innerHTML='<tr><td colspan="5">تحقق من تطبيق ترحيل قاعدة البيانات رقم 004.</td></tr>'}
-}
-async function loadAudit(){
- if(!user||!orgId)return;
- $('auditRows').innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
- try{
-  const r=await db.rpc('wdrvm_list_membership_audit',{p_org:orgId,p_limit:100});
-  if(r.error)throw r.error;
-  const actionNames={member_added:'إضافة عضو',role_changed:'تغيير صلاحية',member_removed:'إزالة عضو'};
-  const roleNames={owner:'المالك',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد'};
-  $('auditRows').innerHTML=(r.data||[]).map(a=>'<tr><td>'+esc(a.created_at?new Date(a.created_at).toLocaleString('ar'):'—')+'</td><td>'+esc(a.actor_user_id||'—')+'</td><td>'+esc(a.target_user_id||'—')+'</td><td>'+esc(actionNames[a.action]||a.action)+'</td><td>'+esc(roleNames[a.old_role]||a.old_role||'—')+'</td><td>'+esc(roleNames[a.new_role]||a.new_role||'—')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد أحداث مسجلة.</td></tr>';
-  say('auditMsg','');
- }catch(e){$('auditRows').innerHTML='<tr><td colspan="6">تعذر تحميل سجل التدقيق.</td></tr>';say('auditMsg',e.message||String(e))}
-}
-async function addTeamMember(){
- const email=$('memberEmail').value.trim(),role=$('memberRole').value;
- if(!email){say('teamMsg','أدخل البريد الإلكتروني.');return}
- if(role==='admin'&&currentRole!=='owner'){say('teamMsg','منح صلاحية المدير متاح للمالك فقط.');return}
- $('memberAdd').disabled=true;say('teamMsg','جارٍ إضافة العضو...');
- try{
-  const r=await db.rpc('wdrvm_add_member_by_email',{p_org:orgId,p_email:email,p_role:role});
-  if(r.error)throw r.error;
-  $('memberEmail').value='';say('teamMsg','تمت إضافة العضو بنجاح.');await loadTeam();
- }catch(e){say('teamMsg','تعذر الإضافة: '+(e.message||e))}
- finally{$('memberAdd').disabled=false}
-}
-async function updateTeamRole(id,role){
- try{const r=await db.rpc('wdrvm_update_member_role',{p_org:orgId,p_user_id:id,p_role:role});if(r.error)throw r.error;say('teamMsg','تم تحديث الصلاحية.');await loadTeam()}
- catch(e){say('teamMsg','تعذر تحديث الصلاحية: '+(e.message||e))}
-}
-async function removeTeamMember(id){
- const m=teamMembers.find(x=>x.user_id===id);if(!m||!confirm('إزالة '+(m.display_name||m.email)+' من المنشأة؟'))return;
- try{const r=await db.rpc('wdrvm_remove_member',{p_org:orgId,p_user_id:id});if(r.error)throw r.error;say('teamMsg','تمت إزالة العضو من المنشأة.');await loadTeam()}
- catch(e){say('teamMsg','تعذر إزالة العضو: '+(e.message||e))}
-}
-
-let assetCache=[],maintenanceMembers=[],partCache=[],maintenanceOrderCache=[];
-async function loadSpareParts(){
- if(!user||!orgId)return;
- try{
-  const [p,m]=await Promise.all([
-   db.rpc('wdrvm_list_spare_parts',{p_org:orgId}),
-   db.rpc('wdrvm_list_spare_part_movements',{p_org:orgId,p_limit:100})
-  ]);
-  if(p.error)throw p.error;if(m.error)throw m.error;
-  partCache=p.data||[];
-  const low=[];
-  $('partRows').innerHTML=partCache.map(x=>{
-   const isLow=Number(x.on_hand)<=Number(x.reorder_level);
-   if(isLow)low.push(x.name);
-   return '<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td><td>'+fmt(x.on_hand)+'</td><td>'+fmt(x.reorder_level)+'</td><td>'+(isLow?'<span class="bad">إعادة طلب</span>':'<span class="good">متوفر</span>')+'</td></tr>';
-  }).join('')||'<tr><td colspan="6">لا توجد قطع مسجلة.</td></tr>';
-  $('movementPart').innerHTML=partCache.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.part_code+' — '+x.name+' (المتوفر '+fmt(x.on_hand)+')')+'</option>').join('');
-  $('movementRows').innerHTML=(m.data||[]).map(x=>'<tr><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString('ar'):'—')+'</td><td>'+esc(x.part_code+' — '+x.part_name)+'</td><td>'+({receipt:'إضافة',issue:'صرف',return:'إرجاع'}[x.movement_type]||x.movement_type)+'</td><td>'+fmt(x.quantity)+'</td><td>'+esc(x.order_no||'—')+'</td><td>'+esc(x.actor_user_id||'—')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد حركات.</td></tr>';
-  say('partMsg',low.length?'تنبيه: قطع وصلت إلى حد إعادة الطلب: '+low.join('، '):'مخزون قطع الغيار محدث.');
- }catch(e){say('partMsg','تعذر تحميل قطع الغيار: '+(e.message||e)+' — يلزم تطبيق ترحيل 008.')}
-}
-async function saveSparePart(){
- try{
-  const opening=Number($('partOpening').value),reorder=Number($('partReorder').value);
-  if(!Number.isFinite(opening)||opening<0||!Number.isFinite(reorder)||reorder<0)throw Error('تحقق من الكميات وحد إعادة الطلب.');
-  const r=await db.rpc('wdrvm_save_spare_part',{p_org:orgId,p_code:$('partCode').value,p_name:$('partName').value,p_unit:$('partUnit').value,p_reorder_level:reorder,p_opening_stock:opening});
-  if(r.error)throw r.error;
-  $('partCode').value='';$('partName').value='';$('partOpening').value='0';
-  say('partMsg','تم حفظ القطعة.');await loadSpareParts();
- }catch(e){say('partMsg','تعذر حفظ القطعة: '+(e.message||e))}
-}
-async function saveStockMovement(){
- try{
-  const qty=Number($('movementQty').value),type=$('movementType').value,order=$('movementOrder').value||null;
-  if(!Number.isFinite(qty)||qty<=0)throw Error('أدخل كمية أكبر من صفر.');
-  if(type==='issue'&&!order)throw Error('اختر أمر الصيانة قبل صرف القطعة.');
-  const r=await db.rpc('wdrvm_adjust_spare_part_stock',{p_org:orgId,p_part_id:$('movementPart').value,p_quantity:qty,p_movement_type:type,p_order_id:order,p_note:$('movementNote').value});
-  if(r.error)throw r.error;
-  $('movementNote').value='';say('movementMsg','تم تسجيل حركة المخزون.');await loadSpareParts();await loadAssets();
- }catch(e){say('movementMsg','تعذر تسجيل الحركة: '+(e.message||e))}
-}
-async function loadAssets(){
- if(!user||!orgId)return;
- try{
-  const role=await db.rpc('wdrvm_my_role',{p_org:orgId});
-  if(role.error)throw role.error;
-  const [a,o]=await Promise.all([
-   db.rpc('wdrvm_list_assets',{p_org:orgId}),
-   db.rpc('wdrvm_list_maintenance_orders',{p_org:orgId,p_limit:100})
-  ]);
-  if(a.error)throw a.error;if(o.error)throw o.error;
-  assetCache=a.data||[];
-  maintenanceMembers=['owner','admin','manager'].includes(role.data)
-   ? ((await db.rpc('wdrvm_list_members',{p_org:orgId})).data||[])
-   : [];
-  maintenanceOrderCache=o.data||[];
-  $('movementOrder').innerHTML='<option value="">اختر الأمر</option>'+maintenanceOrderCache.filter(x=>!['completed','cancelled'].includes(x.status)).map(x=>'<option value="'+esc(x.id)+'">#'+x.order_no+' — '+esc(x.asset_code+' '+x.asset_name)+'</option>').join('');
-  const labels={low:'منخفضة',medium:'متوسطة',high:'عالية',critical:'حرجة',operational:'تعمل',stopped:'متوقفة',under_maintenance:'قيد الصيانة',retired:'مستبعدة'};
-  $('assetRows').innerHTML=assetCache.map(x=>'<tr><td>'+esc(x.asset_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.location||'—')+'</td><td>'+esc(labels[x.criticality])+'</td><td>'+esc(labels[x.status])+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد معدات.</td></tr>';
-  $('maintenanceAsset').innerHTML=assetCache.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code+' — '+x.name)+'</option>').join('');
-  $('maintenanceAssignee').innerHTML='<option value="">غير محدد</option>'+maintenanceMembers.map(x=>'<option value="'+esc(x.user_id)+'">'+esc(x.display_name||x.email||x.user_id)+'</option>').join('');
-  const types={corrective:'تصحيحية',preventive:'وقائية',inspection:'فحص'},priorities={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'},statuses={open:'مفتوح',in_progress:'قيد التنفيذ',completed:'مكتمل',cancelled:'ملغى'};
-  $('maintenanceRows').innerHTML=(o.data||[]).map(x=>{
-   const member=maintenanceMembers.find(m=>m.user_id===x.assigned_to);
-   const assignee=member?(member.display_name||member.email||'عضو بالفريق'):'غير محدد';
-   const actions=x.status==='completed'||x.status==='cancelled'?'—':'<button class="secondary" data-maint="'+esc(x.id)+'" data-status="in_progress">بدء</button> <button data-maint="'+esc(x.id)+'" data-status="completed">إنهاء</button> <button class="secondary" data-maint="'+esc(x.id)+'" data-status="cancelled">إلغاء</button>';
-   return '<tr><td>'+x.order_no+'</td><td>'+esc(x.asset_code+' — '+x.asset_name)+'</td><td>'+types[x.order_type]+'</td><td>'+priorities[x.priority]+'</td><td>'+esc(x.description)+'</td><td>'+esc(assignee)+'</td><td>'+statuses[x.status]+'</td><td>'+actions+'</td></tr>';
-  }).join('')||'<tr><td colspan="8">لا توجد أوامر صيانة.</td></tr>';
-  await loadSpareParts();
- }catch(e){say('assetMsg','تعذر التحميل: '+(e.message||e)+' — تحقق من ترحيل 006 وصلاحية عرض الفريق.')}
-}
-async function saveAsset(){
- try{const r=await db.rpc('wdrvm_save_asset',{p_org:orgId,p_code:$('assetCode').value,p_name:$('assetName').value,p_location:$('assetLocation').value,p_criticality:$('assetCriticality').value,p_notes:$('assetNotes').value});if(r.error)throw r.error;
- say('assetMsg','تم حفظ المعدة.');$('assetCode').value='';$('assetName').value='';$('assetLocation').value='';$('assetNotes').value='';await loadAssets();
- }catch(e){say('assetMsg','تعذر الحفظ: '+(e.message||e))}
-}
-async function createMaintenance(){
- try{const scheduled=$('maintenanceDate').value?new Date($('maintenanceDate').value).toISOString():null;
- const r=await db.rpc('wdrvm_create_maintenance_order',{p_org:orgId,p_asset_id:$('maintenanceAsset').value,p_description:$('maintenanceDescription').value,p_order_type:$('maintenanceType').value,p_priority:$('maintenancePriority').value,p_assigned_to:$('maintenanceAssignee').value||null,p_scheduled_at:scheduled});if(r.error)throw r.error;
- $('maintenanceDescription').value='';say('maintenanceMsg','تم إنشاء أمر الصيانة.');await loadAssets();
- }catch(e){say('maintenanceMsg','تعذر إنشاء الأمر: '+(e.message||e))}
-}
-async function updateMaintenance(id,status){
- try{const r=await db.rpc('wdrvm_update_maintenance_status',{p_org:orgId,p_order_id:id,p_status:status});if(r.error)throw r.error;await loadAssets()}
- catch(e){say('maintenanceMsg','تعذر تحديث الأمر: '+(e.message||e))}
-}
-
-async function loadRecords(){
- if(!user)return;say('connectionNote','جارٍ تحميل السجلات الخاصة بجلسة هذا الجهاز...');
- try{
-  const {data,error}=await db.from('wdrvm_records').select('id,user_id,org_id,category,data,created_at').eq('org_id',orgId).order('created_at',{ascending:false}).limit(2000);
-  if(error)throw error;records=data||[];say('connectionNote',`متصل بنجاح — ${records.length} سجل في حساب الدخول الحالي.`);
-  renderAll();
- }catch(e){say('connectionNote','تعذر تحميل السجلات: '+e.message+' | تحقق من وجود الجدول وسياسة SELECT للمستخدم المسجل.');}
-}
-function switchTab(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-}
-function setupCategories(){
- for(const [k,v] of Object.entries(categories)){
-  $('category').add(new Option(v,k));$('filter').add(new Option(v,k));
- }
- $('category').addEventListener('change',()=> $('catPill').textContent=categories[$('category').value]);
-}
-async function save(e){
- e.preventDefault();if(!user||busy)return;if(!subscriptionCanWrite){say('saveMsg','لا يمكن الحفظ: تحقق من صلاحية المستخدم وحالة اشتراك المنشأة.');return}
- const category=$('category').value,title=$('title').value.trim(),date=$('date').value;
- const quantity=Number($('quantity').value),amount=Number($('amount').value),cost=Number($('cost').value);
- if(!title||!date){say('saveMsg','يرجى إدخال العنوان والتاريخ.');return;}
- if([quantity,amount,cost].some(n=>!Number.isFinite(n)||n<0)){say('saveMsg','تأكد من أن الأرقام صحيحة وغير سالبة.');return;}
- const data={title,quantity,amount,cost,date,status:$('status').value,notes:$('notes').value.trim()};
- setBusy(true);say('saveMsg','جارٍ حفظ السجل...');
- try{
-  const {error}=await db.from('wdrvm_records').insert({user_id:user.id,org_id:orgId,category,data});
-  if(error)throw error;
-  $('recordForm').reset();$('date').value=new Date().toISOString().slice(0,10);
-  say('saveMsg','تم حفظ السجل. جارٍ تحديث لوحة البيانات...');await loadRecords();
- }catch(err){say('saveMsg','فشل الحفظ: '+err.message+' | افحص سياسة INSERT وصحة بنية الجدول.');}
- finally{setBusy(false)}
-}
-function total(cat,key){return records.filter(r=>!cat||r.category===cat).reduce((s,r)=>s+(Number(r.data?.[key])||0),0)}
-function renderAll(){
- const sales=total('sales','amount');
- const salesCost=total('sales','cost');
-
- const expenses=
-  total('expenses','amount')+
-  total('maintenance','cost')+
-  total('energy','cost')+
-  total('workers','cost');
-
- const profit=sales-salesCost-expenses;
-
- const inventoryValue=records
-  .filter(r=>r.category==='inventory')
-  .reduce((s,r)=>s+
-   (Number(r.data?.quantity)||0)*
-   (Number(r.data?.cost)||0),0);
-
- const metrics=[
-  ['عدد السجلات',records.length],
-  ['إجمالي المبيعات',sales],
-  ['تكلفة المبيعات',salesCost],
-  ['إجمالي المصاريف',expenses],
-  ['صافي الربح التقديري',profit],
-  ['قيمة المخزون',inventoryValue]
- ];
-
- $('stats').innerHTML=metrics.map(([k,v])=>{
-  const color=v<0?'bad':'good';
-  return `<div class="stat">
-   <span class="muted">${esc(k)}</span>
-   <b class="${color}">${fmt(v)}</b>
-  </div>`;
- }).join('');
-
- const notes=[];
-
- if(profit<0 && sales>0){
-  notes.push('النتيجة المالية سالبة. راجع المصاريف والتكاليف.');
- }
-
- if(sales===0){
-  notes.push('لا توجد مبيعات مسجلة حتى الآن.');
- }
-
- $('insights').innerHTML=notes.length
-  ?notes.map(n=>`<p>• ${esc(n)}</p>`).join('')
-  :'لا توجد تنبيهات حالياً.';
-
- renderRows();
-
- $('reportBody').innerHTML=`
-  <p>إجمالي المبيعات: <b>${fmt(sales)}</b></p>
-  <p>تكلفة المبيعات: <b>${fmt(salesCost)}</b></p>
-  <p>إجمالي المصاريف: <b>${fmt(expenses)}</b></p>
-  <p>صافي الربح التقديري:
-   <b class="${profit<0?'bad':'good'}">${fmt(profit)}</b>
-  </p>
-  <p>قيمة المخزون: <b>${fmt(inventoryValue)}</b></p>
-  <p>عدد السجلات: <b>${records.length}</b></p>
-  <p class="muted">
-   الحسابات تقديرية وتعتمد على البيانات المدخلة.
-  </p>
- `;
-}
-function renderRows(){
- const f=$('filter').value;const list=records.filter(r=>f==='all'||r.category===f);
- $('recordRows').innerHTML=list.map(r=>{const d=r.data||{};return `<tr><td>${esc(d.date||r.created_at?.slice(0,10)||'')}</td><td>${esc(categories[r.category]||r.category)}</td><td>${esc(d.title||'')}</td><td>${fmt(d.quantity)}</td><td>${fmt(d.amount)}</td><td>${esc(d.status||'مسجل')}</td></tr>`}).join('')||'<tr><td colspan="6">لا توجد سجلات مطابقة.</td></tr>';
-}
-function exportCSV(){
- const rows=[['date','category','title','quantity','amount','cost','status','notes'],...records.map(r=>{const d=r.data||{};return[d.date||r.created_at||'',categories[r.category]||r.category,d.title||'',d.quantity??'',d.amount??'',d.cost??'',d.status||'',d.notes||''];})];
- const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='WDRVM-backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function background(){
- const c=$('particles'),ctx=c.getContext('2d');if(!ctx)return;
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let w=0,h=0,pts=[],raf=0;
- function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);pts=Array.from({length:Math.min(55,Math.floor(innerWidth/22))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:1+Math.random()*1.5}));}
- function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(let i=0;i<pts.length;i++){const p=pts[i];if(!reduce){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;}
- ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(113,190,220,.55)';ctx.fill();
- for(let j=i+1;j<pts.length;j++){const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(91,166,205,${(1-d/115)*.13})`;ctx.stroke();}}
- }if(!reduce)raf=requestAnimationFrame(draw);}
- resize();draw();addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();draw();});
-}
-
-async function saveRecoveredPassword(){
- const password=$('newPassword').value,confirm=$('confirmPassword').value;
- if(password.length<8){say('recoveryMsg','كلمة المرور يجب ألا تقل عن 8 أحرف.');return}
- if(password!==confirm){say('recoveryMsg','كلمتا المرور غير متطابقتين.');return}
- const b=$('saveNewPassword');b.disabled=true;say('recoveryMsg','جارٍ حفظ كلمة المرور...');
- try{
-  const {data,error}=await db.auth.updateUser({password});if(error)throw error;
-  recoveryMode=false;history.replaceState({},document.title,location.pathname);
-  $('recoveryView').classList.add('hidden');
-  if(data.user)await enter(data.user);
-  say('connectionNote','تم تحديث كلمة المرور بنجاح.');
- }catch(e){say('recoveryMsg','تعذر حفظ كلمة المرور: '+(e.message||e))}
- finally{b.disabled=false}
-}
-
-function start(){
- setupCategories();$('date').value=new Date().toISOString().slice(0,10);
- $('loginBtn').addEventListener('click',login);$('signInBtn').addEventListener('click',signInWithEmail);$('signUpBtn').addEventListener('click',signUpWithEmail);
- $('logoutBtn').addEventListener('click',async()=>{const r=await db.auth.signOut();if(r.error){say('connectionNote','تعذر تسجيل الخروج: '+r.error.message);return}user=null;orgId=null;$('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','تم تسجيل الخروج من هذا الجهاز.');});
- $('linkAccountBtn').addEventListener('click',linkCurrentAccount);$('recoverBtn').addEventListener('click',recoverAccount);
- $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('partSave').addEventListener('click',saveSparePart);$('movementSave').addEventListener('click',saveStockMovement);$('movementType').addEventListener('change',()=>{$('movementOrder').disabled=$('movementType').value!=='issue';});$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
- $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
- try{
-  initSupabase();
-  const recoveryLink=/[?&]type=recovery|[?&]code=|#.*type=recovery/i.test(location.href);
-  db.auth.onAuthStateChange((event,session)=>{
-   if(event==='PASSWORD_RECOVERY'||(recoveryLink&&session)){
-    recoveryMode=true;$('authView').classList.add('hidden');$('appView').classList.add('hidden');$('recoveryView').classList.remove('hidden');
-    say('recoveryMsg','أدخل كلمة المرور الجديدة مرتين ثم اضغط حفظ.');
+  while(cloudSyncPending){
+   cloudSyncPending=false;
+   for(const k of keys){
+    const snapshot=JSON.stringify(db[k]);
+    const found=await supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle();
+    if(found.error)throw found.error;
+    const payload={user_id:cloudUser.id,org_id:cloudOrg,category:k,data:JSON.parse(snapshot)};
+    const saved=found.data?await supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):await supabaseClient.from('wdrvm_records').insert(payload);
+    if(saved.error)throw saved.error;
+    if(JSON.stringify(db[k])!==snapshot)cloudSyncPending=true;
    }
-  });
-  $('saveNewPassword').addEventListener('click',saveRecoveredPassword);
-  db.auth.getSession().then(({data,error})=>{
-   if(error)throw error;
-   if(data.session&&!recoveryLink&&!recoveryMode)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));
-  }).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));
+  }
+  cloudRetryDelay=3000;
+  cloudMessage('متصل بالسحابة — تمت مزامنة أحدث التغييرات',true);
+ }catch(e){
+  cloudSyncPending=true;
+  cloudMessage('تعذر الحفظ مؤقتاً؛ ستتم إعادة المحاولة تلقائياً: '+(e.message||e));
+  if(!cloudRetryTimer){
+   cloudRetryTimer=setTimeout(()=>{cloudRetryTimer=null;syncCloud()},cloudRetryDelay);
+   cloudRetryDelay=Math.min(cloudRetryDelay*2,60000);
+  }
+ }finally{
+  cloudBusy=false;
+  if(cloudSyncPending&&!cloudRetryTimer)syncCloud();
  }
- catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
- background();
 }
-start();
-})();
-</script>
+window.addEventListener('online',()=>{if(cloudUser&&cloudOrg)syncCloud()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudUser&&cloudOrg)syncCloud()});
+window.addEventListener('pagehide',()=>{keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])))});
 
+const keys=['production','machines','workers','faults','materials','quality','orders','finance','energy'];
+const defaults={production:[],machines:[],workers:[],faults:[],materials:[],quality:[],orders:[],finance:[],energy:[]};
+let db={};keys.forEach(k=>{try{const saved=JSON.parse(localStorage.getItem(k)||'null');db[k]=Array.isArray(saved)?saved:defaults[k]}catch(e){db[k]=defaults[k]}});
+let settings={};try{const savedSettings=JSON.parse(localStorage.getItem('wdrvm_settings')||'{}');settings=savedSettings&&typeof savedSettings==='object'&&!Array.isArray(savedSettings)?savedSettings:{}}catch(e){settings={}}
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0, today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function persist(){keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));render();syncCloud()}
+function rowDelete(key,i){if(!confirm('هل تريد حذف هذا السجل؟'))return;db[key].splice(i,1);persist()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function addProduction(){let name=$('productName').value.trim(),qty=num($('productionQty').value),waste=num($('productionWaste').value);if(!name||qty<=0||waste<0||waste>qty)return alert('أدخل اسم المنتج وكمية صحيحة، ويجب ألا يتجاوز الهدر كمية الإنتاج');db.production.push({name,qty,waste,date:$('productionDate').value||today()});['productName','productionQty','productionWaste'].forEach(id=>$(id).value='');persist()}
+function addMachine(){let name=$('machineName').value.trim();if(!name)return alert('أدخل اسم الآلة');if(db.machines.some(x=>String(x.name).trim().toLowerCase()===name.toLowerCase()))return alert('هذه الآلة مسجلة مسبقاً');db.machines.push({name,dept:$('machineDept').value,status:$('machineStatus').value,service:$('machineService').value});$('machineName').value='';$('machineDept').value='';persist()}
+function addWorker(){let name=$('workerName').value.trim(),hours=num($('workerHours').value);if(!name)return alert('أدخل اسم العامل');if(hours<0||hours>24)return alert('ساعات العمل يجب أن تكون بين صفر و24');db.workers.push({name,job:$('workerJob').value,hours,shift:$('workerShift').value});$('workerName').value='';$('workerJob').value='';$('workerHours').value='';persist()}
+function addFault(){let machine=$('faultMachine').value.trim(),description=$('faultDescription').value.trim(),status=$('faultStatus').value;if(!machine)return alert('أدخل اسم الآلة');if(!description)return alert('اكتب وصف العطل');if(status!=='تم الإصلاح'&&db.faults.some(x=>String(x.machine).trim().toLowerCase()===machine.toLowerCase()&&String(x.description||'').trim().toLowerCase()===description.toLowerCase()&&x.status!=='تم الإصلاح'))return alert('هذا العطل مسجل مسبقاً وما زال مفتوحاً');db.faults.push({machine,description,priority:$('faultPriority').value,status,date:today()});$('faultMachine').value='';$('faultDescription').value='';persist()}
+function addMaterial(){let name=$('materialName').value.trim(),qty=num($('materialQty').value),price=num($('materialPrice').value),min=num($('materialMin').value);if(!name||qty<0||price<0||min<0)return alert('أدخل اسم المادة وتأكد أن الكميات والأسعار غير سالبة');let old=db.materials.find(x=>x.name.toLowerCase()===name.toLowerCase());if(old){old.qty=qty;old.price=price;old.min=min}else db.materials.push({name,qty,price,min});$('materialName').value='';$('materialQty').value='';$('materialPrice').value='';$('materialMin').value='';persist()}
+function addQuality(){let product=$('qualityProduct').value.trim(),checked=num($('qualityChecked').value),passed=num($('qualityPassed').value);if(!product||checked<=0||passed<0||passed>checked)return alert('تحقق من المنتج والكميات؛ المطابق بين صفر والمفحوص');db.quality.push({product,checked,passed,notes:$('qualityNotes').value,date:today()});persist();['qualityProduct','qualityChecked','qualityPassed','qualityNotes'].forEach(id=>$(id).value='')}
+function addOrder(){let no=$('orderNo').value.trim(),client=$('orderClient').value.trim(),item=$('orderItem').value.trim(),qty=num($('orderQty').value);if(!no||!item||qty<=0)return alert('أدخل رقم الطلب والمنتج والكمية');if(db.orders.some(x=>String(x.no).trim().toLowerCase()===no.toLowerCase()))return alert('رقم الطلب مستخدم مسبقاً');db.orders.push({no,client,item,qty,status:'جديد',date:today()});persist();['orderNo','orderClient','orderItem','orderQty'].forEach(id=>$(id).value='')}
+function addFinance(){let amount=num($('finAmount').value),name=$('finName').value.trim();if(!name||amount<=0)return alert('أدخل البند والمبلغ');db.finance.push({type:$('finType').value,name,amount,date:$('finDate').value||today()});persist();$('finName').value='';$('finAmount').value=''}
+function addEnergy(){let source=$('energySource').value.trim(),qty=num($('energyQty').value),rate=num($('energyRate').value);if(!source||qty<=0||rate<0)return alert('أدخل المصدر والاستهلاك وتأكد أن التعرفة غير سالبة');db.energy.push({source,qty,rate,date:$('energyDate').value||today()});persist();['energySource','energyQty','energyRate'].forEach(id=>$(id).value='')}
+function table(id,html){$(id).innerHTML=html}
+function render(){
+$('mProd').textContent=db.production.reduce((s,x)=>s+num(x.qty),0).toLocaleString();
+$('mFault').textContent=db.faults.filter(x=>x.status!=='تم الإصلاح').length;
+$('mMachines').textContent=db.machines.length;$('mWorkers').textContent=db.workers.length;
+$('mStock').textContent=db.materials.reduce((s,x)=>s+num(x.qty)*num(x.price),0).toLocaleString();
+$('mOrders').textContent=db.orders.filter(x=>x.status!=='مكتمل').length;
+$('opsSummary').innerHTML='كفاءة الإنتاج الإجمالية: <b>'+(()=>{let q=db.production.reduce((s,x)=>s+num(x.qty),0),w=db.production.reduce((s,x)=>s+num(x.waste),0);return q?((q-w)/q*100).toFixed(1)+'%':'—'})()+'</b><br>سجلات الجودة: '+db.quality.length+'<br>قراءات الطاقة: '+db.energy.length;
+let alerts=[];db.faults.filter(x=>x.status!=='تم الإصلاح').forEach(x=>alerts.push('عطل '+x.machine+' ('+x.priority+')'));db.materials.filter(x=>num(x.qty)<=num(x.min)).forEach(x=>alerts.push('مخزون منخفض: '+x.name));$('alerts').innerHTML=alerts.length?alerts.map(x=>'• '+esc(x)).join('<br>'):'لا توجد تنبيهات مسجلة.';
+table('productionTable',db.production.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+num(x.qty)+'</td><td>'+num(x.waste)+'</td><td>'+ (num(x.qty)?((num(x.qty)-num(x.waste))/num(x.qty)*100).toFixed(1)+'%':'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'production\','+i+')">حذف</button></td></tr>').join(''));
+table('machineTable',db.machines.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.dept)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.service||'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'machines\','+i+')">حذف</button></td></tr>').join(''));
+table('workerTable',db.workers.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.job)+'</td><td>'+num(x.hours)+'</td><td>'+esc(x.shift||'—')+'</td><td><button class="btn danger" onclick="rowDelete(\'workers\','+i+')">حذف</button></td></tr>').join(''));
+table('faultTable',db.faults.map((x,i)=>'<tr><td>'+esc(x.machine)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.priority)+'</td><td><select onchange="db.faults['+i+'].status=this.value;persist()"><option '+(x.status==='مفتوح'?'selected':'')+'>مفتوح</option><option '+(x.status==='قيد الإصلاح'?'selected':'')+'>قيد الإصلاح</option><option '+(x.status==='تم الإصلاح'?'selected':'')+'>تم الإصلاح</option></select></td><td><button class="btn danger" onclick="rowDelete(\'faults\','+i+')">حذف</button></td></tr>').join(''));
+table('materialTable',db.materials.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+num(x.qty)+'</td><td>'+num(x.price)+'</td><td>'+(num(x.qty)*num(x.price)).toLocaleString()+'</td><td>'+(num(x.qty)<=num(x.min)?'<span style="color:var(--gold)">منخفض</span>':'متوفر')+'</td><td><button class="btn danger" onclick="rowDelete(\'materials\','+i+')">حذف</button></td></tr>').join(''));
+table('qualityTable',db.quality.map((x,i)=>'<tr><td>'+esc(x.product)+'</td><td>'+num(x.checked)+'</td><td>'+num(x.passed)+'</td><td>'+(x.checked?(x.passed/x.checked*100).toFixed(1):0)+'%</td><td>'+esc(x.notes)+'</td><td><button class="btn danger" onclick="rowDelete(\'quality\','+i+')">حذف</button></td></tr>').join(''));
+table('orderTable',db.orders.map((x,i)=>'<tr><td>'+esc(x.no)+'</td><td>'+esc(x.client)+'</td><td>'+esc(x.item)+'</td><td>'+num(x.qty)+'</td><td><select onchange="db.orders['+i+'].status=this.value;persist()"><option '+(x.status==='جديد'?'selected':'')+'>جديد</option><option '+(x.status==='قيد التنفيذ'?'selected':'')+'>قيد التنفيذ</option><option '+(x.status==='مكتمل'?'selected':'')+'>مكتمل</option></select></td><td><button class="btn danger" onclick="rowDelete(\'orders\','+i+')">حذف</button></td></tr>').join(''));
+let inc=db.finance.filter(x=>x.type==='إيراد').reduce((s,x)=>s+x.amount,0),out=db.finance.filter(x=>x.type==='مصروف').reduce((s,x)=>s+x.amount,0);$('incomeTotal').textContent=inc.toLocaleString();$('expenseTotal').textContent=out.toLocaleString();$('netTotal').textContent=(inc-out).toLocaleString();
+table('financeTable',db.finance.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.name)+'</td><td>'+num(x.amount).toLocaleString()+'</td><td><button class="btn danger" onclick="rowDelete(\'finance\','+i+')">حذف</button></td></tr>').join(''));
+table('energyTable',db.energy.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.source)+'</td><td>'+num(x.qty)+'</td><td>'+(num(x.qty)*num(x.rate)).toLocaleString()+'</td><td><button class="btn danger" onclick="rowDelete(\'energy\','+i+')">حذف</button></td></tr>').join(''));
+$('reportContent').textContent='إجمالي الإنتاج: '+$('mProd').textContent+' | أعطال مفتوحة: '+$('mFault').textContent+' | العمال: '+db.workers.length+' | الآلات: '+db.machines.length+' | المواد: '+db.materials.length;
+$('storageStatus').textContent='التخزين المحلي يعمل • '+keys.reduce((s,k)=>s+db[k].length,0)+' سجل • آخر تحديث: '+new Date().toLocaleString('ar');
+}
+function exportData(){let data={app:'WDRVM 2027',version:2,exportedAt:new Date().toISOString(),settings,db};download('WDRVM-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json')}
+function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportProductionCSV(){let rows=[['date','product','quantity','waste'],...db.production.map(x=>[x.date,x.name,x.qty,x.waste])];const safe=v=>{let x=String(v??'');if(/^[\\s]*[=+@\\-]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};download('WDRVM-production.csv','\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function importData(){let f=$('importFile').files[0];if(!f)return alert('اختر ملف النسخة الاحتياطية');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),incoming=d.db||d;if(d.app&&d.app!=='WDRVM 2027')throw Error('wrong backup');if(!incoming||typeof incoming!=='object'||!keys.some(k=>Array.isArray(incoming[k])))throw Error('missing data');if(Object.keys(incoming).some(k=>!keys.includes(k)||!Array.isArray(incoming[k])))throw Error('invalid section');if(d.settings!==undefined&&(!d.settings||typeof d.settings!=='object'||Array.isArray(d.settings)))throw Error('invalid settings');if(!confirm('سيتم استبدال البيانات الحالية ببيانات الملف. هل تتابع؟'))return;keys.forEach(k=>{if(Array.isArray(incoming[k]))db[k]=incoming[k]});settings=d.settings&&typeof d.settings==='object'?d.settings:settings;keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));render();if(cloudUser&&cloudOrg)syncCloud();alert('تمت استعادة البيانات محلياً وبدأت مزامنتها مع السحابة')}catch(e){alert('ملف النسخة الاحتياطية غير صالح أو لا يحتوي بيانات WDRVM')}};r.readAsText(f)}
+async function sendPlatformAdminLogin(){
+ const button=$('platformLoginButton'),message=$('platformLoginMessage');
+ if(button)button.disabled=true;
+ if(message)message.textContent='جارٍ إرسال رابط الدخول إلى maheraboud09@gmail.com…';
+ try{
+  const result=await supabaseClient.auth.signInWithOtp({email:'maheraboud09@gmail.com',options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html',shouldCreateUser:false}});
+  if(result.error)throw result.error;
+  if(message)message.textContent='تم إرسال الرابط. افتح بريدك واضغط رابط تسجيل الدخول.';
+ }catch(e){if(message)message.textContent='فشل الإرسال: '+(e.message||String(e));}
+ finally{if(button)button.disabled=false;}
+}
+async function loadSubscriptions(){
+ const mine=$('mySubscription'),admin=$('platformAdminStatus'),list=$('platformSubscriptions');
+ if(!cloudUser||!cloudOrg){mine.textContent='الاتصال السحابي غير جاهز.';return}
+ const own=await supabaseClient.rpc('wdrvm_get_my_subscription');
+ if(own.error){mine.textContent='تعذر جلب الاشتراك: '+own.error.message;return}
+ const row=(own.data||[]).find(x=>x.organization_id===cloudOrg);
+ mine.textContent=row?('المنشأة: '+row.organization_name+' | الخطة: '+row.plan+' | الحالة: '+row.status+' | البداية: '+(row.starts_at||'—')+' | الانتهاء: '+(row.ends_at||'مفتوح')+' | القيمة: '+row.amount+' '+row.currency):'لا يوجد اشتراك مسجل لهذه المنشأة.';
+ const all=await supabaseClient.rpc('wdrvm_admin_list_subscriptions');
+ if(all.error){admin.textContent='لوحة مدير المنصة مقفلة: '+all.error.message+' | معرّف جلسة الدخول الحالي: '+(cloudUser?.id||'غير متاح');list.innerHTML='';return}
+ admin.textContent='تم التحقق من صلاحية مدير المنصة. عدد المنشآت: '+(all.data||[]).length;
+ list.innerHTML='<table><thead><tr><th>المنشأة</th><th>الخطة</th><th>الحالة</th><th>الدورة</th><th>الانتهاء</th><th>المعرّف</th></tr></thead><tbody>'+(all.data||[]).map(x=>'<tr><td>'+esc(x.organization_name)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.billing_cycle||'—')+'</td><td>'+esc(x.ends_at||'—')+'</td><td><button class="btn" onclick="selectSubscription(\''+esc(x.organization_id)+'\')">اختيار</button></td></tr>').join('')+'</tbody></table>';
+}
+function selectSubscription(id){$('subOrgId').value=id}
+async function adminSetSubscription(){
+ const id=$('subOrgId').value.trim();if(!id)return alert('أدخل معرّف المنشأة');
+ const dateValue=id=>$(id).value?new Date($(id).value+'T00:00:00Z').toISOString():null;
+ const result=await supabaseClient.rpc('wdrvm_admin_set_subscription',{p_organization_id:id,p_plan:$('subPlan').value,p_status:$('subStatus').value,p_billing_cycle:$('subCycle').value||null,p_starts_at:dateValue('subStart')||new Date().toISOString(),p_ends_at:dateValue('subEnd'),p_amount:Number($('subAmount').value),p_currency:$('subCurrency').value.trim()||'USD',p_notes:$('subNotes').value.trim()||null});
+ if(result.error)return alert('تعذر الحفظ: '+result.error.message);
+ alert('تم تحديث الاشتراك بنجاح');loadSubscriptions();
+}
+function saveSettings(){settings={name:$('factoryName').value,code:$('factoryCode').value,currency:$('currency').value,notes:$('factoryNotes').value};localStorage.setItem('wdrvm_settings',JSON.stringify(settings));alert('تم حفظ إعدادات المنشأة')}
+function analyzeProblem(){let p=$('aiProblem').value.trim();if(!p)return $('aiResult').textContent='اكتب المشكلة أولاً.';let out=[];let prod=db.production.reduce((s,x)=>s+num(x.qty),0),waste=db.production.reduce((s,x)=>s+num(x.waste),0);if(/هدر|فاقد/.test(p)||waste>0)out.push('الهدر المسجل: '+waste+' من إنتاج '+prod+'. راجع أسباب الفاقد حسب خط الإنتاج والوردية والمواد.');if(/عطل|توقف|آلة/.test(p)||db.faults.some(x=>x.status!=='تم الإصلاح'))out.push('الأعطال غير المغلقة: '+db.faults.filter(x=>x.status!=='تم الإصلاح').length+'. رتّب المعالجة حسب الأولوية وسجّل سبب العطل وزمن التوقف.');if(/مخزون|مواد|مستودع/.test(p)||db.materials.some(x=>num(x.qty)<=num(x.min)))out.push('المواد عند حد إعادة الطلب أو أقل: '+db.materials.filter(x=>num(x.qty)<=num(x.min)).map(x=>x.name).join('، ')+'.');if(/طاقة|كهرباء/.test(p))out.push('إجمالي الاستهلاك المسجل: '+db.energy.reduce((s,x)=>s+num(x.qty),0)+' kWh. قارن الاستهلاك بوحدات الإنتاج للفترة نفسها.');if(/جودة|مطابقة|رفض/.test(p))out.push('متوسط المطابقة المسجل: '+(db.quality.length?(db.quality.reduce((s,x)=>s+num(x.passed),0)/Math.max(1,db.quality.reduce((s,x)=>s+num(x.checked),0))*100).toFixed(1)+'%':'لا توجد سجلات فحص')+'.');if(!out.length)out.push('ابدأ بتحديد المؤشر المتأثر، ثم اجمع بيانات الإنتاج والجودة والصيانة والمواد والطاقة للفترة نفسها قبل اعتماد أي قرار.');$('aiResult').innerHTML=out.map(x=>'• '+esc(x)).join('<br>')}
+async function secureFactoryAccount(){
+ const email=$('factoryAccountEmail').value.trim().toLowerCase(),password=$('factoryAccountPassword').value;
+ const msg=$('factoryAccountMessage');
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<8){msg.textContent='أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 8 أحرف على الأقل.';return}
+ if(!cloudUser||!cloudOrg){msg.textContent='انتظر حتى يكتمل الاتصال السحابي قبل ربط الحساب.';return}
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){msg.textContent='اخرج من وضع العرض التوضيحي أولاً.';return}
+ try{msg.textContent='جارٍ حفظ بيانات الحساب…';await syncCloud();
+ const result=await supabaseClient.auth.updateUser({email,password});if(result.error)throw result.error;
+ msg.textContent='تم ربط هذه المنشأة بالبريد وكلمة المرور. إذا طلب Supabase تأكيد البريد، افتح رسالة التأكيد. استخدم بيانات الدخول نفسها على أي جهاز آخر.';
+ }catch(e){msg.textContent='تعذر ربط الحساب: '+(e.message||String(e))}
+}
+async function loginFactoryAccount(){
+ const email=$('factoryAccountEmail').value.trim().toLowerCase(),password=$('factoryAccountPassword').value,msg=$('factoryAccountMessage');
+ if(!email||!password){msg.textContent='أدخل البريد الإلكتروني وكلمة المرور.';return}
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){msg.textContent='اخرج من وضع العرض التوضيحي قبل تسجيل الدخول.';return}
+ try{msg.textContent='جارٍ تسجيل الدخول واسترجاع بيانات المنشأة…';
+ const result=await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;
+ location.reload();
+ }catch(e){msg.textContent='تعذر تسجيل الدخول: '+(e.message||String(e))}
+}
+async function saveRecoveredFactoryPassword(){
+ const password=$('recoveryPassword').value,msg=$('recoveryStatus');
+ if(password.length<8){msg.textContent='كلمة المرور يجب ألا تقل عن 8 أحرف.';return}
+ try{const r=await supabaseClient.auth.updateUser({password});if(r.error)throw r.error;
+ $('passwordRecoveryPanel').style.display='none';$('factoryAccountMessage').textContent='تم تحديث كلمة المرور بنجاح. يمكنك الآن الدخول من أي جهاز بالبريد وكلمة المرور الجديدين.';
+ }catch(e){msg.textContent='تعذر تحديث كلمة المرور: '+(e.message||String(e))}
+}
+supabaseClient.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  $('passwordRecoveryPanel').style.display='block';
+  $('factoryAccountMessage').textContent='وصلت إلى استعادة الحساب. أدخل كلمة مرور جديدة لإكمال العملية.';
+  showPage('admin');
+ }
+});
+async function resetFactoryPassword(){
+ const email=$('factoryAccountEmail').value.trim().toLowerCase(),msg=$('factoryAccountMessage');
+ if(!email){msg.textContent='أدخل البريد الإلكتروني أولاً.';return}
+ try{msg.textContent='جارٍ إرسال رابط إعادة تعيين كلمة المرور…';const r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html'});if(r.error)throw r.error;msg.textContent='إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور. افحص البريد الوارد والرسائل غير المرغوبة.'}catch(e){msg.textContent='تعذر إرسال رابط الاستعادة: '+(e.message||String(e))}
+}
+async function signOutFactory(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){alert('اخرج من وضع العرض التوضيحي أولاً.');return}
+ if(!confirm('تسجيل الخروج من هذا الجهاز؟ ستبقى بيانات المنشأة محفوظة في السحابة.'))return;
+ const r=await supabaseClient.auth.signOut();if(r.error){$('factoryAccountMessage').textContent='تعذر تسجيل الخروج: '+r.error.message;return}
+ location.reload();
+}
+function activateDemoMode(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){alert('وضع العرض التوضيحي يعمل بالفعل.');return}
+ if(!confirm('سيتم حفظ نسخة احتياطية محلية من بيانات هذا الجهاز ثم عرض بيانات افتراضية لمصنع تجميع عنفات ريحية. لن تُرفع البيانات الافتراضية إلى السحابة. هل تتابع؟'))return;
+const backup={db:JSON.parse(JSON.stringify(db)),settings:JSON.parse(JSON.stringify(settings))};localStorage.setItem('wdrvm_pre_demo_backup',JSON.stringify(backup));localStorage.setItem('wdrvm_demo_mode','1');
+const d=new Date();const day=n=>{const x=new Date(d);x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+db.production=[{date:day(0),name:'تجميع وحدة التوليد WT-2MW',qty:18,waste:1},{date:day(1),name:'تجميع وحدة التوليد WT-2MW',qty:20,waste:1},{date:day(2),name:'شفرات توربينات',qty:24,waste:2},{date:day(3),name:'أبراج فولاذية',qty:12,waste:0},{date:day(4),name:'تجميع وحدة التوليد WT-2MW',qty:19,waste:1},{date:day(5),name:'شفرات توربينات',qty:22,waste:1},{date:day(6),name:'أبراج فولاذية',qty:14,waste:1}];
+db.machines=[{name:'خط تجميع المولدات M-01',dept:'التجميع',status:'تعمل',service:day(12)},{name:'رافعة الورشة CR-02',dept:'المناولة',status:'تحتاج صيانة',service:day(45)},{name:'آلة تشكيل الشفرات BL-03',dept:'الشفرات',status:'تعمل',service:day(8)},{name:'خط اللحام TW-04',dept:'الأبراج',status:'تعمل',service:day(18)},{name:'ضاغط الهواء AC-05',dept:'الخدمات',status:'متوقفة',service:day(60)}];
+db.faults=[{machine:'ضاغط الهواء AC-05',description:'انخفاض ضغط التشغيل وارتفاع حرارة المحرك',priority:'عاجل',status:'مفتوح',date:day(0)},{machine:'رافعة الورشة CR-02',description:'فحص نظام الفرامل قبل إعادة التشغيل',priority:'متوسط',status:'قيد الإصلاح',date:day(1)}];
+db.workers=[{name:'أحمد — مشرف الإنتاج',job:'إشراف',hours:8,shift:'صباحية'},{name:'خالد — فني صيانة',job:'صيانة ميكانيكية',hours:8,shift:'صباحية'},{name:'سامي — مراقب جودة',job:'جودة',hours:8,shift:'مسائية'},{name:'محمود — مشغل خط',job:'تشغيل',hours:8,shift:'صباحية'},{name:'علي — أمين مستودع',job:'مستودعات',hours:8,shift:'مسائية'}];
+db.materials=[{name:'محامل رئيسية',qty:8,price:420,min:10},{name:'صفائح فولاذية',qty:240,price:32,min:80},{name:'كوابل نحاسية',qty:65,price:18,min:40},{name:'مواد طلاء وحماية',qty:12,price:75,min:15},{name:'مسامير تثبيت عالية المقاومة',qty:900,price:1.2,min:300}];
+db.quality=[{product:'وحدة التوليد WT-2MW',checked:20,passed:19,notes:'ملاحظة ضبط محاذاة وحدة واحدة',date:day(0)},{product:'شفرات توربينات',checked:24,passed:23,notes:'فحص بصري وقياس الأبعاد',date:day(1)},{product:'أبراج فولاذية',checked:14,passed:14,notes:'مطابقة اللحام والأبعاد',date:day(2)}];
+db.orders=[{no:'WO-26031',client:'مشروع مزرعة رياح — نموذج',item:'وحدة توربين 2MW',qty:6,status:'قيد التنفيذ',date:day(3)},{no:'WO-26032',client:'عميل صناعي — نموذج',item:'شفرات توربين',qty:24,status:'جديد',date:day(1)},{no:'WO-26028',client:'مشروع تجريبي — نموذج',item:'برج فولاذي',qty:4,status:'مكتمل',date:day(8)}];
+db.finance=[{type:'إيراد',name:'دفعة أمر توريد — مثال',amount:125000,date:day(2)},{type:'مصروف',name:'مواد أولية — مثال',amount:62000,date:day(2)},{type:'مصروف',name:'طاقة وتشغيل — مثال',amount:14500,date:day(1)},{type:'مصروف',name:'صيانة — مثال',amount:4200,date:day(0)}];
+db.energy=[{source:'خط تجميع المولدات',qty:4200,rate:0.12,date:day(0)},{source:'آلة تشكيل الشفرات',qty:3100,rate:0.12,date:day(1)},{source:'اللحام والخدمات',qty:2750,rate:0.12,date:day(2)}];
+settings={name:'مصنع العنفات الريحية — عرض توضيحي',code:'DEMO-WDRVM',currency:'USD',notes:'بيانات تدريبية افتراضية للعرض فقط'};
+keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));
+cloudUser=null;cloudOrg=null;render();loadROI();$('demoNotice').style.display='block';cloudMessage('وضع العرض التوضيحي — لا يوجد اتصال مزامنة للبيانات الافتراضية',true);
+['factoryName','factoryCode','currency','factoryNotes'].forEach((id,i)=>$(id).value=[settings.name,settings.code,settings.currency,settings.notes][i]);showPage('home');
+}
+function exitDemoMode(){
+ if(localStorage.getItem('wdrvm_demo_mode')!=='1')return alert('العرض التوضيحي غير مفعل.');
+ if(!confirm('سيتم إنهاء العرض واستعادة بيانات هذا الجهاز التي حُفظت قبل تشغيله. هل تتابع؟'))return;
+ try{const b=JSON.parse(localStorage.getItem('wdrvm_pre_demo_backup')||'null');if(b&&b.db){keys.forEach(k=>db[k]=Array.isArray(b.db[k])?b.db[k]:[]);settings=b.settings||{};}else{keys.forEach(k=>db[k]=[]);settings={}}}catch(e){keys.forEach(k=>db[k]=[]);settings={}}
+ localStorage.removeItem('wdrvm_demo_mode');localStorage.removeItem('wdrvm_pre_demo_backup');keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));
+ $('demoNotice').style.display='none';render();loadROI();['factoryName','factoryCode','currency','factoryNotes'].forEach((id,i)=>$(id).value=[settings.name||'',settings.code||'',settings.currency||'',settings.notes||''][i]);initCloud();
+}
+const roiFields=['roiDowntimeCost','roiDowntimeHours','roiWasteCost','roiEnergyCost','roiSubscription','roiSetup','roiDowntimeReduction','roiWasteReduction','roiEnergyReduction','roiCurrency'];
+function roiNum(id){return Math.max(0,Number($(id).value)||0)}
+function roiMoney(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+esc(($('roiCurrency').value||'USD').trim())}
+function calculateROI(save){const v={};roiFields.forEach(id=>v[id]=$(id).value);
+for(const id of ['roiDowntimeReduction','roiWasteReduction','roiEnergyReduction'])if(roiNum(id)>100){alert('نسب التحسين لا تتجاوز 100%.');return}
+const down=roiNum('roiDowntimeCost')*roiNum('roiDowntimeHours')*roiNum('roiDowntimeReduction')/100;
+const waste=roiNum('roiWasteCost')*roiNum('roiWasteReduction')/100;
+const energy=roiNum('roiEnergyCost')*roiNum('roiEnergyReduction')/100;
+const gross=down+waste+energy,sub=roiNum('roiSubscription'),setup=roiNum('roiSetup'),net=gross-sub,year=gross*12-sub*12-setup;
+$('roiMonthlySaving').textContent=roiMoney(gross);$('roiNetMonthly').textContent=roiMoney(net);$('roiFirstYear').textContent=roiMoney(year);
+$('roiPayback').textContent=setup===0?'لا توجد تكلفة تهيئة مدخلة':net>0?(setup/net).toFixed(1)+' شهر':'غير متاح — صافي التوفير الشهري غير موجب';
+const hasBase=roiNum('roiDowntimeCost')+roiNum('roiWasteCost')+roiNum('roiEnergyCost')>0;
+$('roiNarrative').textContent=!hasBase?'لم تدخل تكاليف تشغيل فعلية؛ اجمع بيانات شهر كامل على الأقل قبل إصدار تقدير موثوق.':year>0?'وفق الافتراضات المدخلة يظهر سيناريو صافي أثر إيجابي في السنة الأولى بقيمة '+roiMoney(year)+'. هذا حساب افتراضي وليس وعداً بتحقيقه؛ اختبره بتجربة 30–60 يوماً.':'وفق الافتراضات الحالية لا يحقق السيناريو وفراً صافياً في السنة الأولى. راجع التكاليف والاشتراك ونسب التحسين قبل الشراء.';
+if(save){localStorage.setItem('wdrvm_roi_assumptions',JSON.stringify(v));$('roiNarrative').textContent+=' تم حفظ الافتراضات على هذا الجهاز.'}}
+function loadROI(){try{const v=JSON.parse(localStorage.getItem('wdrvm_roi_assumptions')||'null');if(v)roiFields.forEach(id=>{if(v[id]!==undefined)$(id).value=v[id]})}catch(e){}calculateROI(false)}
+function resetROI(){if(!confirm('إعادة ضبط افتراضات دراسة العائد؟'))return;localStorage.removeItem('wdrvm_roi_assumptions');['roiDowntimeCost','roiDowntimeHours','roiWasteCost','roiEnergyCost','roiSubscription','roiSetup'].forEach(id=>$(id).value=0);$('roiDowntimeReduction').value=10;$('roiWasteReduction').value=5;$('roiEnergyReduction').value=3;$('roiCurrency').value='USD';calculateROI(false)}
+if(settings.name)$('factoryName').value=settings.name;if(settings.code)$('factoryCode').value=settings.code;if(settings.currency)$('currency').value=settings.currency;if(settings.notes)$('factoryNotes').value=settings.notes;
+['productionDate','finDate','energyDate'].forEach(id=>$(id).value=today());render();loadROI();initCloud();
+</script>
 <script>
 if ('serviceWorker' in navigator) {
  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js')
