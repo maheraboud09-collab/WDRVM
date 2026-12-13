@@ -170,7 +170,7 @@ async function loadSubscriptions(){
  const row=(own.data||[]).find(x=>x.organization_id===cloudOrg);
  mine.textContent=row?('المنشأة: '+row.organization_name+' | الخطة: '+row.plan+' | الحالة: '+row.status+' | البداية: '+(row.starts_at||'—')+' | الانتهاء: '+(row.ends_at||'مفتوح')+' | القيمة: '+row.amount+' '+row.currency):'لا يوجد اشتراك مسجل لهذه المنشأة.';
  const all=await supabaseClient.rpc('wdrvm_admin_list_subscriptions');
- if(all.error){admin.textContent='لوحة مدير المنصة مقفلة: '+all.error.message;list.innerHTML='';return}
+ if(all.error){admin.textContent='لوحة مدير المنصة مقفلة: '+all.error.message+' | معرّف جلسة الدخول الحالي: '+(cloudUser?.id||'غير متاح');list.innerHTML='';return}
  admin.textContent='تم التحقق من صلاحية مدير المنصة. عدد المنشآت: '+(all.data||[]).length;
  list.innerHTML='<table><thead><tr><th>المنشأة</th><th>الخطة</th><th>الحالة</th><th>الدورة</th><th>الانتهاء</th><th>المعرّف</th></tr></thead><tbody>'+(all.data||[]).map(x=>'<tr><td>'+esc(x.organization_name)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.billing_cycle||'—')+'</td><td>'+esc(x.ends_at||'—')+'</td><td><button class="btn" onclick="selectSubscription(\''+esc(x.organization_id)+'\')">اختيار</button></td></tr>').join('')+'</tbody></table>';
 }
