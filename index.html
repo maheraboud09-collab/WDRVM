@@ -314,13 +314,17 @@ async function saveStockMovement(){
 async function loadAssets(){
  if(!user||!orgId)return;
  try{
-  const [a,o,m]=await Promise.all([
+  const role=await db.rpc('wdrvm_my_role',{p_org:orgId});
+  if(role.error)throw role.error;
+  const [a,o]=await Promise.all([
    db.rpc('wdrvm_list_assets',{p_org:orgId}),
-   db.rpc('wdrvm_list_maintenance_orders',{p_org:orgId,p_limit:100}),
-   db.rpc('wdrvm_list_members',{p_org:orgId})
+   db.rpc('wdrvm_list_maintenance_orders',{p_org:orgId,p_limit:100})
   ]);
-  if(a.error)throw a.error;if(o.error)throw o.error;if(m.error)throw m.error;
-  assetCache=a.data||[];maintenanceMembers=m.data||[];
+  if(a.error)throw a.error;if(o.error)throw o.error;
+  assetCache=a.data||[];
+  maintenanceMembers=['owner','admin','manager'].includes(role.data)
+   ? ((await db.rpc('wdrvm_list_members',{p_org:orgId})).data||[])
+   : [];
   maintenanceOrderCache=o.data||[];
   $('movementOrder').innerHTML='<option value="">اختر الأمر</option>'+maintenanceOrderCache.filter(x=>!['completed','cancelled'].includes(x.status)).map(x=>'<option value="'+esc(x.id)+'">#'+x.order_no+' — '+esc(x.asset_code+' '+x.asset_name)+'</option>').join('');
   const labels={low:'منخفضة',medium:'متوسطة',high:'عالية',critical:'حرجة',operational:'تعمل',stopped:'متوقفة',under_maintenance:'قيد الصيانة',retired:'مستبعدة'};
