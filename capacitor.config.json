@@ -1,6 +1,6 @@
 {
-  "appId": "com.wdrvm.enterprise",
-  "appName": "WDRVM 2027 - العقل الصناعي",
+  "appId": "com.wdrvm.factory",
+  "appName": "WDRVM 2027 - منصة الإدارة الصناعية الذكية",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
