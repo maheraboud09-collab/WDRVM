@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <main id="appView" class="wrap hidden">
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
 <nav id="tabs" aria-label="أقسام النظام">
-<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button>
+<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button><button type="button" data-tab="assets">المعدات والصيانة</button>
 </nav>
 <section id="dashboard" class="page card"><div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" id="refreshBtn" type="button">تحديث البيانات</button></div><div id="stats" class="stats"></div><h3>مراقبة الأداء</h3><div id="insights" class="notice">تظهر التنبيهات بعد تسجيل البيانات.</div></section>
 <section id="entry" class="page card hidden"><div class="section-title"><h2>إضافة سجل جديد</h2><span id="catPill" class="pill">الإنتاج</span></div>
@@ -63,6 +63,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  <div class="notice">يسجل النظام تلقائياً إضافة الأعضاء وتغيير الصلاحيات وإزالة الأعضاء.</div>
  <div class="tablebox"><table><thead><tr><th>التاريخ</th><th>المنفذ</th><th>العضو المستهدف</th><th>العملية</th><th>الصلاحية السابقة</th><th>الصلاحية الجديدة</th></tr></thead><tbody id="auditRows"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
  <div id="auditMsg" class="msg" aria-live="polite"></div>
+</section>
+<section id="assets" class="page card hidden">
+<div class="section-title"><h2>إدارة المعدات والصيانة</h2><button class="secondary" id="assetsRefresh" type="button">تحديث</button></div>
+<div class="grid">
+<div class="field"><label>رمز المعدة</label><input id="assetCode" maxlength="40"></div>
+<div class="field"><label>اسم المعدة</label><input id="assetName" maxlength="160"></div>
+<div class="field"><label>الموقع</label><input id="assetLocation"></div>
+<div class="field"><label>الأهمية</label><select id="assetCriticality"><option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option><option value="critical">حرجة</option></select></div>
+<div class="field"><label>ملاحظات</label><input id="assetNotes"></div></div>
+<button id="assetSave" type="button">حفظ المعدة</button><div id="assetMsg" class="msg"></div>
+<h3>سجل المعدات</h3><div class="tablebox"><table><thead><tr><th>الرمز</th><th>المعدة</th><th>الموقع</th><th>الأهمية</th><th>الحالة</th></tr></thead><tbody id="assetRows"></tbody></table></div>
+<h3>فتح أمر صيانة</h3><div class="grid">
+<div class="field"><label>المعدة</label><select id="maintenanceAsset"></select></div>
+<div class="field"><label>نوع الصيانة</label><select id="maintenanceType"><option value="corrective">تصحيحية</option><option value="preventive">وقائية</option><option value="inspection">فحص</option></select></div>
+<div class="field"><label>الأولوية</label><select id="maintenancePriority"><option value="low">منخفضة</option><option value="normal" selected>عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
+<div class="field"><label>الموعد</label><input id="maintenanceDate" type="datetime-local"></div>
+<div class="field"><label>وصف العمل أو العطل</label><input id="maintenanceDescription" maxlength="2000"></div></div>
+<button id="maintenanceCreate" type="button">إنشاء أمر الصيانة</button><div id="maintenanceMsg" class="msg"></div>
+<h3>أوامر الصيانة</h3><div class="tablebox"><table><thead><tr><th>رقم</th><th>المعدة</th><th>النوع</th><th>الأولوية</th><th>الوصف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="maintenanceRows"></tbody></table></div>
 </section>
 </main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
 <script>
@@ -159,6 +178,36 @@ async function removeTeamMember(id){
  try{const r=await db.rpc('wdrvm_remove_member',{p_org:orgId,p_user_id:id});if(r.error)throw r.error;say('teamMsg','تمت إزالة العضو من المنشأة.');await loadTeam()}
  catch(e){say('teamMsg','تعذر إزالة العضو: '+(e.message||e))}
 }
+
+let assetCache=[];
+async function loadAssets(){
+ if(!user||!orgId)return;
+ try{
+  const [a,o]=await Promise.all([db.rpc('wdrvm_list_assets',{p_org:orgId}),db.rpc('wdrvm_list_maintenance_orders',{p_org:orgId,p_limit:100})]);
+  if(a.error)throw a.error;if(o.error)throw o.error;assetCache=a.data||[];
+  const labels={low:'منخفضة',medium:'متوسطة',high:'عالية',critical:'حرجة',operational:'تعمل',stopped:'متوقفة',under_maintenance:'قيد الصيانة',retired:'مستبعدة'};
+  $('assetRows').innerHTML=assetCache.map(x=>'<tr><td>'+esc(x.asset_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.location||'—')+'</td><td>'+esc(labels[x.criticality])+'</td><td>'+esc(labels[x.status])+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد معدات.</td></tr>';
+  $('maintenanceAsset').innerHTML=assetCache.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code+' — '+x.name)+'</option>').join('');
+  const types={corrective:'تصحيحية',preventive:'وقائية',inspection:'فحص'},priorities={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'},statuses={open:'مفتوح',in_progress:'قيد التنفيذ',completed:'مكتمل',cancelled:'ملغى'};
+  $('maintenanceRows').innerHTML=(o.data||[]).map(x=>'<tr><td>'+x.order_no+'</td><td>'+esc(x.asset_code+' — '+x.asset_name)+'</td><td>'+types[x.order_type]+'</td><td>'+priorities[x.priority]+'</td><td>'+esc(x.description)+'</td><td>'+statuses[x.status]+'</td><td>'+(x.status==='completed'||x.status==='cancelled'?'—':'<button class="secondary" data-maint="'+esc(x.id)+'" data-status="in_progress">بدء</button> <button data-maint="'+esc(x.id)+'" data-status="completed">إنهاء</button>')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد أوامر صيانة.</td></tr>';
+ }catch(e){say('assetMsg','تعذر التحميل: '+(e.message||e)+' — تحقق من ترحيل 006.')}
+}
+async function saveAsset(){
+ try{const r=await db.rpc('wdrvm_save_asset',{p_org:orgId,p_code:$('assetCode').value,p_name:$('assetName').value,p_location:$('assetLocation').value,p_criticality:$('assetCriticality').value,p_notes:$('assetNotes').value});if(r.error)throw r.error;
+ say('assetMsg','تم حفظ المعدة.');$('assetCode').value='';$('assetName').value='';$('assetLocation').value='';$('assetNotes').value='';await loadAssets();
+ }catch(e){say('assetMsg','تعذر الحفظ: '+(e.message||e))}
+}
+async function createMaintenance(){
+ try{const scheduled=$('maintenanceDate').value?new Date($('maintenanceDate').value).toISOString():null;
+ const r=await db.rpc('wdrvm_create_maintenance_order',{p_org:orgId,p_asset_id:$('maintenanceAsset').value,p_description:$('maintenanceDescription').value,p_order_type:$('maintenanceType').value,p_priority:$('maintenancePriority').value,p_assigned_to:null,p_scheduled_at:scheduled});if(r.error)throw r.error;
+ $('maintenanceDescription').value='';say('maintenanceMsg','تم إنشاء أمر الصيانة.');await loadAssets();
+ }catch(e){say('maintenanceMsg','تعذر إنشاء الأمر: '+(e.message||e))}
+}
+async function updateMaintenance(id,status){
+ try{const r=await db.rpc('wdrvm_update_maintenance_status',{p_org:orgId,p_order_id:id,p_status:status});if(r.error)throw r.error;await loadAssets()}
+ catch(e){say('maintenanceMsg','تعذر تحديث الأمر: '+(e.message||e))}
+}
+
 async function loadRecords(){
  if(!user)return;say('connectionNote','جارٍ تحميل السجلات الخاصة بجلسة هذا الجهاز...');
  try{
@@ -281,7 +330,7 @@ function background(){
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
  $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
- $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit()});
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
  catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
