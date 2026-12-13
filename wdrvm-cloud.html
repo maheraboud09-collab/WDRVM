@@ -43,7 +43,7 @@ footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
 <button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="value">العائد المالي</button><button data-page="admin">إدارة المنشأة</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>لوحة قيادة المصنع</h2><div class="grid">
+<section id="home" class="page active"><h2>لوحة قيادة المصنع</h2><div class="note"><b>عرض توضيحي لصاحب المصنع:</b> يمكنك تشغيل بيانات مصنع افتراضي لرؤية اللوحات والمؤشرات دون خلطها ببيانات منشأتك. البيانات الافتراضية محلية ولا تُرفع إلى السحابة، ويمكن استعادة بيانات الجهاز السابقة عند الخروج من العرض. <button class="btn primary" onclick="activateDemoMode()">تشغيل العرض التوضيحي</button> <button class="btn" onclick="exitDemoMode()">إنهاء العرض واستعادة بياناتي</button></div><div id="demoNotice" class="note warn" style="display:none">أنت الآن في وضع العرض التوضيحي. جميع الأرقام والسجلات المعروضة افتراضية وليست نتائج مصنع حقيقي.</div><div class="grid">
 <div class="card"><div class="metric">إجمالي الإنتاج المسجل</div><div class="value" id="mProd">0</div><div class="sub">وحدة إنتاج</div></div>
 <div class="card"><div class="metric">أعطال مسجلة</div><div class="value" id="mFault">0</div><div class="sub">كل سجلات الصيانة</div></div>
 <div class="card"><div class="metric">الآلات</div><div class="value" id="mMachines">0</div><div class="sub">ضمن سجل المنشأة</div></div>
@@ -74,6 +74,7 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let cloudUser=null, cloudOrg=null, cloudBusy=false;
 const cloudMessage=(msg,ok=false)=>{const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=ok?'#48d597':'#ffc766'}};
 async function initCloud(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){cloudMessage('وضع العرض التوضيحي — البيانات افتراضية ومحفوظة محلياً فقط',true);return}
  try{
   let {data:{session},error}=await supabaseClient.auth.getSession(); if(error)throw error;
   if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
@@ -90,7 +91,7 @@ async function initCloud(){
 }
 let cloudSyncPending=false,cloudRetryTimer=null,cloudRetryDelay=3000;
 async function syncCloud(){
- if(!cloudUser||!cloudOrg)return;
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'||!cloudUser||!cloudOrg)return;
  cloudSyncPending=true;
  if(cloudBusy)return;
  if(cloudRetryTimer){clearTimeout(cloudRetryTimer);cloudRetryTimer=null;}
@@ -205,6 +206,32 @@ async function adminSetSubscription(){
 }
 function saveSettings(){settings={name:$('factoryName').value,code:$('factoryCode').value,currency:$('currency').value,notes:$('factoryNotes').value};localStorage.setItem('wdrvm_settings',JSON.stringify(settings));alert('تم حفظ إعدادات المنشأة')}
 function analyzeProblem(){let p=$('aiProblem').value.trim();if(!p)return $('aiResult').textContent='اكتب المشكلة أولاً.';let out=[];let prod=db.production.reduce((s,x)=>s+num(x.qty),0),waste=db.production.reduce((s,x)=>s+num(x.waste),0);if(/هدر|فاقد/.test(p)||waste>0)out.push('الهدر المسجل: '+waste+' من إنتاج '+prod+'. راجع أسباب الفاقد حسب خط الإنتاج والوردية والمواد.');if(/عطل|توقف|آلة/.test(p)||db.faults.some(x=>x.status!=='تم الإصلاح'))out.push('الأعطال غير المغلقة: '+db.faults.filter(x=>x.status!=='تم الإصلاح').length+'. رتّب المعالجة حسب الأولوية وسجّل سبب العطل وزمن التوقف.');if(/مخزون|مواد|مستودع/.test(p)||db.materials.some(x=>num(x.qty)<=num(x.min)))out.push('المواد عند حد إعادة الطلب أو أقل: '+db.materials.filter(x=>num(x.qty)<=num(x.min)).map(x=>x.name).join('، ')+'.');if(/طاقة|كهرباء/.test(p))out.push('إجمالي الاستهلاك المسجل: '+db.energy.reduce((s,x)=>s+num(x.qty),0)+' kWh. قارن الاستهلاك بوحدات الإنتاج للفترة نفسها.');if(/جودة|مطابقة|رفض/.test(p))out.push('متوسط المطابقة المسجل: '+(db.quality.length?(db.quality.reduce((s,x)=>s+num(x.passed),0)/Math.max(1,db.quality.reduce((s,x)=>s+num(x.checked),0))*100).toFixed(1)+'%':'لا توجد سجلات فحص')+'.');if(!out.length)out.push('ابدأ بتحديد المؤشر المتأثر، ثم اجمع بيانات الإنتاج والجودة والصيانة والمواد والطاقة للفترة نفسها قبل اعتماد أي قرار.');$('aiResult').innerHTML=out.map(x=>'• '+esc(x)).join('<br>')}
+function activateDemoMode(){
+ if(localStorage.getItem('wdrvm_demo_mode')==='1'){alert('وضع العرض التوضيحي يعمل بالفعل.');return}
+ if(!confirm('سيتم حفظ نسخة احتياطية محلية من بيانات هذا الجهاز ثم عرض بيانات افتراضية لمصنع تجميع عنفات ريحية. لن تُرفع البيانات الافتراضية إلى السحابة. هل تتابع؟'))return;
+const backup={db:JSON.parse(JSON.stringify(db)),settings:JSON.parse(JSON.stringify(settings))};localStorage.setItem('wdrvm_pre_demo_backup',JSON.stringify(backup));localStorage.setItem('wdrvm_demo_mode','1');
+const d=new Date();const day=n=>{const x=new Date(d);x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+db.production=[{date:day(0),name:'تجميع وحدة التوليد WT-2MW',qty:18,waste:1},{date:day(1),name:'تجميع وحدة التوليد WT-2MW',qty:20,waste:1},{date:day(2),name:'شفرات توربينات',qty:24,waste:2},{date:day(3),name:'أبراج فولاذية',qty:12,waste:0},{date:day(4),name:'تجميع وحدة التوليد WT-2MW',qty:19,waste:1},{date:day(5),name:'شفرات توربينات',qty:22,waste:1},{date:day(6),name:'أبراج فولاذية',qty:14,waste:1}];
+db.machines=[{name:'خط تجميع المولدات M-01',dept:'التجميع',status:'تعمل',service:day(12)},{name:'رافعة الورشة CR-02',dept:'المناولة',status:'تحتاج صيانة',service:day(45)},{name:'آلة تشكيل الشفرات BL-03',dept:'الشفرات',status:'تعمل',service:day(8)},{name:'خط اللحام TW-04',dept:'الأبراج',status:'تعمل',service:day(18)},{name:'ضاغط الهواء AC-05',dept:'الخدمات',status:'متوقفة',service:day(60)}];
+db.faults=[{machine:'ضاغط الهواء AC-05',description:'انخفاض ضغط التشغيل وارتفاع حرارة المحرك',priority:'عاجل',status:'مفتوح',date:day(0)},{machine:'رافعة الورشة CR-02',description:'فحص نظام الفرامل قبل إعادة التشغيل',priority:'متوسط',status:'قيد الإصلاح',date:day(1)}];
+db.workers=[{name:'أحمد — مشرف الإنتاج',job:'إشراف',hours:8,shift:'صباحية'},{name:'خالد — فني صيانة',job:'صيانة ميكانيكية',hours:8,shift:'صباحية'},{name:'سامي — مراقب جودة',job:'جودة',hours:8,shift:'مسائية'},{name:'محمود — مشغل خط',job:'تشغيل',hours:8,shift:'صباحية'},{name:'علي — أمين مستودع',job:'مستودعات',hours:8,shift:'مسائية'}];
+db.materials=[{name:'محامل رئيسية',qty:8,price:420,min:10},{name:'صفائح فولاذية',qty:240,price:32,min:80},{name:'كوابل نحاسية',qty:65,price:18,min:40},{name:'مواد طلاء وحماية',qty:12,price:75,min:15},{name:'مسامير تثبيت عالية المقاومة',qty:900,price:1.2,min:300}];
+db.quality=[{product:'وحدة التوليد WT-2MW',checked:20,passed:19,notes:'ملاحظة ضبط محاذاة وحدة واحدة',date:day(0)},{product:'شفرات توربينات',checked:24,passed:23,notes:'فحص بصري وقياس الأبعاد',date:day(1)},{product:'أبراج فولاذية',checked:14,passed:14,notes:'مطابقة اللحام والأبعاد',date:day(2)}];
+db.orders=[{no:'WO-26031',client:'مشروع مزرعة رياح — نموذج',item:'وحدة توربين 2MW',qty:6,status:'قيد التنفيذ',date:day(3)},{no:'WO-26032',client:'عميل صناعي — نموذج',item:'شفرات توربين',qty:24,status:'جديد',date:day(1)},{no:'WO-26028',client:'مشروع تجريبي — نموذج',item:'برج فولاذي',qty:4,status:'مكتمل',date:day(8)}];
+db.finance=[{type:'إيراد',name:'دفعة أمر توريد — مثال',amount:125000,date:day(2)},{type:'مصروف',name:'مواد أولية — مثال',amount:62000,date:day(2)},{type:'مصروف',name:'طاقة وتشغيل — مثال',amount:14500,date:day(1)},{type:'مصروف',name:'صيانة — مثال',amount:4200,date:day(0)}];
+db.energy=[{source:'خط تجميع المولدات',qty:4200,rate:0.12,date:day(0)},{source:'آلة تشكيل الشفرات',qty:3100,rate:0.12,date:day(1)},{source:'اللحام والخدمات',qty:2750,rate:0.12,date:day(2)}];
+settings={name:'مصنع العنفات الريحية — عرض توضيحي',code:'DEMO-WDRVM',currency:'USD',notes:'بيانات تدريبية افتراضية للعرض فقط'};
+keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));
+cloudUser=null;cloudOrg=null;render();loadROI();$('demoNotice').style.display='block';cloudMessage('وضع العرض التوضيحي — لا يوجد اتصال مزامنة للبيانات الافتراضية',true);
+['factoryName','factoryCode','currency','factoryNotes'].forEach((id,i)=>$(id).value=[settings.name,settings.code,settings.currency,settings.notes][i]);showPage('home');
+}
+function exitDemoMode(){
+ if(localStorage.getItem('wdrvm_demo_mode')!=='1')return alert('العرض التوضيحي غير مفعل.');
+ if(!confirm('سيتم إنهاء العرض واستعادة بيانات هذا الجهاز التي حُفظت قبل تشغيله. هل تتابع؟'))return;
+ try{const b=JSON.parse(localStorage.getItem('wdrvm_pre_demo_backup')||'null');if(b&&b.db){keys.forEach(k=>db[k]=Array.isArray(b.db[k])?b.db[k]:[]);settings=b.settings||{};}else{keys.forEach(k=>db[k]=[]);settings={}}}catch(e){keys.forEach(k=>db[k]=[]);settings={}}
+ localStorage.removeItem('wdrvm_demo_mode');localStorage.removeItem('wdrvm_pre_demo_backup');keys.forEach(k=>localStorage.setItem(k,JSON.stringify(db[k])));localStorage.setItem('wdrvm_settings',JSON.stringify(settings));
+ $('demoNotice').style.display='none';render();loadROI();['factoryName','factoryCode','currency','factoryNotes'].forEach((id,i)=>$(id).value=[settings.name||'',settings.code||'',settings.currency||'',settings.notes||''][i]);initCloud();
+}
 const roiFields=['roiDowntimeCost','roiDowntimeHours','roiWasteCost','roiEnergyCost','roiSubscription','roiSetup','roiDowntimeReduction','roiWasteReduction','roiEnergyReduction','roiCurrency'];
 function roiNum(id){return Math.max(0,Number($(id).value)||0)}
 function roiMoney(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+esc(($('roiCurrency').value||'USD').trim())}
