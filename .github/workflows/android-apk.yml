@@ -93,12 +93,15 @@ jobs:
           manifest.write_text(m)
           PY
 
-      - name: Decode private Android upload key
-        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' }}
+      - name: Decode private Android upload key when available
         env:
           WDRVM_KEYSTORE_BASE64: ${{ secrets.WDRVM_KEYSTORE_BASE64 }}
         run: |
-          echo "$WDRVM_KEYSTORE_BASE64" | base64 --decode > android/wdrvm-upload.jks
+          if [ -n "$WDRVM_KEYSTORE_BASE64" ]; then
+            echo "$WDRVM_KEYSTORE_BASE64" | base64 --decode > android/wdrvm-upload.jks
+          else
+            echo "No upload key configured; building debug APK only."
+          fi
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -117,20 +120,23 @@ jobs:
           ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
 
       - name: Sign release APK and Play bundle when private key is configured
-        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
         env:
           WDRVM_KEYSTORE_PASSWORD: ${{ secrets.WDRVM_KEYSTORE_PASSWORD }}
           WDRVM_KEY_ALIAS: ${{ secrets.WDRVM_KEY_ALIAS }}
           WDRVM_KEY_PASSWORD: ${{ secrets.WDRVM_KEY_PASSWORD }}
         run: |
-          APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          AAB="android/app/build/outputs/bundle/release/app-release.aab"
-          test -f "$APK"
-          test -f "$AAB"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks android/wdrvm-upload.jks --ks-key-alias "$WDRVM_KEY_ALIAS" --ks-pass env:WDRVM_KEYSTORE_PASSWORD --key-pass env:WDRVM_KEY_PASSWORD --out android/app/build/outputs/apk/release/app-release.apk "$APK"
-          jarsigner -keystore android/wdrvm-upload.jks -storepass "$WDRVM_KEYSTORE_PASSWORD" -keypass "$WDRVM_KEY_PASSWORD" "$AAB" "$WDRVM_KEY_ALIAS"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
-          jarsigner -verify "$AAB"
+          if [ -n "$WDRVM_KEYSTORE_PASSWORD" ] && [ -n "$WDRVM_KEY_ALIAS" ] && [ -n "$WDRVM_KEY_PASSWORD" ] && [ -f android/wdrvm-upload.jks ]; then
+            APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+            AAB="android/app/build/outputs/bundle/release/app-release.aab"
+            test -f "$APK"
+            test -f "$AAB"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks android/wdrvm-upload.jks --ks-key-alias "$WDRVM_KEY_ALIAS" --ks-pass env:WDRVM_KEYSTORE_PASSWORD --key-pass env:WDRVM_KEY_PASSWORD --out android/app/build/outputs/apk/release/app-release.apk "$APK"
+            jarsigner -keystore android/wdrvm-upload.jks -storepass "$WDRVM_KEYSTORE_PASSWORD" -keypass "$WDRVM_KEY_PASSWORD" "$AAB" "$WDRVM_KEY_ALIAS"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+            jarsigner -verify "$AAB"
+          else
+            echo "Signing secrets are not configured; skipping signed release."
+          fi
 
       - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
@@ -140,13 +146,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload signed release APK and Play bundle
-        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
+      - name: Upload signed release APK and Play bundle if present
         uses: actions/upload-artifact@v4
         with:
           name: WDRVM-2027-Android-Signed-Release
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
