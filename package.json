@@ -1,0 +1,19 @@
+{
+  "name": "wdrvm-2027-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android application packaging for WDRVM 2027",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "android:init": "npx cap add android",
+    "android:sync": "npm run prepare:web && npx cap sync android",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
