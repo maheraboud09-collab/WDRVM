@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
                 Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
                 if (!isAppPage(current)) throw new Exception("مصدر الطلب غير موثوق");
                 if (base64 == null || base64.length() > 35000000) throw new Exception("حجم الملف غير مسموح");
-                String safeName = name == null ? "WDRVM-export.bin" : name.replaceAll("[\\\\/:*?\\"<>|\\p{Cntrl}]", "_");
+                String safeName = name == null ? "WDRVM-export.bin" : name.replaceAll("[^A-Za-z0-9._-]", "_");
                 if (safeName.trim().isEmpty()) safeName = "WDRVM-export.bin";
                 if (safeName.length() > 120) safeName = safeName.substring(0, 120);
                 String safeMime = (mimeType != null && mimeType.matches("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(?:;[A-Za-z0-9=._+-]+)?"))
