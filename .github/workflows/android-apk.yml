@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - 'wdrvm-cloud.html'
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'icons/**'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
