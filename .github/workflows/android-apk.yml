@@ -34,6 +34,19 @@ jobs:
         run: npm install
       - name: Prepare app assets
         run: npm run prepare:web
+      - name: Preserve custom native Android files
+        run: |
+          mkdir -p /tmp/wdrvm-native
+          cp android/app/src/main/java/com/wdrvm/factory/MainActivity.java /tmp/wdrvm-native/MainActivity.java
+          cp android/app/src/main/AndroidManifest.xml /tmp/wdrvm-native/AndroidManifest.xml
+      - name: Generate clean Capacitor Android project
+        run: |
+          rm -rf android
+          npx cap add android
+      - name: Restore WDRVM native bridge and permissions
+        run: |
+          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory/MainActivity.java
+          cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
       - name: Sync Capacitor Android
         run: npx cap sync android
       - name: Set up Java
