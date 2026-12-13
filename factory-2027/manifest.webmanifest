@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "WDRVM 2027 — الإدارة الصناعية الذكية",
+  "short_name": "WDRVM 2027",
+  "description": "منصة قيادة وتشغيل المنشآت الصناعية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1424",
+  "theme_color": "#0b1424",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
