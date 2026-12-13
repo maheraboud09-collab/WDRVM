@@ -63,10 +63,31 @@ const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let cloudUser=null, cloudOrg=null, cloudBusy=false;
 const cloudMessage=(msg,ok=false)=>{const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=ok?'#48d597':'#ffc766'}};
+function showCloudAuthGate(){
+ if(document.getElementById('wdrvmAuthGate'))return;
+ const box=document.createElement('div');box.id='wdrvmAuthGate';
+ box.style.cssText='position:fixed;inset:0;z-index:99999;background:#07101deF;display:grid;place-items:center;padding:18px;font-family:Tahoma,Arial,sans-serif';
+ box.innerHTML='<div style="width:min(100%,430px);background:#14243a;border:1px solid #45617e;border-radius:16px;padding:22px;color:#edf5ff;direction:rtl"><h2 style="margin-top:0">تسجيل الدخول السحابي</h2><p style="line-height:1.8;color:#c5d5e7">لإثبات صلاحية مدير المنصة، أدخل بريدك الإلكتروني وسنرسل رابط تحقق. لا تحتاج إلى كلمة مرور.</p><label for="wdrvmAuthEmail">البريد الإلكتروني</label><input id="wdrvmAuthEmail" type="email" autocomplete="email" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0 12px;border-radius:8px;border:1px solid #45617e;background:#091729;color:white;font-size:16px"><button id="wdrvmSendOtp" style="width:100%;padding:12px;border:0;border-radius:8px;background:#42d6ad;font-weight:bold">إرسال رابط التحقق</button><button id="wdrvmGuest" style="width:100%;padding:11px;margin-top:9px;border:1px solid #45617e;border-radius:8px;background:#243a55;color:white">متابعة كزائر</button><div id="wdrvmAuthMsg" role="status" style="margin-top:12px;line-height:1.7;color:#ffd27a"></div></div>';
+ document.body.appendChild(box);
+ document.getElementById('wdrvmSendOtp').onclick=async()=>{
+  const email=document.getElementById('wdrvmAuthEmail').value.trim(),msg=document.getElementById('wdrvmAuthMsg'),btn=document.getElementById('wdrvmSendOtp');
+  if(!email){msg.textContent='أدخل بريدك الإلكتروني أولاً.';return}
+  btn.disabled=true;msg.textContent='جارٍ إرسال رابط التحقق...';
+  try{const r=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href,shouldCreateUser:false}});if(r.error)throw r.error;msg.textContent='أرسلنا رابط التحقق إلى بريدك. افتح الرسالة واضغط الرابط من هذا الجهاز.'}
+  catch(e){msg.textContent='تعذر إرسال الرابط: '+(e.message||e)}
+  finally{btn.disabled=false}
+ };
+ document.getElementById('wdrvmGuest').onclick=async()=>{
+  const btn=document.getElementById('wdrvmGuest'),msg=document.getElementById('wdrvmAuthMsg');btn.disabled=true;msg.textContent='جارٍ فتح جلسة الزائر...';
+  try{window.wdrvmGuestContinue=true;const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session){const r=await supabaseClient.auth.signInAnonymously();if(r.error)throw r.error}box.remove();await initCloud()}
+  catch(e){msg.textContent='تعذر الدخول كزائر: '+(e.message||e);btn.disabled=false}
+ };
+}
+
 async function initCloud(){
  try{
   let {data:{session},error}=await supabaseClient.auth.getSession(); if(error)throw error;
-  if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
+  if((!session||session.user?.is_anonymous)&&!window.wdrvmGuestContinue){showCloudAuthGate();return;} if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
   cloudUser=session.user;
   const boot=await supabaseClient.rpc('wdrvm_bootstrap_org',{p_name:settings.name||'مصنعي'});if(boot.error)throw boot.error;
   cloudOrg=boot.data;
