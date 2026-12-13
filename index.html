@@ -37,12 +37,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </head>
 <body>
 <canvas id="particles" aria-hidden="true"></canvas>
-<header><div><h1>WDRVM 2027</h1><small>منصة الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userLabel" class="muted"></span> <button class="secondary" id="logoutBtn" type="button">إخفاء الجلسة</button></div></header>
+<header><div><h1>WDRVM 2027</h1><small>منصة الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userLabel" class="muted"></span> <button class="secondary" id="logoutBtn" type="button">تسجيل الخروج</button></div></header>
 <main id="authView" class="wrap auth card">
-<h2>الدخول إلى النظام</h2><p class="muted">دخول آمن مع استعادة الجلسة المحفوظة على هذا الجهاز.</p>
-<button id="loginBtn" type="button">دخول إلى النظام</button><div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+<h2>الدخول إلى WDRVM 2027</h2><p class="muted">حساب دائم يتيح فتح بيانات منشأتك من أكثر من جهاز. استخدم البريد وكلمة مرور لا تقل عن 8 أحرف.</p>
+<div class="field"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@factory.com"></div>
+<div class="field"><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+<div class="actions"><button id="signInBtn" type="button">تسجيل الدخول</button><button id="signUpBtn" class="secondary" type="button">إنشاء حساب منشأة</button></div>
+<hr style="border-color:var(--line);margin:18px 0">
+<button id="loginBtn" class="secondary" type="button">دخول تجريبي مؤقت على هذا الجهاز</button>
+<div id="authMsg" class="msg" role="status" aria-live="polite"></div>
 </main>
 <main id="appView" class="wrap hidden">
+<section class="card"><div class="section-title"><h3>تأمين حساب المنشأة</h3><span class="pill">وصول من أجهزة متعددة</span></div>
+<p class="muted">إذا بدأت كتجربة مؤقتة، اربطها ببريد وكلمة مرور حتى لا تبقى بيانات المصنع مرتبطة بهذا الجهاز وحده.</p>
+<div class="grid"><div class="field"><label for="linkEmail">البريد الإلكتروني</label><input id="linkEmail" type="email" autocomplete="email"></div><div class="field"><label for="linkPassword">كلمة المرور</label><input id="linkPassword" type="password" minlength="8" autocomplete="new-password"></div></div>
+<div class="actions"><button id="linkAccountBtn" type="button">تحويل الحساب الحالي إلى حساب دائم</button><button id="recoverBtn" class="secondary" type="button">إرسال رابط استعادة كلمة المرور</button></div><div id="accountMsg" class="msg" aria-live="polite"></div></section>
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
 <nav id="tabs" aria-label="أقسام النظام">
 <button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button><button type="button" data-tab="assets">المعدات والصيانة</button>
@@ -139,15 +148,45 @@ async function enter(u){
  $('userLabel').textContent='مساحة المصنع';await loadRecords();
 }
 async function login(){
- if(busy)return;setBusy(true);say('authMsg','جارٍ استعادة جلسة الدخول...');
- try{
-  const {data:s,error:se}=await db.auth.getSession();if(se)throw se;
-  if(s.session){await enter(s.session.user);say('authMsg','');return;}
-  say('authMsg','جارٍ إنشاء هوية دخول لهذا المتصفح...');
+ if(busy)return;setBusy(true);say('authMsg','جارٍ بدء جلسة تجريبية...');
+ try{const {data:s,error:se}=await db.auth.getSession();if(se)throw se;
+  if(s.session){await enter(s.session.user);say('authMsg','');return}
   const {data,error}=await db.auth.signInAnonymously();if(error)throw error;
-  await enter(data.user);say('authMsg','');
- }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. راجع تفعيل Anonymous sign-ins وسياسات قاعدة البيانات.');}
+  await enter(data.user);say('authMsg','بدأت جلسة مؤقتة. اربطها ببريد وكلمة مرور من لوحة تأمين الحساب حتى تستعيدها من جهاز آخر.');
+ }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. تحقق من تفعيل الدخول المجهول وإعدادات Supabase.')}
  finally{setBusy(false)}
+}
+async function signInWithEmail(){
+ if(busy)return;const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
+ if(!email||!password){say('authMsg','أدخل البريد الإلكتروني وكلمة المرور.');return}
+ setBusy(true);say('authMsg','جارٍ تسجيل الدخول...');
+ try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await enter(r.data.user);say('authMsg','')}
+ catch(e){say('authMsg','تعذر تسجيل الدخول: '+(e.message||e))}
+ finally{setBusy(false)}
+}
+async function signUpWithEmail(){
+ if(busy)return;const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('authMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
+ setBusy(true);say('authMsg','جارٍ إنشاء حساب المنشأة...');
+ try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;
+  if(r.data.session&&r.data.user){await enter(r.data.user);say('authMsg','تم إنشاء الحساب وربطه بالمنشأة.')}
+  else say('authMsg','تم إرسال رسالة تأكيد إلى بريدك. افتحها ثم ارجع إلى التطبيق وسجل الدخول بالبريد وكلمة المرور.')}
+ catch(e){say('authMsg','تعذر إنشاء الحساب: '+(e.message||e))}
+ finally{setBusy(false)}
+}
+async function linkCurrentAccount(){
+ const email=$('linkEmail').value.trim().toLowerCase(),password=$('linkPassword').value;
+ if(!user){say('accountMsg','لا توجد جلسة نشطة.');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('accountMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
+ try{say('accountMsg','جارٍ ربط الحساب...');const r=await db.auth.updateUser({email,password});if(r.error)throw r.error;
+  say('accountMsg','تم طلب ربط البريد. افتح رسالة التأكيد إن وصلتك، واحتفظ بكلمة المرور لتسجيل الدخول من أي جهاز.')}
+ catch(e){say('accountMsg','تعذر ربط الحساب: '+(e.message||e))}
+}
+async function recoverAccount(){
+ const email=$('linkEmail').value.trim().toLowerCase()||$('authEmail').value.trim().toLowerCase();
+ if(!email){say('accountMsg','أدخل البريد الإلكتروني أولاً.');return}
+ try{say('accountMsg','جارٍ إرسال رابط الاستعادة...');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;say('accountMsg','إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.')}
+ catch(e){say('accountMsg','تعذر إرسال رابط الاستعادة: '+(e.message||e))}
 }
 
 let currentRole=null,teamMembers=[];
@@ -412,7 +451,9 @@ function background(){
 }
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
- $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
+ $('loginBtn').addEventListener('click',login);$('signInBtn').addEventListener('click',signInWithEmail);$('signUpBtn').addEventListener('click',signUpWithEmail);
+ $('logoutBtn').addEventListener('click',async()=>{const r=await db.auth.signOut();if(r.error){say('connectionNote','تعذر تسجيل الخروج: '+r.error.message);return}user=null;orgId=null;$('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','تم تسجيل الخروج من هذا الجهاز.');});
+ $('linkAccountBtn').addEventListener('click',linkCurrentAccount);$('recoverBtn').addEventListener('click',recoverAccount);
  $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('partSave').addEventListener('click',saveSparePart);$('movementSave').addEventListener('click',saveStockMovement);$('movementType').addEventListener('change',()=>{$('movementOrder').disabled=$('movementType').value!=='issue';});$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
