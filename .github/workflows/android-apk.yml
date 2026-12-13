@@ -170,3 +170,12 @@ jobs:
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload unsigned release APK for controlled local signing
+        if: ${{ env.WDRVM_SIGNING_READY != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDRVM-2027-Android-Unsigned-Release-APK
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
