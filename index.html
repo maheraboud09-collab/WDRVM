@@ -83,6 +83,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="field"><label>وصف العمل أو العطل</label><input id="maintenanceDescription" maxlength="2000"></div></div>
 <button id="maintenanceCreate" type="button">إنشاء أمر الصيانة</button><div id="maintenanceMsg" class="msg"></div>
 <h3>أوامر الصيانة</h3><div class="tablebox"><table><thead><tr><th>رقم</th><th>المعدة</th><th>النوع</th><th>الأولوية</th><th>الوصف</th><th>المكلف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="maintenanceRows"></tbody></table></div>
+<hr><h3>مخزون قطع الغيار</h3>
+<div class="grid">
+ <div class="field"><label>رمز القطعة</label><input id="partCode" maxlength="50"></div>
+ <div class="field"><label>اسم القطعة</label><input id="partName" maxlength="160"></div>
+ <div class="field"><label>وحدة القياس</label><input id="partUnit" maxlength="30" value="قطعة"></div>
+ <div class="field"><label>حد إعادة الطلب</label><input id="partReorder" type="number" min="0" step="any" value="0"></div>
+ <div class="field"><label>الرصيد الافتتاحي</label><input id="partOpening" type="number" min="0" step="any" value="0"></div>
+</div>
+<button id="partSave" type="button">إضافة قطعة / تحديث بياناتها</button><div id="partMsg" class="msg"></div>
+<div class="tablebox"><table><thead><tr><th>الرمز</th><th>القطعة</th><th>الوحدة</th><th>المتوفر</th><th>حد الطلب</th><th>التنبيه</th></tr></thead><tbody id="partRows"></tbody></table></div>
+<h3>حركة المخزون وربطها بأمر الصيانة</h3>
+<div class="grid">
+ <div class="field"><label>القطعة</label><select id="movementPart"></select></div>
+ <div class="field"><label>نوع الحركة</label><select id="movementType"><option value="receipt">إضافة إلى المخزون</option><option value="issue">صرف لأمر صيانة</option></select></div>
+ <div class="field"><label>الكمية</label><input id="movementQty" type="number" min="0.001" step="any" value="1"></div>
+ <div class="field"><label>أمر الصيانة (إلزامي عند الصرف)</label><select id="movementOrder"><option value="">اختر الأمر</option></select></div>
+ <div class="field"><label>ملاحظة</label><input id="movementNote" maxlength="500"></div>
+</div>
+<button id="movementSave" type="button">تسجيل حركة المخزون</button><div id="movementMsg" class="msg"></div>
+<div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القطعة</th><th>الحركة</th><th>الكمية</th><th>أمر الصيانة</th><th>المنفذ</th></tr></thead><tbody id="movementRows"></tbody></table></div>
 </section>
 </main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
 <script>
@@ -180,7 +200,47 @@ async function removeTeamMember(id){
  catch(e){say('teamMsg','تعذر إزالة العضو: '+(e.message||e))}
 }
 
-let assetCache=[],maintenanceMembers=[];
+let assetCache=[],maintenanceMembers=[],partCache=[],maintenanceOrderCache=[];
+async function loadSpareParts(){
+ if(!user||!orgId)return;
+ try{
+  const [p,m]=await Promise.all([
+   db.rpc('wdrvm_list_spare_parts',{p_org:orgId}),
+   db.rpc('wdrvm_list_spare_part_movements',{p_org:orgId,p_limit:100})
+  ]);
+  if(p.error)throw p.error;if(m.error)throw m.error;
+  partCache=p.data||[];
+  const low=[];
+  $('partRows').innerHTML=partCache.map(x=>{
+   const isLow=Number(x.on_hand)<=Number(x.reorder_level);
+   if(isLow)low.push(x.name);
+   return '<tr><td>'+esc(x.part_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td><td>'+fmt(x.on_hand)+'</td><td>'+fmt(x.reorder_level)+'</td><td>'+(isLow?'<span class="bad">إعادة طلب</span>':'<span class="good">متوفر</span>')+'</td></tr>';
+  }).join('')||'<tr><td colspan="6">لا توجد قطع مسجلة.</td></tr>';
+  $('movementPart').innerHTML=partCache.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.part_code+' — '+x.name+' (المتوفر '+fmt(x.on_hand)+')')+'</option>').join('');
+  $('movementRows').innerHTML=(m.data||[]).map(x=>'<tr><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString('ar'):'—')+'</td><td>'+esc(x.part_code+' — '+x.part_name)+'</td><td>'+({receipt:'إضافة',issue:'صرف',return:'إرجاع'}[x.movement_type]||x.movement_type)+'</td><td>'+fmt(x.quantity)+'</td><td>'+esc(x.order_no||'—')+'</td><td>'+esc(x.actor_user_id||'—')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد حركات.</td></tr>';
+  say('partMsg',low.length?'تنبيه: قطع وصلت إلى حد إعادة الطلب: '+low.join('، '):'مخزون قطع الغيار محدث.');
+ }catch(e){say('partMsg','تعذر تحميل قطع الغيار: '+(e.message||e)+' — يلزم تطبيق ترحيل 008.')}
+}
+async function saveSparePart(){
+ try{
+  const opening=Number($('partOpening').value),reorder=Number($('partReorder').value);
+  if(!Number.isFinite(opening)||opening<0||!Number.isFinite(reorder)||reorder<0)throw Error('تحقق من الكميات وحد إعادة الطلب.');
+  const r=await db.rpc('wdrvm_save_spare_part',{p_org:orgId,p_code:$('partCode').value,p_name:$('partName').value,p_unit:$('partUnit').value,p_reorder_level:reorder,p_opening_stock:opening});
+  if(r.error)throw r.error;
+  $('partCode').value='';$('partName').value='';$('partOpening').value='0';
+  say('partMsg','تم حفظ القطعة.');await loadSpareParts();
+ }catch(e){say('partMsg','تعذر حفظ القطعة: '+(e.message||e))}
+}
+async function saveStockMovement(){
+ try{
+  const qty=Number($('movementQty').value),type=$('movementType').value,order=$('movementOrder').value||null;
+  if(!Number.isFinite(qty)||qty<=0)throw Error('أدخل كمية أكبر من صفر.');
+  if(type==='issue'&&!order)throw Error('اختر أمر الصيانة قبل صرف القطعة.');
+  const r=await db.rpc('wdrvm_adjust_spare_part_stock',{p_org:orgId,p_part_id:$('movementPart').value,p_quantity:qty,p_movement_type:type,p_order_id:order,p_note:$('movementNote').value});
+  if(r.error)throw r.error;
+  $('movementNote').value='';say('movementMsg','تم تسجيل حركة المخزون.');await loadSpareParts();await loadAssets();
+ }catch(e){say('movementMsg','تعذر تسجيل الحركة: '+(e.message||e))}
+}
 async function loadAssets(){
  if(!user||!orgId)return;
  try{
@@ -191,6 +251,8 @@ async function loadAssets(){
   ]);
   if(a.error)throw a.error;if(o.error)throw o.error;if(m.error)throw m.error;
   assetCache=a.data||[];maintenanceMembers=m.data||[];
+  maintenanceOrderCache=o.data||[];
+  $('movementOrder').innerHTML='<option value="">اختر الأمر</option>'+maintenanceOrderCache.filter(x=>!['completed','cancelled'].includes(x.status)).map(x=>'<option value="'+esc(x.id)+'">#'+x.order_no+' — '+esc(x.asset_code+' '+x.asset_name)+'</option>').join('');
   const labels={low:'منخفضة',medium:'متوسطة',high:'عالية',critical:'حرجة',operational:'تعمل',stopped:'متوقفة',under_maintenance:'قيد الصيانة',retired:'مستبعدة'};
   $('assetRows').innerHTML=assetCache.map(x=>'<tr><td>'+esc(x.asset_code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.location||'—')+'</td><td>'+esc(labels[x.criticality])+'</td><td>'+esc(labels[x.status])+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد معدات.</td></tr>';
   $('maintenanceAsset').innerHTML=assetCache.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.asset_code+' — '+x.name)+'</option>').join('');
@@ -202,6 +264,7 @@ async function loadAssets(){
    const actions=x.status==='completed'||x.status==='cancelled'?'—':'<button class="secondary" data-maint="'+esc(x.id)+'" data-status="in_progress">بدء</button> <button data-maint="'+esc(x.id)+'" data-status="completed">إنهاء</button> <button class="secondary" data-maint="'+esc(x.id)+'" data-status="cancelled">إلغاء</button>';
    return '<tr><td>'+x.order_no+'</td><td>'+esc(x.asset_code+' — '+x.asset_name)+'</td><td>'+types[x.order_type]+'</td><td>'+priorities[x.priority]+'</td><td>'+esc(x.description)+'</td><td>'+esc(assignee)+'</td><td>'+statuses[x.status]+'</td><td>'+actions+'</td></tr>';
   }).join('')||'<tr><td colspan="8">لا توجد أوامر صيانة.</td></tr>';
+  await loadSpareParts();
  }catch(e){say('assetMsg','تعذر التحميل: '+(e.message||e)+' — تحقق من ترحيل 006 وصلاحية عرض الفريق.')}
 }
 async function saveAsset(){
@@ -342,7 +405,7 @@ function background(){
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
  $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
- $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('partSave').addEventListener('click',saveSparePart);$('movementSave').addEventListener('click',saveStockMovement);$('movementType').addEventListener('change',()=>{$('movementOrder').disabled=$('movementType').value!=='issue';});$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
  catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
