@@ -53,9 +53,9 @@ jobs:
       - name: Restore native bridge in the matching package
         run: |
           mkdir -p android/app/src/main/java/com/wdrvm/factory2027
-          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory2027/MainActivity.java
+          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java
           cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          test "$(grep -c '^package com.wdrvm.factory2027;' android/app/src/main/java/com/wdrvm/factory2027/MainActivity.java)" -eq 1
+          test "$(grep -c '^package com.wdrvm.factory2027pro;' android/app/src/main/java/com/wdrvm/factory2027/MainActivity.java)" -eq 1
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -71,8 +71,8 @@ jobs:
               s = p.read_text()
               s = re.sub(r"""(id\s+['"]com\.android\.application['"]\s+version\s+['"])[^'"]+""", r"\g<1>8.10.1", s)
               s = re.sub(r"""((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\s*(?:=\s*)?)(?:35|35L)\b""", r"\g<1>36", s)
-              s = re.sub(r"""(versionCode\s*(?:=\s*)?)1\b""", r"\g<1>2", s)
-              s = re.sub(r"""(versionName\s*(?:=\s*)?['"])1\.0(?:\.0)?(['"])""", r"\g<1>1.1.0\2", s)
+              s = re.sub(r"""(versionCode\s*(?:=\s*)?)1\b""", r"\g<1>3", s)
+              s = re.sub(r"""(versionName\s*(?:=\s*)?['"])1\.0(?:\.0)?(['"])""", r"\g<1>1.2.0\2", s)
               p.write_text(s)
           res = root / "app/src/main/res"
           (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
