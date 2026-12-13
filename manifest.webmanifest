@@ -1,19 +1,32 @@
 {
-  "id": "./index.html",
+  "id": "./wdrvm-cloud.html",
   "name": "WDRVM 2027 - الإدارة الصناعية الذكية",
   "short_name": "WDRVM 2027",
-  "description": "منصة الإدارة الصناعية الذكية لإدارة المنشآت والإنتاج والصيانة والمخزون والجودة والموارد البشرية والتقارير.",
+  "description": "منصة WDRVM 2027 لإدارة الإنتاج والآلات والصيانة والموارد البشرية والمخزون والجودة والطلبات والتكاليف والطاقة والتقارير.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./wdrvm-cloud.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#071426",
   "theme_color": "#071b33",
   "icons": [
-    {"src":"./icons/icon-192.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any"},
-    {"src":"./icons/icon-512.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any"}
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
