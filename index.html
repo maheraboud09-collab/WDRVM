@@ -252,7 +252,7 @@ supabaseClient.auth.onAuthStateChange((event)=>{
 async function resetFactoryPassword(){
  const email=$('factoryAccountEmail').value.trim().toLowerCase(),msg=$('factoryAccountMessage');
  if(!email){msg.textContent='أدخل البريد الإلكتروني أولاً.';return}
- try{msg.textContent='جارٍ إرسال رابط إعادة تعيين كلمة المرور…';const r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html'});if(r.error)throw r.error;msg.textContent='إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور. افحص البريد الوارد والرسائل غير المرغوبة.'}catch(e){msg.textContent='تعذر إرسال رابط الاستعادة: '+(e.message||String(e))}
+ try{msg.textContent='جارٍ إرسال رابط إعادة تعيين كلمة المرور…';const r=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://maheraboud09-collab.github.io/WDRVM/'});if(r.error)throw r.error;msg.textContent='إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور. افحص البريد الوارد والرسائل غير المرغوبة.'}catch(e){msg.textContent='تعذر إرسال رابط الاستعادة: '+(e.message||String(e))}
 }
 async function signOutFactory(){
  if(localStorage.getItem('wdrvm_demo_mode')==='1'){alert('اخرج من وضع العرض التوضيحي أولاً.');return}
