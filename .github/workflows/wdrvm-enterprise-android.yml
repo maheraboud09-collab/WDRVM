@@ -40,8 +40,10 @@ jobs:
           test -s www/index.html
           test -s www/manifest.webmanifest
 
-      - name: Generate Android project
-        run: npx cap add android
+      - name: Generate a clean Android project from Capacitor config
+        run: |
+          rm -rf android
+          npx cap add android
 
       - name: Configure Android application identity
         run: |
