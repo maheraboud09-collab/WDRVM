@@ -150,14 +150,18 @@ async function loadSubscriptionStatus(){
  if(!user||!orgId)return;
  say('subscriptionNote','جارٍ التحقق من حالة الاشتراك...');
  try{
-  const [access,role]=await Promise.all([
-   db.rpc('wdrvm_get_subscription_access'),
+  const [sub,role]=await Promise.all([
+   db.rpc('wdrvm_get_my_subscription'),
    db.rpc('wdrvm_my_role',{p_org:orgId})
   ]);
-  if(access.error)throw access.error;if(role.error)throw role.error;
-  subscriptionState=(access.data||[]).find(x=>x.organization_id===orgId)||null;
+  if(sub.error)throw sub.error;if(role.error)throw role.error;
+  const row=(sub.data||[]).find(x=>x.organization_id===orgId)||null;
+  const now=Date.now(),start=row?.starts_at?new Date(row.starts_at).getTime():0,end=row?.ends_at?new Date(row.ends_at).getTime():null;
+  const canWrite=!!row&&['trial','active'].includes(row.status)&&start<=now&&(end===null||end>now);
+  const days=end===null?null:Math.max(0,Math.ceil((end-now)/86400000));
+  subscriptionState=row?{...row,can_write:canWrite,days_remaining:days}:null;
   const r=subscriptionState,roleName={owner:'مالك المنشأة',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'}[role.data]||'غير محددة';
-  subscriptionCanWrite=!!r?.can_write;
+  subscriptionCanWrite=canWrite;
   if(!r){say('subscriptionNote','لا يوجد اشتراك مسجل لهذه المنشأة. تواصل مع مدير المنصة.');}
   else{
    const expiry=r.ends_at?new Date(r.ends_at).toLocaleDateString('ar'):'غير محدد';
