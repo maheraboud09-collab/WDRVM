@@ -45,7 +45,8 @@ jobs:
           npx cap add android
       - name: Restore WDRVM native bridge and permissions
         run: |
-          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory/MainActivity.java
+          mkdir -p android/app/src/main/java/com/wdrvm/enterprise
+          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/enterprise/MainActivity.java
           cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
       - name: Sync Capacitor Android
         run: npx cap sync android
