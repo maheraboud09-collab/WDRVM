@@ -14,6 +14,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - 'scripts/**'
+      - 'android/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -33,8 +34,6 @@ jobs:
         run: npm install
       - name: Prepare app assets
         run: npm run prepare:web
-      - name: Generate Android project
-        run: npx cap add android
       - name: Sync Capacitor Android
         run: npx cap sync android
       - name: Set up Java
