@@ -1,11 +1,11 @@
-const CACHE_NAME = 'wdrvm-shell-v6';
+const CACHE_NAME = 'wdrvm-shell-v7';
 const APP_SHELL = [
   './',
   './index.html',
-  './wdrvm-cloud.html',
   './manifest.webmanifest',
   './icons/icon-192.svg',
-  './icons/icon-512.svg'
+  './icons/icon-512.svg',
+  './wdrvm-cloud.html'
 ];
 
 self.addEventListener('install', event => {
@@ -43,12 +43,12 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(async () => {
-        const cached = await caches.match(request);
-        if (cached) return cached;
+        // The current production app is index.html. Never send the home route
+        // to the older cloud prototype when the network is unavailable.
         if (url.pathname.endsWith('/wdrvm-cloud.html')) {
           return (await caches.match('./wdrvm-cloud.html')) || Response.error();
         }
-        return (await caches.match('./wdrvm-cloud.html')) || (await caches.match('./index.html')) || Response.error();
+        return (await caches.match('./index.html')) || Response.error();
       })
     );
     return;
