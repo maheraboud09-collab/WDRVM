@@ -93,40 +93,12 @@ jobs:
           manifest.write_text(m)
           PY
 
-      - name: Configure private Android upload key
-        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
+      - name: Decode private Android upload key
+        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' }}
         env:
           WDRVM_KEYSTORE_BASE64: ${{ secrets.WDRVM_KEYSTORE_BASE64 }}
-          WDRVM_KEYSTORE_PASSWORD: ${{ secrets.WDRVM_KEYSTORE_PASSWORD }}
-          WDRVM_KEY_ALIAS: ${{ secrets.WDRVM_KEY_ALIAS }}
-          WDRVM_KEY_PASSWORD: ${{ secrets.WDRVM_KEY_PASSWORD }}
         run: |
           echo "$WDRVM_KEYSTORE_BASE64" | base64 --decode > android/wdrvm-upload.jks
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          marker = "    signingConfigs {"
-          block = '''
-              signingConfigs {
-                  release {
-                      storeFile file(System.getenv("WDRVM_KEYSTORE_PATH"))
-                      storePassword System.getenv("WDRVM_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("WDRVM_KEY_ALIAS")
-                      keyPassword System.getenv("WDRVM_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                  }
-              }
-          '''
-          pos = s.rfind("}")
-          if pos < 0:
-              raise SystemExit("Could not locate android Gradle block")
-          p.write_text(s[:pos] + block + s[pos:])
-          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -140,14 +112,25 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - name: Build installable APK and Google Play bundle
+        run: |
+          cd android
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+
+      - name: Sign release APK and Play bundle when private key is configured
+        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
         env:
-          WDRVM_KEYSTORE_PATH: ${{ github.workspace }}/android/wdrvm-upload.jks
           WDRVM_KEYSTORE_PASSWORD: ${{ secrets.WDRVM_KEYSTORE_PASSWORD }}
           WDRVM_KEY_ALIAS: ${{ secrets.WDRVM_KEY_ALIAS }}
           WDRVM_KEY_PASSWORD: ${{ secrets.WDRVM_KEY_PASSWORD }}
         run: |
-          cd android
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -f "$APK"
+          test -f "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks android/wdrvm-upload.jks --ks-key-alias "$WDRVM_KEY_ALIAS" --ks-pass env:WDRVM_KEYSTORE_PASSWORD --key-pass env:WDRVM_KEY_PASSWORD --out android/app/build/outputs/apk/release/app-release.apk "$APK"
+          jarsigner -keystore android/wdrvm-upload.jks -storepass "$WDRVM_KEYSTORE_PASSWORD" -keypass "$WDRVM_KEY_PASSWORD" "$AAB" "$WDRVM_KEY_ALIAS"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+          jarsigner -verify "$AAB"
 
       - name: Upload Android deliverables
         uses: actions/upload-artifact@v4
