@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wdrvm-shell-v2';
+const CACHE_NAME = 'wdrvm-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -48,7 +48,7 @@ self.addEventListener('fetch', event => {
         if (url.pathname.endsWith('/wdrvm-cloud.html')) {
           return (await caches.match('./wdrvm-cloud.html')) || Response.error();
         }
-        return (await caches.match('./index.html')) || Response.error();
+        return (await caches.match('./wdrvm-cloud.html')) || (await caches.match('./index.html')) || Response.error();
       })
     );
     return;
