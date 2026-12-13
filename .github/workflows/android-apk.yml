@@ -171,11 +171,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload unsigned release APK for controlled local signing
+      - name: Upload unsigned release APK for local permanent signing
         if: ${{ env.WDRVM_SIGNING_READY != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: WDRVM-2027-Android-Unsigned-Release-APK
           path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
+
+      - name: Verify generated application identity
+        run: |
+          test -f android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release-unsigned.apk | grep -E "package: name='com.wdrvm.factory2027pro'.*versionCode='3'.*versionName='1.2.0'"
+          echo 'Unsigned release APK identity verified.'
