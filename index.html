@@ -32,7 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <header><div><h1>WDRVM 2027</h1><small>منصة الإدارة الصناعية الذكية</small></div><div id="userBar" class="hidden"><span id="userLabel" class="muted"></span> <button class="secondary" id="logoutBtn" type="button">إخفاء الجلسة</button></div></header>
 <main id="authView" class="wrap auth card">
 <h2>الدخول إلى النظام</h2><p class="muted">دخول آمن مع استعادة الجلسة المحفوظة على هذا الجهاز.</p>
-<button id="loginBtn" type="button">دخول إلى النظام</button><div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+<button id="loginBtn" type="button">دخول إلى النظام</button><div class="field" style="margin-top:14px"><label for="linkEmail">ربط جلسة هذا الجهاز ببريدك الإلكتروني (لإثبات هوية المدير)</label><input id="linkEmail" type="email" autocomplete="email" placeholder="أدخل بريدك الإلكتروني"></div><button id="linkEmailBtn" class="secondary" type="button">إرسال رسالة تأكيد إلى بريدي</button><div id="authMsg" class="msg" role="status" aria-live="polite"></div>
 </main>
 <main id="appView" class="wrap hidden">
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
@@ -140,6 +140,20 @@ async function login(){
   await enter(data.user);say('authMsg','');
  }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. راجع تفعيل Anonymous sign-ins وسياسات قاعدة البيانات.');}
  finally{setBusy(false)}
+}
+async function linkCurrentEmail(){
+ if(busy)return;
+ const email=$('linkEmail').value.trim();
+ if(!email){say('authMsg','أدخل بريدك الإلكتروني أولاً.');return}
+ setBusy(true);$('linkEmailBtn').disabled=true;say('authMsg','جارٍ إرسال رسالة التأكيد...');
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(!data.session)throw Error('اضغط «دخول إلى النظام» أولاً حتى نحافظ على مساحة المصنع الحالية.');
+  if(!data.session.user.is_anonymous)throw Error('هذه الجلسة مرتبطة ببريد بالفعل. استخدم البريد المرتبط بها.');
+  const r=await db.auth.updateUser({email});if(r.error)throw r.error;
+  say('authMsg','أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط رابط التأكيد. هذا يربط بريدك بالجلسة الحالية ويحافظ على معرّف المستخدم والمنشأة.');
+ }catch(e){say('authMsg','تعذر إرسال التأكيد: '+(e.message||e))}
+ finally{setBusy(false);$('linkEmailBtn').disabled=false}
 }
 
 let currentRole=null,teamMembers=[];
@@ -404,7 +418,7 @@ function background(){
 }
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
- $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
+ $('loginBtn').addEventListener('click',login);$('linkEmailBtn').addEventListener('click',linkCurrentEmail);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
  $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('partSave').addEventListener('click',saveSparePart);$('movementSave').addEventListener('click',saveStockMovement);$('movementType').addEventListener('change',()=>{$('movementOrder').disabled=$('movementType').value!=='issue';});$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
