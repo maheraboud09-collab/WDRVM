@@ -52,7 +52,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <p class="muted">إذا بدأت كتجربة مؤقتة، اربطها ببريد وكلمة مرور حتى لا تبقى بيانات المصنع مرتبطة بهذا الجهاز وحده.</p>
 <div class="grid"><div class="field"><label for="linkEmail">البريد الإلكتروني</label><input id="linkEmail" type="email" autocomplete="email"></div><div class="field"><label for="linkPassword">كلمة المرور</label><input id="linkPassword" type="password" minlength="8" autocomplete="new-password"></div></div>
 <div class="actions"><button id="linkAccountBtn" type="button">تحويل الحساب الحالي إلى حساب دائم</button><button id="recoverBtn" class="secondary" type="button">إرسال رابط استعادة كلمة المرور</button></div><div id="accountMsg" class="msg" aria-live="polite"></div></section>
-<div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
+<div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div><div id="subscriptionNote" class="notice" role="status" aria-live="polite" style="margin-top:10px">جارٍ التحقق من الاشتراك والصلاحيات...</div>
 <nav id="tabs" aria-label="أقسام النظام">
 <button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button><button type="button" data-tab="assets">المعدات والصيانة</button>
 </nav>
@@ -129,7 +129,7 @@ const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const $=id=>document.getElementById(id);
 const categories={production:'الإنتاج',maintenance:'الصيانة',inventory:'المخزون',sales:'المبيعات',expenses:'المصاريف',purchases:'المشتريات',investments:'الاستثمارات',workers:'الموارد البشرية',energy:'الطاقة'};
-let db=null,user=null,orgId=null,records=[],busy=false;
+let db=null,user=null,orgId=null,records=[],busy=false,subscriptionCanWrite=false,subscriptionState=null;
 const fmt=n=>(Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(id,msg){$(id).textContent=msg}
@@ -138,6 +138,27 @@ function initSupabase(){
  if(!window.supabase?.createClient)throw Error('تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد فتح التطبيق.');
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storage:window.localStorage,flowType:'pkce'}});
 }
+async function loadSubscriptionStatus(){
+ if(!user||!orgId)return;
+ say('subscriptionNote','جارٍ التحقق من حالة الاشتراك...');
+ try{
+  const [access,role]=await Promise.all([
+   db.rpc('wdrvm_get_subscription_access'),
+   db.rpc('wdrvm_my_role',{p_org:orgId})
+  ]);
+  if(access.error)throw access.error;if(role.error)throw role.error;
+  subscriptionState=(access.data||[]).find(x=>x.organization_id===orgId)||null;
+  const r=subscriptionState,roleName={owner:'مالك المنشأة',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'}[role.data]||'غير محددة';
+  subscriptionCanWrite=!!r?.can_write;
+  if(!r){say('subscriptionNote','لا يوجد اشتراك مسجل لهذه المنشأة. تواصل مع مدير المنصة.');}
+  else{
+   const expiry=r.ends_at?new Date(r.ends_at).toLocaleDateString('ar'):'غير محدد';
+   const statusName=r.status==='trial'?'تجريبي':r.status==='active'?'فعال':r.status==='past_due'?'متأخر':r.status==='suspended'?'معلق':r.status==='cancelled'?'ملغى':'منتهي';
+   say('subscriptionNote','الاشتراك: '+statusName+' | تاريخ الانتهاء: '+expiry+' | الأيام المتبقية: '+(r.days_remaining??'—')+' | صلاحيتك: '+roleName+(subscriptionCanWrite?' | يمكنك تسجيل التعديلات':' | القراءة متاحة، والكتابة غير متاحة حالياً'));
+  }
+  $('saveBtn').disabled=!subscriptionCanWrite;
+ }catch(e){subscriptionCanWrite=false;$('saveBtn').disabled=true;say('subscriptionNote','تعذر التحقق من الاشتراك والصلاحيات؛ تم إيقاف الحفظ احتياطياً. '+(e.message||e));}
+}
 async function enter(u){
  if(!u)throw Error('لم يتم العثور على حساب دخول صالح.');
  user=u;
@@ -145,7 +166,9 @@ async function enter(u){
  if(orgError)throw orgError;
  orgId=org;
  $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userBar').classList.remove('hidden');
- $('userLabel').textContent='مساحة المصنع';await loadRecords();
+ $('userLabel').textContent='مساحة المصنع';
+ await loadSubscriptionStatus();
+ await loadRecords();
 }
 async function login(){
  if(busy)return;setBusy(true);say('authMsg','جارٍ بدء جلسة تجريبية...');
@@ -349,7 +372,7 @@ function setupCategories(){
  $('category').addEventListener('change',()=> $('catPill').textContent=categories[$('category').value]);
 }
 async function save(e){
- e.preventDefault();if(!user||busy)return;
+ e.preventDefault();if(!user||busy)return;if(!subscriptionCanWrite){say('saveMsg','لا يمكن الحفظ: تحقق من صلاحية المستخدم وحالة اشتراك المنشأة.');return}
  const category=$('category').value,title=$('title').value.trim(),date=$('date').value;
  const quantity=Number($('quantity').value),amount=Number($('amount').value),cost=Number($('cost').value);
  if(!title||!date){say('saveMsg','يرجى إدخال العنوان والتاريخ.');return;}
