@@ -24,6 +24,8 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      WDRVM_SIGNING_READY: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -150,10 +152,8 @@ jobs:
           retention-days: 30
 
       - name: Upload signed release APK and Play bundle
-        if: env.WDRVM_SIGNING_READY == 'true'
+        if: ${{ env.WDRVM_SIGNING_READY == 'true' }}
         uses: actions/upload-artifact@v4
-        env:
-          WDRVM_SIGNING_READY: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
         with:
           name: WDRVM-2027-Android-Signed-Release
           path: |
@@ -163,7 +163,7 @@ jobs:
           retention-days: 30
 
       - name: Upload unsigned Play bundle for review only
-        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 == '' || secrets.WDRVM_KEYSTORE_PASSWORD == '' || secrets.WDRVM_KEY_ALIAS == '' || secrets.WDRVM_KEY_PASSWORD == '' }}
+        if: ${{ env.WDRVM_SIGNING_READY != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: WDRVM-2027-Android-Unsigned-Play-Bundle
