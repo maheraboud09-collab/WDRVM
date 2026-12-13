@@ -37,13 +37,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <main id="appView" class="wrap hidden">
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
 <nav id="tabs" aria-label="أقسام النظام">
-<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button>
+<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button>
 </nav>
 <section id="dashboard" class="page card"><div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" id="refreshBtn" type="button">تحديث البيانات</button></div><div id="stats" class="stats"></div><h3>مراقبة الأداء</h3><div id="insights" class="notice">تظهر التنبيهات بعد تسجيل البيانات.</div></section>
 <section id="entry" class="page card hidden"><div class="section-title"><h2>إضافة سجل جديد</h2><span id="catPill" class="pill">الإنتاج</span></div>
 <form id="recordForm"><div class="grid"><div class="field"><label for="category">القسم</label><select id="category"></select></div><div class="field"><label for="title">العنوان / اسم المادة</label><input id="title" required maxlength="160" placeholder="مثال: إنتاج الوردية الصباحية"></div><div class="field"><label for="quantity">الكمية</label><input id="quantity" type="number" min="0" step="any" value="0"></div><div class="field"><label for="amount">القيمة المالية</label><input id="amount" type="number" min="0" step="any" value="0"></div><div class="field"><label for="cost">التكلفة</label><input id="cost" type="number" min="0" step="any" value="0"></div><div class="field"><label for="date">التاريخ</label><input id="date" type="date" required></div><div class="field"><label for="status">الحالة</label><select id="status"><option>مسجل</option><option>قيد التنفيذ</option><option>مكتمل</option><option>بحاجة إلى متابعة</option></select></div><div class="field"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="1500" placeholder="تفاصيل إضافية..."></textarea></div></div><div class="actions"><button id="saveBtn" type="submit">حفظ السجل</button><button class="secondary" type="reset">تفريغ الحقول</button></div><div id="saveMsg" class="msg" aria-live="polite"></div></form></section>
 <section id="records" class="page card hidden"><div class="section-title"><h2>السجلات المحفوظة</h2><div class="actions"><button id="csvBtn" class="secondary" type="button">تصدير CSV</button><button id="recordsRefresh" class="secondary" type="button">تحديث</button></div></div><div class="field"><label for="filter">تصفية حسب القسم</label><select id="filter"><option value="all">كل الأقسام</option></select></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>القسم</th><th>العنوان</th><th>الكمية</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
 <section id="reports" class="page card hidden"><h2>التقارير المالية والتشغيلية</h2><div id="reportBody" class="notice"></div></section>
+<section id="team" class="page card hidden">
+ <div class="section-title"><h2>فريق المنشأة والصلاحيات</h2><button class="secondary" id="teamRefresh" type="button">تحديث الفريق</button></div>
+ <div id="teamRole" class="notice">يتم التحقق من صلاحيتك...</div>
+ <div id="teamAdmin" class="hidden">
+  <h3>إضافة عضو لديه حساب مسبقاً</h3>
+  <div class="grid">
+   <div class="field"><label for="memberEmail">البريد الإلكتروني للحساب</label><input id="memberEmail" type="email" autocomplete="off" placeholder="name@example.com"></div>
+   <div class="field"><label for="memberRole">الصلاحية</label><select id="memberRole"><option value="employee">موظف</option><option value="viewer">مشاهد فقط</option><option value="manager">مدير تشغيل</option><option value="admin">مدير — للمالك فقط</option></select></div>
+  </div>
+  <button type="button" id="memberAdd">إضافة العضو</button><div id="teamMsg" class="msg" aria-live="polite"></div>
+ </div>
+ <h3>الأعضاء الحاليون</h3><div class="tablebox"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصلاحية</th><th>تاريخ الانضمام</th><th>إجراءات</th></tr></thead><tbody id="teamRows"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+ <p class="muted">يمكن إضافة الحسابات المسجلة مسبقاً فقط. لا يمكن إزالة مالك المنشأة أو تغيير صلاحياته.</p>
+</section>
 </main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
 <script>
 (()=> {
@@ -80,6 +94,52 @@ async function login(){
   await enter(data.user);say('authMsg','');
  }catch(e){say('authMsg','تعذر الدخول: '+(e.message||'خطأ غير معروف')+'. راجع تفعيل Anonymous sign-ins وسياسات قاعدة البيانات.');}
  finally{setBusy(false)}
+}
+
+let currentRole=null,teamMembers=[];
+async function loadTeam(){
+ if(!user||!orgId)return;
+ say('teamRole','جارٍ التحقق من الصلاحيات...');
+ $('teamRows').innerHTML='<tr><td colspan="5">جارٍ التحميل...</td></tr>';
+ try{
+  const roleRes=await db.rpc('wdrvm_my_role',{p_org:orgId});
+  if(roleRes.error)throw roleRes.error;
+  currentRole=roleRes.data;
+  $('teamRole').textContent='صلاحيتك الحالية: '+({owner:'مالك المنشأة',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'}[currentRole]||'غير محددة');
+  const canManage=['owner','admin','manager'].includes(currentRole);
+  $('teamAdmin').classList.toggle('hidden',!['owner','admin'].includes(currentRole));
+  if(!canManage){$('teamRows').innerHTML='<tr><td colspan="5">لا تملك صلاحية عرض قائمة الفريق.</td></tr>';return}
+  const result=await db.rpc('wdrvm_list_members',{p_org:orgId});
+  if(result.error)throw result.error;
+  teamMembers=result.data||[];
+  $('teamRows').innerHTML=teamMembers.map(m=>{
+   const roleNames={owner:'المالك',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد فقط'};
+   const canEdit=['owner','admin'].includes(currentRole)&&m.role!=='owner'&&!(currentRole==='admin'&&m.role==='admin');
+   const controls=canEdit?'<select data-role="'+esc(m.user_id)+'"><option value="employee" '+(m.role==='employee'?'selected':'')+'>موظف</option><option value="viewer" '+(m.role==='viewer'?'selected':'')+'>مشاهد فقط</option><option value="manager" '+(m.role==='manager'?'selected':'')+'>مدير تشغيل</option>'+(currentRole==='owner'?'<option value="admin" '+(m.role==='admin'?'selected':'')+'>مدير</option>':'')+'</select><button class="secondary" data-save="'+esc(m.user_id)+'" type="button">حفظ</button><button class="danger" data-remove="'+esc(m.user_id)+'" type="button">إزالة</button>':'—';
+   return '<tr><td>'+esc(m.display_name)+'</td><td>'+esc(m.email)+'</td><td>'+esc(roleNames[m.role]||m.role)+'</td><td>'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString('ar'):'—')+'</td><td>'+controls+'</td></tr>';
+  }).join('')||'<tr><td colspan="5">لا يوجد أعضاء.</td></tr>';
+ }catch(e){say('teamRole','تعذر تحميل الفريق: '+(e.message||e));$('teamRows').innerHTML='<tr><td colspan="5">تحقق من تطبيق ترحيل قاعدة البيانات رقم 004.</td></tr>'}
+}
+async function addTeamMember(){
+ const email=$('memberEmail').value.trim(),role=$('memberRole').value;
+ if(!email){say('teamMsg','أدخل البريد الإلكتروني.');return}
+ if(role==='admin'&&currentRole!=='owner'){say('teamMsg','منح صلاحية المدير متاح للمالك فقط.');return}
+ $('memberAdd').disabled=true;say('teamMsg','جارٍ إضافة العضو...');
+ try{
+  const r=await db.rpc('wdrvm_add_member_by_email',{p_org:orgId,p_email:email,p_role:role});
+  if(r.error)throw r.error;
+  $('memberEmail').value='';say('teamMsg','تمت إضافة العضو بنجاح.');await loadTeam();
+ }catch(e){say('teamMsg','تعذر الإضافة: '+(e.message||e))}
+ finally{$('memberAdd').disabled=false}
+}
+async function updateTeamRole(id,role){
+ try{const r=await db.rpc('wdrvm_update_member_role',{p_org:orgId,p_user_id:id,p_role:role});if(r.error)throw r.error;say('teamMsg','تم تحديث الصلاحية.');await loadTeam()}
+ catch(e){say('teamMsg','تعذر تحديث الصلاحية: '+(e.message||e))}
+}
+async function removeTeamMember(id){
+ const m=teamMembers.find(x=>x.user_id===id);if(!m||!confirm('إزالة '+(m.display_name||m.email)+' من المنشأة؟'))return;
+ try{const r=await db.rpc('wdrvm_remove_member',{p_org:orgId,p_user_id:id});if(r.error)throw r.error;say('teamMsg','تمت إزالة العضو من المنشأة.');await loadTeam()}
+ catch(e){say('teamMsg','تعذر إزالة العضو: '+(e.message||e))}
 }
 async function loadRecords(){
  if(!user)return;say('connectionNote','جارٍ تحميل السجلات الخاصة بجلسة هذا الجهاز...');
@@ -203,7 +263,7 @@ function background(){
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
  $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
- $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
  catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
