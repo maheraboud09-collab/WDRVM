@@ -116,8 +116,8 @@ window.addEventListener('pagehide',()=>{keys.forEach(k=>localStorage.setItem(k,J
 
 const keys=['production','machines','workers','faults','materials','quality','orders','finance','energy'];
 const defaults={production:[],machines:[],workers:[],faults:[],materials:[],quality:[],orders:[],finance:[],energy:[]};
-let db={};keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem(k)||'null')||defaults[k]}catch(e){db[k]=defaults[k]}});
-let settings={};try{settings=JSON.parse(localStorage.getItem('wdrvm_settings')||'{}')}catch(e){}
+let db={};keys.forEach(k=>{try{const saved=JSON.parse(localStorage.getItem(k)||'null');db[k]=Array.isArray(saved)?saved:defaults[k]}catch(e){db[k]=defaults[k]}});
+let settings={};try{const savedSettings=JSON.parse(localStorage.getItem('wdrvm_settings')||'{}');settings=savedSettings&&typeof savedSettings==='object'&&!Array.isArray(savedSettings)?savedSettings:{}}catch(e){settings={}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(v)||0, today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
