@@ -6,10 +6,12 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.view.View;
@@ -21,17 +23,51 @@ import java.io.FileOutputStream;
 import android.util.Base64;
 
 public class MainActivity extends Activity {
+    private static final String APP_HOST = "maheraboud09-collab.github.io";
+    private static final String APP_PATH = "/WDRVM/";
+    private static final String AUTH_HOST = "wttcukddngyxccldksrx.supabase.co";
     private WebView webView;
+    private boolean bridgeAttached = false;
+
+    private boolean isAppPage(Uri uri) {
+        return uri != null && "https".equalsIgnoreCase(uri.getScheme())
+            && APP_HOST.equalsIgnoreCase(uri.getHost())
+            && uri.getPath() != null && uri.getPath().startsWith(APP_PATH);
+    }
+
+    private boolean isAuthPage(Uri uri) {
+        return uri != null && "https".equalsIgnoreCase(uri.getScheme())
+            && AUTH_HOST.equalsIgnoreCase(uri.getHost());
+    }
+
+    private void setBridgeForPage(Uri uri) {
+        if (webView == null) return;
+        if (isAppPage(uri) && !bridgeAttached) {
+            webView.addJavascriptInterface(new WdrvmBridge(), "WDRVMNative");
+            bridgeAttached = true;
+        } else if (!isAppPage(uri) && bridgeAttached) {
+            webView.removeJavascriptInterface("WDRVMNative");
+            bridgeAttached = false;
+        }
+    }
 
     private class WdrvmBridge {
         @JavascriptInterface
         public void saveFile(String base64, String name, String mimeType) {
             try {
+                Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
+                if (!isAppPage(current)) throw new Exception("مصدر الطلب غير موثوق");
+                if (base64 == null || base64.length() > 35000000) throw new Exception("حجم الملف غير مسموح");
+                String safeName = name == null ? "WDRVM-export.bin" : name.replaceAll("[\\\\/:*?\\"<>|\\p{Cntrl}]", "_");
+                if (safeName.trim().isEmpty()) safeName = "WDRVM-export.bin";
+                if (safeName.length() > 120) safeName = safeName.substring(0, 120);
+                String safeMime = (mimeType != null && mimeType.matches("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(?:;[A-Za-z0-9=._+-]+)?"))
+                    ? mimeType : "application/octet-stream";
                 byte[] data = Base64.decode(base64, Base64.DEFAULT);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ContentValues values = new ContentValues();
-                    values.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                    values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
                     values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/WDRVM");
                     Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) throw new Exception("تعذر إنشاء ملف التنزيل");
@@ -42,7 +78,7 @@ public class MainActivity extends Activity {
                 } else {
                     File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "WDRVM");
                     if (!dir.exists() && !dir.mkdirs()) throw new Exception("تعذر إنشاء مجلد التنزيل");
-                    try (FileOutputStream out = new FileOutputStream(new File(dir, name))) {
+                    try (FileOutputStream out = new FileOutputStream(new File(dir, safeName))) {
                         out.write(data);
                     }
                 }
@@ -63,8 +99,44 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(false);
-        webView.addJavascriptInterface(new WdrvmBridge(), "WDRVMNative");
-        webView.setWebViewClient(new WebViewClient());
+        s.setAllowContentAccess(false);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (isAppPage(uri) || isAuthPage(uri)) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح الرابط الخارجي", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Uri uri = Uri.parse(url);
+                if (isAppPage(uri) || isAuthPage(uri)) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح الرابط الخارجي", Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                setBridgeForPage(Uri.parse(url));
+                super.onPageStarted(view, url, favicon);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                setBridgeForPage(Uri.parse(url));
+                super.onPageFinished(view, url);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
