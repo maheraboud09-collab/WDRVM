@@ -1,4 +1,4 @@
-name: Build WDRVM Android APK
+name: Build WDRVM Android APK and Play bundle
 
 on:
   workflow_dispatch:
@@ -21,46 +21,99 @@ permissions:
   contents: read
 
 jobs:
-  build-apk:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+
       - name: Install dependencies
         run: npm install
-      - name: Prepare app assets
+
+      - name: Prepare the current WDRVM web app
         run: npm run prepare:web
-      - name: Preserve custom native Android files
+
+      - name: Preserve WDRVM native bridge and manifest
         run: |
           mkdir -p /tmp/wdrvm-native
           cp android/app/src/main/java/com/wdrvm/factory/MainActivity.java /tmp/wdrvm-native/MainActivity.java
           cp android/app/src/main/AndroidManifest.xml /tmp/wdrvm-native/AndroidManifest.xml
-      - name: Generate clean Capacitor Android project
+
+      - name: Generate Capacitor Android project
         run: |
           rm -rf android
           npx cap add android
-      - name: Restore WDRVM native bridge and permissions
+
+      - name: Restore native bridge in the matching package
         run: |
-          mkdir -p android/app/src/main/java/com/wdrvm/enterprise
-          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/enterprise/MainActivity.java
+          mkdir -p android/app/src/main/java/com/wdrvm/factory
+          cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory/MainActivity.java
           cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-      - name: Sync Capacitor Android
+          test "$(grep -c '^package com.wdrvm.factory;' android/app/src/main/java/com/wdrvm/factory/MainActivity.java)" -eq 1
+
+      - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Configure Android 16 and branded launcher icon
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("android")
+          for p in list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts")):
+              s = p.read_text()
+              s = re.sub(r"(id\\s+['\"]com\\.android\\.application['\"]\\s+version\\s+['\"])[^'\"]+", r"\\g<1>8.10.1", s)
+              s = re.sub(r"((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\\s*(?:=\\s*)?)(?:35|35L)\\b", r"\\g<1>36", s)
+              s = re.sub(r"(versionCode\\s*(?:=\\s*)?)1\\b", r"\\g<1>2", s)
+              s = re.sub(r"(versionName\\s*(?:=\\s*)?['\"])1\\.0(?:\\.0)?(['\"])", r"\\g<1>1.1.0\\2", s)
+              p.write_text(s)
+          res = root / "app/src/main/res"
+          (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
+          (res / "drawable").mkdir(parents=True, exist_ok=True)
+          (res / "values").mkdir(parents=True, exist_ok=True)
+          (res / "values/wdrvm_colors.xml").write_text('''<resources><color name="wdrvm_icon_background">#071426</color></resources>''')
+          foreground = '''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+            <path android:fillColor="#32D6D0" android:pathData="M92,344 L92,168 L140,168 L188,273 L236,168 L284,168 L284,344 L241,344 L241,239 L188,347 L135,239 L135,344 Z"/>
+            <path android:fillColor="#E8F0FA" android:pathData="M310,168 L364,168 C432,168 469,202 469,256 C469,310 432,344 364,344 L310,344 Z M358,208 L358,304 L366,304 C402,304 422,289 422,256 C422,223 402,208 366,208 Z"/>
+          </vector>'''
+          (res / "drawable/wdrvm_icon_foreground.xml").write_text(foreground)
+          adaptive = '''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/wdrvm_icon_background"/><foreground android:drawable="@drawable/wdrvm_icon_foreground"/></adaptive-icon>'''
+          (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(adaptive)
+          (res / "mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive)
+          manifest = root / "app/src/main/AndroidManifest.xml"
+          m = manifest.read_text()
+          m = re.sub(r"<application\\b", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', m, count=1)
+          manifest.write_text(m)
+          PY
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build installable debug APK
-        run: cd android && ./gradlew assembleDebug --no-daemon
-      - name: Upload APK
+
+      - name: Install Android 16 SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build installable APK and Google Play bundle
+        run: |
+          cd android
+          ./gradlew assembleDebug bundleRelease --no-daemon
+
+      - name: Upload Android deliverables
         uses: actions/upload-artifact@v4
         with:
-          name: WDRVM-2027-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: WDRVM-2027-Android-Deliverables
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
