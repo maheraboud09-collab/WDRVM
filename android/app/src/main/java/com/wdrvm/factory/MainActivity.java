@@ -1,14 +1,58 @@
 package com.wdrvm.factory;
+
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.view.View;
+import android.widget.Toast;
+import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import android.util.Base64;
 
 public class MainActivity extends Activity {
     private WebView webView;
+
+    private class WdrvmBridge {
+        @JavascriptInterface
+        public void saveFile(String base64, String name, String mimeType) {
+            try {
+                byte[] data = Base64.decode(base64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/WDRVM");
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new Exception("تعذر إنشاء ملف التنزيل");
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new Exception("تعذر فتح ملف التنزيل");
+                        out.write(data);
+                    }
+                } else {
+                    File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "WDRVM");
+                    if (!dir.exists() && !dir.mkdirs()) throw new Exception("تعذر إنشاء مجلد التنزيل");
+                    try (FileOutputStream out = new FileOutputStream(new File(dir, name))) {
+                        out.write(data);
+                    }
+                }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "تم حفظ الملف في مجلد التنزيلات / WDRVM", Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                final String message = e.getMessage() == null ? "خطأ غير معروف" : e.getMessage();
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "فشل التصدير: " + message, Toast.LENGTH_LONG).show());
+            }
+        }
+    }
+
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
@@ -17,15 +61,18 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(false);
+        webView.addJavascriptInterface(new WdrvmBridge(), "WDRVMNative");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
         webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/factory-2027/");
     }
+
     @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed();
     }
+
     @Override protected void onDestroy() {
         if (webView != null) webView.destroy();
         super.onDestroy();
