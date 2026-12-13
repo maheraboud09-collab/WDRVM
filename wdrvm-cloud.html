@@ -73,7 +73,7 @@ function showCloudAuthGate(){
   const email=document.getElementById('wdrvmAuthEmail').value.trim(),msg=document.getElementById('wdrvmAuthMsg'),btn=document.getElementById('wdrvmSendOtp');
   if(!email){msg.textContent='أدخل بريدك الإلكتروني أولاً.';return}
   btn.disabled=true;msg.textContent='جارٍ إرسال رابط التحقق...';
-  try{const r=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href,shouldCreateUser:false}});if(r.error)throw r.error;msg.textContent='أرسلنا رابط التحقق إلى بريدك. افتح الرسالة واضغط الرابط من هذا الجهاز.'}
+  try{const current=await supabaseClient.auth.getSession();if(current.error)throw current.error;const active=current.data.session;let r;if(active?.user?.is_anonymous){r=await supabaseClient.auth.updateUser({email});if(r.error)throw r.error;msg.textContent='أرسلنا رسالة تأكيد إلى بريدك لربط البريد بحسابك الحالي مع الحفاظ على معرّفك وصلاحياتك. افتح الرسالة واضغط رابط التأكيد.'}else{r=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href,shouldCreateUser:true}});if(r.error)throw r.error;msg.textContent='أرسلنا رابط الدخول إلى بريدك. افتح الرسالة واضغط الرابط من هذا الجهاز.'}}
   catch(e){msg.textContent='تعذر إرسال الرابط: '+(e.message||e)}
   finally{btn.disabled=false}
  };
