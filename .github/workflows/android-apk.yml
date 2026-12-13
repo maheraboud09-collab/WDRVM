@@ -1,4 +1,5 @@
 name: Build WDRVM Android APK and Play bundle
+# Rebuild after the Android WebView bridge security hardening.
 
 on:
   workflow_dispatch:
