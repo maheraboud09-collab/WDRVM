@@ -69,10 +69,10 @@ jobs:
           root = Path("android")
           for p in list(root.rglob("*.gradle")) + list(root.rglob("*.gradle.kts")):
               s = p.read_text()
-              s = re.sub(r"(id\\s+['"]com\\.android\\.application['"]\\s+version\\s+['"])[^'"]+", r"\\g<1>8.10.1", s)
-              s = re.sub(r"((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\\s*(?:=\\s*)?)(?:35|35L)\\b", r"\\g<1>36", s)
-              s = re.sub(r"(versionCode\\s*(?:=\\s*)?)1\\b", r"\\g<1>2", s)
-              s = re.sub(r"(versionName\\s*(?:=\\s*)?['"])1\\.0(?:\\.0)?(['"])", r"\\g<1>1.1.0\\2", s)
+              s = re.sub(r"(id\s+['"]com\.android\.application['"]\s+version\s+['"])[^'"]+", r"\\g<1>8.10.1", s)
+              s = re.sub(r"((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\s*(?:=\s*)?)(?:35|35L)\b", r"\\g<1>36", s)
+              s = re.sub(r"(versionCode\s*(?:=\s*)?)1\b", r"\\g<1>2", s)
+              s = re.sub(r"(versionName\s*(?:=\\s*)?['"])1\.0(?:\.0)?(['"])", r"\\g<1>1.1.0\\2", s)
               p.write_text(s)
           res = root / "app/src/main/res"
           (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
@@ -132,12 +132,20 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
           jarsigner -verify "$AAB"
 
-      - name: Upload Android deliverables
+      - name: Upload debug APK for device testing
         uses: actions/upload-artifact@v4
         with:
-          name: WDRVM-2027-Android-Deliverables
+          name: WDRVM-2027-Android-Debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload signed release APK and Play bundle
+        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDRVM-2027-Android-Signed-Release
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
