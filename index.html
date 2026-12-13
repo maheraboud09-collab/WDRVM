@@ -47,6 +47,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <button id="loginBtn" class="secondary" type="button">دخول تجريبي مؤقت على هذا الجهاز</button>
 <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
 </main>
+<main id="recoveryView" class="wrap auth card hidden">
+<h2>تعيين كلمة مرور جديدة</h2>
+<p class="muted">أدخل كلمة مرور جديدة لا تقل عن 8 أحرف لتأمين حساب WDRVM.</p>
+<div class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+<div class="field"><label for="confirmPassword">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="أعد كتابة كلمة المرور"></div>
+<div class="actions"><button id="saveNewPassword" type="button">حفظ كلمة المرور والدخول</button></div>
+<div id="recoveryMsg" class="msg" role="status" aria-live="polite"></div>
+</main>
 <main id="appView" class="wrap hidden">
 <section class="card"><div class="section-title"><h3>تأمين حساب المنشأة</h3><span class="pill">وصول من أجهزة متعددة</span></div>
 <p class="muted">إذا بدأت كتجربة مؤقتة، اربطها ببريد وكلمة مرور حتى لا تبقى بيانات المصنع مرتبطة بهذا الجهاز وحده.</p>
@@ -129,7 +137,7 @@ const SUPABASE_URL='https://wttcukddngyxccldksrx.supabase.co';
 const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const $=id=>document.getElementById(id);
 const categories={production:'الإنتاج',maintenance:'الصيانة',inventory:'المخزون',sales:'المبيعات',expenses:'المصاريف',purchases:'المشتريات',investments:'الاستثمارات',workers:'الموارد البشرية',energy:'الطاقة'};
-let db=null,user=null,orgId=null,records=[],busy=false,subscriptionCanWrite=false,subscriptionState=null;
+let db=null,user=null,orgId=null,records=[],busy=false,recoveryMode=false,subscriptionCanWrite=false,subscriptionState=null;
 const fmt=n=>(Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(id,msg){$(id).textContent=msg}
@@ -476,6 +484,22 @@ function background(){
  }if(!reduce)raf=requestAnimationFrame(draw);}
  resize();draw();addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();draw();});
 }
+
+async function saveRecoveredPassword(){
+ const password=$('newPassword').value,confirm=$('confirmPassword').value;
+ if(password.length<8){say('recoveryMsg','كلمة المرور يجب ألا تقل عن 8 أحرف.');return}
+ if(password!==confirm){say('recoveryMsg','كلمتا المرور غير متطابقتين.');return}
+ const b=$('saveNewPassword');b.disabled=true;say('recoveryMsg','جارٍ حفظ كلمة المرور...');
+ try{
+  const {data,error}=await db.auth.updateUser({password});if(error)throw error;
+  recoveryMode=false;history.replaceState({},document.title,location.pathname);
+  $('recoveryView').classList.add('hidden');
+  if(data.user)await enter(data.user);
+  say('connectionNote','تم تحديث كلمة المرور بنجاح.');
+ }catch(e){say('recoveryMsg','تعذر حفظ كلمة المرور: '+(e.message||e))}
+ finally{b.disabled=false}
+}
+
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
  $('loginBtn').addEventListener('click',login);$('signInBtn').addEventListener('click',signInWithEmail);$('signUpBtn').addEventListener('click',signUpWithEmail);
@@ -483,7 +507,21 @@ function start(){
  $('linkAccountBtn').addEventListener('click',linkCurrentAccount);$('recoverBtn').addEventListener('click',recoverAccount);
  $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('assetsRefresh').addEventListener('click',loadAssets);$('assetSave').addEventListener('click',saveAsset);$('maintenanceCreate').addEventListener('click',createMaintenance);$('partSave').addEventListener('click',saveSparePart);$('movementSave').addEventListener('click',saveStockMovement);$('movementType').addEventListener('change',()=>{$('movementOrder').disabled=$('movementType').value!=='issue';});$('maintenanceRows').addEventListener('click',e=>{const b=e.target.closest('[data-maint]');if(b)updateMaintenance(b.dataset.maint,b.dataset.status)});$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit();const z=e.target.closest('button[data-tab="assets"]');if(z)loadAssets()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
- try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
+ try{
+  initSupabase();
+  const recoveryLink=/[?&]type=recovery|[?&]code=|#.*type=recovery/i.test(location.href);
+  db.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY'||(recoveryLink&&session)){
+    recoveryMode=true;$('authView').classList.add('hidden');$('appView').classList.add('hidden');$('recoveryView').classList.remove('hidden');
+    say('recoveryMsg','أدخل كلمة المرور الجديدة مرتين ثم اضغط حفظ.');
+   }
+  });
+  $('saveNewPassword').addEventListener('click',saveRecoveredPassword);
+  db.auth.getSession().then(({data,error})=>{
+   if(error)throw error;
+   if(data.session&&!recoveryLink&&!recoveryMode)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));
+  }).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));
+ }
  catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
  background();
 }
