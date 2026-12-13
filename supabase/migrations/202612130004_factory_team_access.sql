@@ -70,7 +70,7 @@ begin
   from public.wdrvm_memberships m
   where m.organization_id = p_org and m.user_id = v_actor;
 
-  if v_actor_role not in ('owner','admin') then
+  if coalesce(v_actor_role,'') not in ('owner','admin') then
     raise exception 'غير مصرح: إدارة أعضاء الفريق للمالك أو المدير فقط';
   end if;
 
@@ -125,7 +125,7 @@ begin
   from public.wdrvm_memberships m
   where m.organization_id = p_org and m.user_id = v_actor;
 
-  if v_actor_role not in ('owner','admin') then
+  if coalesce(v_actor_role,'') not in ('owner','admin') then
     raise exception 'غير مصرح: تعديل الصلاحيات للمالك أو المدير فقط';
   end if;
   if p_role not in ('admin','manager','employee','viewer') then
@@ -173,7 +173,7 @@ begin
   from public.wdrvm_memberships m
   where m.organization_id = p_org and m.user_id = v_actor;
 
-  if v_actor_role not in ('owner','admin') then
+  if coalesce(v_actor_role,'') not in ('owner','admin') then
     raise exception 'غير مصرح: إزالة الأعضاء للمالك أو المدير فقط';
   end if;
 
