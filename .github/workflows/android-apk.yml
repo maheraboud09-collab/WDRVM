@@ -52,10 +52,10 @@ jobs:
 
       - name: Restore native bridge in the matching package
         run: |
-          mkdir -p android/app/src/main/java/com/wdrvm/factory2027
+          mkdir -p android/app/src/main/java/com/wdrvm/factory2027pro
           cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java
           cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          test "$(grep -c '^package com.wdrvm.factory2027pro;' android/app/src/main/java/com/wdrvm/factory2027/MainActivity.java)" -eq 1
+          test "$(grep -c '^package com.wdrvm.factory2027pro;' android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java)" -eq 1
 
       - name: Sync Capacitor
         run: npx cap sync android
