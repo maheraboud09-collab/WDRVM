@@ -13,6 +13,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Toast;
 import java.io.OutputStream;
 import java.io.File;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -66,7 +68,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
-        webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/factory-2027/");
+        webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html");
     }
 
     @Override public void onBackPressed() {
