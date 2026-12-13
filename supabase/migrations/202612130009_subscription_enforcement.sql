@@ -23,7 +23,7 @@ $$;
 
 -- Close only legacy trial rows that had no expiry. Paid/other states are untouched.
 update public.wdrvm_org_subscriptions
-set ends_at = coalesce(starts_at, now()) + interval '14 days',
+set ends_at = now() + interval '14 days',
     updated_at = now()
 where status = 'trial' and ends_at is null;
 
