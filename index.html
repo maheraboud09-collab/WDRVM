@@ -191,7 +191,7 @@ async function signUpWithEmail(){
  if(busy)return;const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('authMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
  setBusy(true);say('authMsg','جارٍ إنشاء حساب المنشأة...');
- try{const r=await db.auth.signUp({email,password});if(r.error)throw r.error;
+ try{const r=await db.auth.signUp({email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}});if(r.error)throw r.error;
   if(r.data.session&&r.data.user){await enter(r.data.user);say('authMsg','تم إنشاء الحساب وربطه بالمنشأة.')}
   else say('authMsg','تم إرسال رسالة تأكيد إلى بريدك. افتحها ثم ارجع إلى التطبيق وسجل الدخول بالبريد وكلمة المرور.')}
  catch(e){say('authMsg','تعذر إنشاء الحساب: '+(e.message||e))}
@@ -201,14 +201,14 @@ async function linkCurrentAccount(){
  const email=$('linkEmail').value.trim().toLowerCase(),password=$('linkPassword').value;
  if(!user){say('accountMsg','لا توجد جلسة نشطة.');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('accountMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
- try{say('accountMsg','جارٍ ربط الحساب...');const r=await db.auth.updateUser({email,password});if(r.error)throw r.error;
+ try{say('accountMsg','جارٍ ربط الحساب...');const r=await db.auth.updateUser({email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}});if(r.error)throw r.error;
   say('accountMsg','تم طلب ربط البريد. افتح رسالة التأكيد إن وصلتك، واحتفظ بكلمة المرور لتسجيل الدخول من أي جهاز.')}
  catch(e){say('accountMsg','تعذر ربط الحساب: '+(e.message||e))}
 }
 async function recoverAccount(){
  const email=$('linkEmail').value.trim().toLowerCase()||$('authEmail').value.trim().toLowerCase();
  if(!email){say('accountMsg','أدخل البريد الإلكتروني أولاً.');return}
- try{say('accountMsg','جارٍ إرسال رابط الاستعادة...');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;say('accountMsg','إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.')}
+ try{say('accountMsg','جارٍ إرسال رابط الاستعادة...');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://maheraboud09-collab.github.io/WDRVM/'});if(r.error)throw r.error;say('accountMsg','إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.')}
  catch(e){say('accountMsg','تعذر إرسال رابط الاستعادة: '+(e.message||e))}
 }
 
