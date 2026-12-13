@@ -76,19 +76,33 @@ async function initCloud(){
   await syncCloud();
  }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
 }
+let cloudSyncPending=false;
 async function syncCloud(){
- if(!cloudUser||!cloudOrg||cloudBusy)return;cloudBusy=true;
+ if(!cloudUser||!cloudOrg)return;
+ cloudSyncPending=true;
+ if(cloudBusy)return;
+ cloudBusy=true;
  try{
-  for(const k of keys){
-   const found=await supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle();
-   if(found.error)throw found.error;
-   const payload={user_id:cloudUser.id,org_id:cloudOrg,category:k,data:db[k]};
-   const saved=found.data?await supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):await supabaseClient.from('wdrvm_records').insert(payload);
-   if(saved.error)throw saved.error;
+  while(cloudSyncPending){
+   cloudSyncPending=false;
+   for(const k of keys){
+    const snapshot=JSON.stringify(db[k]);
+    const found=await supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle();
+    if(found.error)throw found.error;
+    const payload={user_id:cloudUser.id,org_id:cloudOrg,category:k,data:JSON.parse(snapshot)};
+    const saved=found.data?await supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):await supabaseClient.from('wdrvm_records').insert(payload);
+    if(saved.error)throw saved.error;
+    if(JSON.stringify(db[k])!==snapshot)cloudSyncPending=true;
+   }
   }
-  cloudMessage('متصل بالسحابة — تمت مزامنة بيانات المصنع',true);
- }catch(e){cloudMessage('تعذر حفظ التغييرات سحابياً: '+(e.message||e));}
- finally{cloudBusy=false;}
+  cloudMessage('متصل بالسحابة — تمت مزامنة أحدث التغييرات',true);
+ }catch(e){
+  cloudSyncPending=false;
+  cloudMessage('تعذر حفظ التغييرات سحابياً: '+(e.message||e));
+ }finally{
+  cloudBusy=false;
+  if(cloudSyncPending)syncCloud();
+ }
 }
 const keys=['production','machines','workers','faults','materials','quality','orders','finance','energy'];
 const defaults={production:[],machines:[],workers:[],faults:[],materials:[],quality:[],orders:[],finance:[],energy:[]};
