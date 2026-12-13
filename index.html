@@ -57,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </main>
 <main id="appView" class="wrap hidden">
 <section class="card"><div class="section-title"><h3>تأمين حساب المنشأة</h3><span class="pill">وصول من أجهزة متعددة</span></div>
-<p class="muted">إذا بدأت كتجربة مؤقتة، اربطها ببريد وكلمة مرور حتى لا تبقى بيانات المصنع مرتبطة بهذا الجهاز وحده.</p>
+<p class="muted">حسابك الحالي يعمل ويحفظ البيانات. لتأمين الدخول من هاتف آخر أو كمبيوتر، اربطه ببريد تملكه وكلمة مرور ثابتة. لا تسجّل الخروج ولا تمسح بيانات المتصفح قبل تأكيد البريد.</p>
 <div class="grid"><div class="field"><label for="linkEmail">البريد الإلكتروني</label><input id="linkEmail" type="email" autocomplete="email"></div><div class="field"><label for="linkPassword">كلمة المرور</label><input id="linkPassword" type="password" minlength="8" autocomplete="new-password"></div></div>
 <div class="actions"><button id="linkAccountBtn" type="button">تحويل الحساب الحالي إلى حساب دائم</button><button id="recoverBtn" class="secondary" type="button">إرسال رابط استعادة كلمة المرور</button></div><div id="accountMsg" class="msg" aria-live="polite"></div></section>
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div><div id="subscriptionNote" class="notice" role="status" aria-live="polite" style="margin-top:10px">جارٍ التحقق من الاشتراك والصلاحيات...</div>
@@ -211,11 +211,26 @@ async function signUpWithEmail(){
 }
 async function linkCurrentAccount(){
  const email=$('linkEmail').value.trim().toLowerCase(),password=$('linkPassword').value;
- if(!user){say('accountMsg','لا توجد جلسة نشطة.');return}
+ const button=$('linkAccountBtn');
+ if(!user){say('accountMsg','انتهت جلسة الدخول. أعد فتح التطبيق وسجّل الدخول أولاً.');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){say('accountMsg','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.');return}
- try{say('accountMsg','جارٍ ربط الحساب...');const r=await db.auth.updateUser({email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}});if(r.error)throw r.error;
-  say('accountMsg','تم طلب ربط البريد. افتح رسالة التأكيد إن وصلتك، واحتفظ بكلمة المرور لتسجيل الدخول من أي جهاز.')}
- catch(e){say('accountMsg','تعذر ربط الحساب: '+(e.message||e))}
+ button.disabled=true;
+ try{
+  say('accountMsg','جارٍ تأمين الحساب وربط بيانات المصنع...');
+  const sameEmail=!user.is_anonymous&&user.email&&user.email.toLowerCase()===email;
+  const payload=sameEmail?{password}:{email,password,options:{emailRedirectTo:'https://maheraboud09-collab.github.io/WDRVM/'}};
+  const {data,error}=await db.auth.updateUser(payload);if(error)throw error;
+  if(data.user)user=data.user;
+  const confirmed=!!(data.user?.email_confirmed_at||data.user?.confirmed_at);
+  if(confirmed){
+   say('accountMsg','الحساب دائم ومؤكد. استخدم البريد وكلمة المرور نفسيهما للدخول من أي جهاز.');
+  }else{
+   say('accountMsg','تم حفظ طلب تأمين الحساب. أرسلنا رسالة تأكيد إلى '+email+'. افتح رسالة التأكيد واضغط الرابط. لا تسجّل الخروج من هذا الجهاز ولا تمسح بيانات المتصفح قبل إتمام التأكيد. بعد التأكيد يمكنك الدخول من أي جهاز بالبريد وكلمة المرور.');
+  }
+ }catch(e){
+  const message=e.message||String(e);
+  say('accountMsg','لم يكتمل ربط الحساب: '+message+( /already registered|already been registered|user already exists/i.test(message)?' — هذا البريد مرتبط بحساب آخر؛ لا تنشئ حساباً جديداً حتى لا تنفصل سجلات المصنع.':''));
+ }finally{button.disabled=false}
 }
 async function recoverAccount(){
  const email=$('linkEmail').value.trim().toLowerCase()||$('authEmail').value.trim().toLowerCase();
