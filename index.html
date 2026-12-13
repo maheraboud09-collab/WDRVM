@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <main id="appView" class="wrap hidden">
 <div id="connectionNote" class="notice" role="status" aria-live="polite">جارٍ الاتصال...</div>
 <nav id="tabs" aria-label="أقسام النظام">
-<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button>
+<button type="button" data-tab="dashboard" class="active">لوحة المؤشرات</button><button type="button" data-tab="entry">إضافة سجل</button><button type="button" data-tab="records">السجلات</button><button type="button" data-tab="reports">التقارير والتحليل</button><button type="button" data-tab="team">فريق المنشأة</button><button type="button" data-tab="audit">سجل التدقيق</button>
 </nav>
 <section id="dashboard" class="page card"><div class="section-title"><h2>لوحة المؤشرات</h2><button class="secondary" id="refreshBtn" type="button">تحديث البيانات</button></div><div id="stats" class="stats"></div><h3>مراقبة الأداء</h3><div id="insights" class="notice">تظهر التنبيهات بعد تسجيل البيانات.</div></section>
 <section id="entry" class="page card hidden"><div class="section-title"><h2>إضافة سجل جديد</h2><span id="catPill" class="pill">الإنتاج</span></div>
@@ -57,6 +57,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  </div>
  <h3>الأعضاء الحاليون</h3><div class="tablebox"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصلاحية</th><th>تاريخ الانضمام</th><th>إجراءات</th></tr></thead><tbody id="teamRows"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
  <p class="muted">يمكن إضافة الحسابات المسجلة مسبقاً فقط. لا يمكن إزالة مالك المنشأة أو تغيير صلاحياته.</p>
+</section>
+<section id="audit" class="page card hidden">
+ <div class="section-title"><h2>سجل تدقيق إدارة الفريق</h2><button class="secondary" id="auditRefresh" type="button">تحديث السجل</button></div>
+ <div class="notice">يسجل النظام تلقائياً إضافة الأعضاء وتغيير الصلاحيات وإزالة الأعضاء.</div>
+ <div class="tablebox"><table><thead><tr><th>التاريخ</th><th>المنفذ</th><th>العضو المستهدف</th><th>العملية</th><th>الصلاحية السابقة</th><th>الصلاحية الجديدة</th></tr></thead><tbody id="auditRows"><tr><td colspan="6">جارٍ التحميل...</td></tr></tbody></table></div>
+ <div id="auditMsg" class="msg" aria-live="polite"></div>
 </section>
 </main><footer>WDRVM — الإدارة الصناعية الذكية | حافظ على نسخة احتياطية دورية من بياناتك.</footer>
 <script>
@@ -119,6 +125,18 @@ async function loadTeam(){
    return '<tr><td>'+esc(m.display_name)+'</td><td>'+esc(m.email)+'</td><td>'+esc(roleNames[m.role]||m.role)+'</td><td>'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString('ar'):'—')+'</td><td>'+controls+'</td></tr>';
   }).join('')||'<tr><td colspan="5">لا يوجد أعضاء.</td></tr>';
  }catch(e){say('teamRole','تعذر تحميل الفريق: '+(e.message||e));$('teamRows').innerHTML='<tr><td colspan="5">تحقق من تطبيق ترحيل قاعدة البيانات رقم 004.</td></tr>'}
+}
+async function loadAudit(){
+ if(!user||!orgId)return;
+ $('auditRows').innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
+ try{
+  const r=await db.rpc('wdrvm_list_membership_audit',{p_org:orgId,p_limit:100});
+  if(r.error)throw r.error;
+  const actionNames={member_added:'إضافة عضو',role_changed:'تغيير صلاحية',member_removed:'إزالة عضو'};
+  const roleNames={owner:'المالك',admin:'مدير',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد'};
+  $('auditRows').innerHTML=(r.data||[]).map(a=>'<tr><td>'+esc(a.created_at?new Date(a.created_at).toLocaleString('ar'):'—')+'</td><td>'+esc(a.actor_user_id||'—')+'</td><td>'+esc(a.target_user_id||'—')+'</td><td>'+esc(actionNames[a.action]||a.action)+'</td><td>'+esc(roleNames[a.old_role]||a.old_role||'—')+'</td><td>'+esc(roleNames[a.new_role]||a.new_role||'—')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد أحداث مسجلة.</td></tr>';
+  say('auditMsg','');
+ }catch(e){$('auditRows').innerHTML='<tr><td colspan="6">تعذر تحميل سجل التدقيق.</td></tr>';say('auditMsg',e.message||String(e))}
 }
 async function addTeamMember(){
  const email=$('memberEmail').value.trim(),role=$('memberRole').value;
@@ -263,7 +281,7 @@ function background(){
 function start(){
  setupCategories();$('date').value=new Date().toISOString().slice(0,10);
  $('loginBtn').addEventListener('click',login);$('logoutBtn').addEventListener('click',()=>{ $('appView').classList.add('hidden');$('userBar').classList.add('hidden');$('authView').classList.remove('hidden');say('authMsg','جلسة الدخول ما زالت محفوظة. اضغط دخول للمتابعة.');});
- $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam()});
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)});$('teamRefresh').addEventListener('click',loadTeam);$('auditRefresh').addEventListener('click',loadAudit);$('memberAdd').addEventListener('click',addTeamMember);$('teamRows').addEventListener('click',e=>{const save=e.target.closest('[data-save]'),remove=e.target.closest('[data-remove]');if(save){const id=save.dataset.save,sel=$('teamRows').querySelector('[data-role="'+id+'"]');if(sel)updateTeamRole(id,sel.value)}if(remove)removeTeamMember(remove.dataset.remove)});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab="team"]');if(b)loadTeam();const a=e.target.closest('button[data-tab="audit"]');if(a)loadAudit()});
  $('recordForm').addEventListener('submit',save);$('refreshBtn').addEventListener('click',loadRecords);$('recordsRefresh').addEventListener('click',loadRecords);$('csvBtn').addEventListener('click',exportCSV);$('filter').addEventListener('change',renderRows);
  try{initSupabase();db.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)enter(data.session.user).catch(e=>say('connectionNote','تعذر بدء التطبيق: '+e.message));}).catch(e=>say('authMsg','خطأ في استعادة الجلسة: '+e.message));}
  catch(e){say('authMsg',e.message);$('loginBtn').disabled=true;}
