@@ -26,6 +26,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:600px){header{padding:13px 15px}h1{font-size:18px}.wrap{margin:15px auto}.card{padding:14px}.auth{margin:7vh auto}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WDRVM 2027">
+<link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.svg">
 </head>
 <body>
 <canvas id="particles" aria-hidden="true"></canvas>
@@ -413,5 +421,12 @@ function start(){
 }
 start();
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js')
+  .catch(err => console.warn('WDRVM offline support:', err)));
+}
 </script>
 </body></html>
