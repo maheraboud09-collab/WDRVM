@@ -71,8 +71,11 @@ jobs:
               s = p.read_text()
               s = re.sub(r"""(id\s+['"]com\.android\.application['"]\s+version\s+['"])[^'"]+""", r"\g<1>8.10.1", s)
               s = re.sub(r"""((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\s*(?:=\s*)?)(?:35|35L)\b""", r"\g<1>36", s)
-              s = re.sub(r"""(versionCode\s*(?:=\s*)?)1\b""", r"\g<1>3", s)
-              s = re.sub(r"""(versionName\s*(?:=\s*)?['"])1\.0(?:\.0)?(['"])""", r"\g<1>1.2.0\2", s)
+              if p.name == "build.gradle" and p.parent.name == "app":
+                  s = re.sub(r"""(namespace\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro\2", s)
+                  s = re.sub(r"""(applicationId\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro\2", s)
+                  s = re.sub(r"""versionCode\s+\d+""", "versionCode 3", s)
+                  s = re.sub(r"""versionName\s+['"][^'"]+['"]""", 'versionName "1.2.0"', s)
               p.write_text(s)
           res = root / "app/src/main/res"
           (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
@@ -135,7 +138,7 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
             jarsigner -verify "$AAB"
           else
-            echo "Signing secrets are not configured; skipping signed release."
+            echo "Signing secrets are not configured; release files will not be labeled or uploaded as signed."
           fi
 
       - name: Upload debug APK for device testing
@@ -146,12 +149,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload signed release APK and Play bundle if present
+      - name: Upload signed release APK and Play bundle
+        if: env.WDRVM_SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
+        env:
+          WDRVM_SIGNING_READY: ${{ secrets.WDRVM_KEYSTORE_BASE64 != '' && secrets.WDRVM_KEYSTORE_PASSWORD != '' && secrets.WDRVM_KEY_ALIAS != '' && secrets.WDRVM_KEY_PASSWORD != '' }}
         with:
           name: WDRVM-2027-Android-Signed-Release
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 30
+
+      - name: Upload unsigned Play bundle for review only
+        if: ${{ secrets.WDRVM_KEYSTORE_BASE64 == '' || secrets.WDRVM_KEYSTORE_PASSWORD == '' || secrets.WDRVM_KEY_ALIAS == '' || secrets.WDRVM_KEY_PASSWORD == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDRVM-2027-Android-Unsigned-Play-Bundle
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
