@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wdrvm-shell-v7';
+const CACHE_NAME = 'wdrvm-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
