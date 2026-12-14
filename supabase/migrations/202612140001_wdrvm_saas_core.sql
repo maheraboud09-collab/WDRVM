@@ -131,9 +131,29 @@ create policy wdrvm_org_update on public.wdrvm_organizations for update to authe
 drop policy if exists wdrvm_members_select on public.wdrvm_memberships;
 create policy wdrvm_members_select on public.wdrvm_memberships for select to authenticated using (public.wdrvm_is_member(organization_id));
 drop policy if exists wdrvm_members_manage on public.wdrvm_memberships;
-create policy wdrvm_members_manage on public.wdrvm_memberships for all to authenticated
-using (public.wdrvm_has_role(organization_id,array['owner','admin']))
-with check (public.wdrvm_has_role(organization_id,array['owner','admin']));
+drop policy if exists wdrvm_members_insert on public.wdrvm_memberships;
+drop policy if exists wdrvm_members_update on public.wdrvm_memberships;
+drop policy if exists wdrvm_members_delete on public.wdrvm_memberships;
+-- Owner role assignment is reserved for the trusted onboarding workflow.
+create policy wdrvm_members_insert on public.wdrvm_memberships for insert to authenticated
+with check (
+  public.wdrvm_has_role(organization_id,array['owner','admin'])
+  and role <> 'owner'
+);
+create policy wdrvm_members_update on public.wdrvm_memberships for update to authenticated
+using (
+  public.wdrvm_has_role(organization_id,array['owner','admin'])
+  and role <> 'owner'
+)
+with check (
+  public.wdrvm_has_role(organization_id,array['owner','admin'])
+  and role <> 'owner'
+);
+create policy wdrvm_members_delete on public.wdrvm_memberships for delete to authenticated
+using (
+  public.wdrvm_has_role(organization_id,array['owner','admin'])
+  and role <> 'owner'
+);
 
 drop policy if exists wdrvm_sites_select on public.wdrvm_sites;
 create policy wdrvm_sites_select on public.wdrvm_sites for select to authenticated using (public.wdrvm_is_member(organization_id));
