@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.wdrvm.factory'
+    namespace 'com.wdrvm.factory2027pro'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.wdrvm.factory'
+        applicationId 'com.wdrvm.factory2027pro'
         minSdk 23
         targetSdk 36
         versionCode 2
