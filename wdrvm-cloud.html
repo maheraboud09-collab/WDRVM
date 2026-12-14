@@ -402,4 +402,64 @@ if ('serviceWorker' in navigator) {
 <script src="./enhancements/wdrvm-command-center.js"></script>
 <script src="./enhancements/wdrvm-scenario-lab.js"></script>
 <script src="./enhancements/wdrvm-ai-connectivity.js"></script>
+
+<!-- WDRVM Industrial Live Simulator v1 -->
+<style>
+#wdrvmSimBtn{position:fixed;right:14px;bottom:88px;z-index:9997;border:1px solid #50d7ce;background:linear-gradient(135deg,#087e91,#173c62);color:#fff;border-radius:26px;padding:12px 16px;font:700 13px Tahoma;box-shadow:0 8px 26px #0009}
+#wdrvmSim{display:none;position:fixed;inset:0;z-index:9998;background:#020914ed;padding:12px;align-items:center;justify-content:center;font-family:Tahoma,Arial;color:#edf6ff}
+#wdrvmSim.open{display:flex}#wdrvmSim .simPanel{width:min(1100px,100%);max-height:94vh;overflow:auto;background:#0d2036;border:1px solid #347184;border-radius:18px;padding:16px;box-shadow:0 20px 70px #000c}
+#wdrvmSim .simHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#wdrvmSim h2{margin:4px 0;font-size:19px}#wdrvmSim .simMuted{color:#a9bfd2;font-size:11px;line-height:1.8}
+#wdrvmSim .simControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+#wdrvmSim label{font-size:11px;color:#b5c8d9}#wdrvmSim input,#wdrvmSim select{box-sizing:border-box;width:100%;padding:10px;border-radius:8px;border:1px solid #385b72;background:#071528;color:#fff;font:13px Tahoma;margin-top:5px}
+#wdrvmSim button{background:#193a55;color:#eef8ff;border:1px solid #42657b;border-radius:9px;padding:9px 12px;font:12px Tahoma;cursor:pointer}
+#wdrvmSim .simPrimary{background:#087d76;border-color:#36c9b9;font-weight:bold}
+#wdrvmSim canvas{display:block;width:100%;height:280px;background:linear-gradient(180deg,#0b2035,#071526);border:1px solid #294965;border-radius:12px}
+#wdrvmSim .simKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:11px 0}
+#wdrvmSim .simKpi{background:#122c45;border:1px solid #2b4c66;border-radius:10px;padding:11px}
+#wdrvmSim .simKpi small{display:block;color:#a7bbd0;font-size:10px}#wdrvmSim .simKpi b{display:block;color:#7fe4d5;font-size:20px;margin-top:6px}
+#wdrvmSim .simOutput{white-space:pre-wrap;background:#071528;border:1px solid #294965;border-radius:10px;padding:12px;line-height:1.8;font-size:12px;margin-top:10px}
+@media(max-width:600px){#wdrvmSim .simPanel{padding:11px}#wdrvmSim canvas{height:220px}}
+</style>
+<button id="wdrvmSimBtn" type="button">▣ محاكي المصنع المتحرك</button>
+<div id="wdrvmSim" aria-hidden="true"><section class="simPanel" role="dialog" aria-modal="true" aria-label="محاكي المصنع الصناعي">
+<div class="simHead"><div><div style="font-size:10px;color:#75dfd1">WDRVM • LIVE DIGITAL SCENARIO</div><h2>محاكي المصنع الصناعي المتحرك</h2><div class="simMuted">محاكاة مرئية تفاعلية تعتمد على افتراضاتك — ليست قراءة حساسات أو تحكماً فعلياً بالآلات.</div></div><button id="wdrvmSimClose">إغلاق ✕</button></div>
+<div class="simControls">
+<label>القطاع الصناعي<select id="wdrvmSimSector"><option value="textile">الغزل والنسيج</option><option value="food">الصناعات الغذائية</option><option value="steel">الحديد والمعادن</option><option value="chemical">الصناعات الكيميائية</option><option value="energy">الطاقة</option><option value="wind">العنفات الريحية</option></select></label>
+<label>سرعة الخط (وحدة/دقيقة)<input id="wdrvmSimRate" type="number" min="1" max="500" value="80"></label>
+<label>التوقفات الحالية %<input id="wdrvmSimDown" type="number" min="0" max="95" value="12"></label>
+<label>الهدر الحالي %<input id="wdrvmSimWaste" type="number" min="0" max="90" value="5"></label>
+<label>تحسين التوقفات (نقطة %)<input id="wdrvmSimGain" type="number" min="0" max="90" value="4"></label>
+</div>
+<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="simPrimary" id="wdrvmSimRun">▶ تشغيل المحاكاة</button><button id="wdrvmSimPause">إيقاف الحركة</button><button id="wdrvmSimVoice">🔊 شرح صوتي</button><button id="wdrvmSimReport">تصدير تقرير السيناريو</button></div>
+<canvas id="wdrvmSimCanvas" width="1000" height="280" aria-label="رسم متحرك لخط إنتاج صناعي"></canvas>
+<div class="simKpis"><div class="simKpi"><small>الإنتاج النظري / دقيقة</small><b id="wdrvmSimGross">80</b></div><div class="simKpi"><small>الإنتاج الصالح الحالي</small><b id="wdrvmSimNet">64.7</b></div><div class="simKpi"><small>بعد التحسين المقترح</small><b id="wdrvmSimBetter">67.9</b></div><div class="simKpi"><small>زيادة الإنتاج المتوقعة</small><b id="wdrvmSimDelta">4.9%</b></div></div>
+<div class="simOutput" id="wdrvmSimOutput" aria-live="polite">اضغط تشغيل المحاكاة لعرض تدفق الإنتاج والنتائج.</div>
+</section></div>
+<script>
+(function(){
+'use strict';
+if(window.__wdrvmLiveSimulator)return;window.__wdrvmLiveSimulator=true;
+var el=function(id){return document.getElementById(id)},canvas=el('wdrvmSimCanvas'),ctx=canvas.getContext('2d'),running=false,frame=0,raf=0,last=null;
+var sectors={textile:{name:'الغزل والنسيج',stages:['تحضير الألياف','الغزل','اللف والفحص','التعبئة'],color:'#58d5ce',item:'بكرات خيط'},food:{name:'الغذائية',stages:['استلام المواد','المعالجة','التعبئة','الفحص'],color:'#8edb8a',item:'عبوات'},steel:{name:'الحديد والمعادن',stages:['الصهر','التشكيل','التبريد','الفحص'],color:'#f0b65f',item:'قضبان'},chemical:{name:'الكيميائية',stages:['الخلط','التفاعل','الفصل','التعبئة'],color:'#b99aff',item:'حاويات'},energy:{name:'الطاقة',stages:['التوليد','التحويل','التوزيع','المراقبة'],color:'#ffd45d',item:'وحدات طاقة'},wind:{name:'العنفات الريحية',stages:['التقاط الرياح','دوران العنفة','المولد','الشبكة'],color:'#6db8ff',item:'وحدات كهرباء'}};
+function val(id){var n=Number(el(id).value);return Number.isFinite(n)?n:0}
+function calc(){var rate=Math.max(1,Math.min(500,val('wdrvmSimRate'))),down=Math.max(0,Math.min(95,val('wdrvmSimDown'))),waste=Math.max(0,Math.min(90,val('wdrvmSimWaste'))),gain=Math.max(0,Math.min(down,val('wdrvmSimGain'))),net=rate*(1-down/100)*(1-waste/100),better=rate*(1-(down-gain)/100)*(1-waste/100),delta=net?((better-net)/net*100):0;el('wdrvmSimGross').textContent=rate.toFixed(1);el('wdrvmSimNet').textContent=net.toFixed(1);el('wdrvmSimBetter').textContent=better.toFixed(1);el('wdrvmSimDelta').textContent=delta.toFixed(1)+'%';var s=sectors[el('wdrvmSimSector').value];last={sector:s.name,rate:rate,downtime:down,waste:waste,proposedDowntime:down-gain,currentGoodOutput:net,improvedGoodOutput:better,increasePercent:delta,assumption:'محاكاة حسابية وليست قياساً مباشراً'};el('wdrvmSimOutput').textContent='القطاع: '+s.name+'\nمراحل العملية: '+s.stages.join(' ← ')+'\nالإنتاج الصالح الحالي: '+net.toFixed(2)+' '+s.item+' / دقيقة.\nبعد خفض التوقفات '+gain.toFixed(1)+' نقطة مئوية: '+better.toFixed(2)+' '+s.item+' / دقيقة.\nالزيادة النظرية: '+(better-net).toFixed(2)+' '+s.item+' / دقيقة ('+delta.toFixed(1)+'%).\nالنتيجة مشروطة بصحة المدخلات وثبات بقية العوامل.';draw();return last}
+function draw(){var w=canvas.width,h=canvas.height,s=sectors[el('wdrvmSimSector').value],rate=Math.max(1,Math.min(500,val('wdrvmSimRate'))),down=Math.max(0,Math.min(95,val('wdrvmSimDown')));ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b2035';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#294965';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(50,205);ctx.lineTo(950,205);ctx.stroke();for(var i=0;i<4;i++){var x=95+i*235;ctx.fillStyle='#173653';ctx.fillRect(x,88,145,112);ctx.strokeStyle=s.color;ctx.strokeRect(x,88,145,112);ctx.fillStyle='#eaf4ff';ctx.font='bold 17px Tahoma';ctx.textAlign='center';ctx.fillText(s.stages[i],x+72,125);ctx.fillStyle='#91a5bd';ctx.font='12px Tahoma';ctx.fillText(i===0?'إدخال':i===3?'مخرج':'معالجة',x+72,151);ctx.fillStyle=s.color;ctx.fillRect(x+18,166,109,5)}
+ctx.fillStyle='#91a5bd';ctx.font='12px Tahoma';ctx.textAlign='right';ctx.fillText('تدفق '+s.item+' — '+rate+' وحدة/دقيقة',950,34);ctx.fillStyle='#f0b65f';ctx.fillText('توقفات '+down+'%',950,55);
+for(var j=0;j<14;j++){var px=((j*79+frame*2.2*(1-down/100))%870)+55,py=185+Math.sin((j+frame/12)*1.3)*3;ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill()}
+if(running){frame++;raf=requestAnimationFrame(draw)}}
+function loop(){if(!running)return;draw()}
+function open(){el('wdrvmSim').classList.add('open');el('wdrvmSim').setAttribute('aria-hidden','false');calc();running=true;cancelAnimationFrame(raf);draw()}
+function close(){running=false;cancelAnimationFrame(raf);el('wdrvmSim').classList.remove('open');el('wdrvmSim').setAttribute('aria-hidden','true')}
+el('wdrvmSimBtn').addEventListener('click',open);el('wdrvmSimClose').addEventListener('click',close);
+el('wdrvmSim').addEventListener('click',function(e){if(e.target===el('wdrvmSim'))close()});
+el('wdrvmSimRun').addEventListener('click',function(){calc();running=true;cancelAnimationFrame(raf);draw()});
+el('wdrvmSimPause').addEventListener('click',function(){running=false;cancelAnimationFrame(raf);draw()});
+['wdrvmSimSector','wdrvmSimRate','wdrvmSimDown','wdrvmSimWaste','wdrvmSimGain'].forEach(function(id){el(id).addEventListener('input',function(){calc()})});
+el('wdrvmSimVoice').addEventListener('click',function(){var t=last||calc(),s=sectors[el('wdrvmSimSector').value];var speech='محاكاة قطاع '+s.name+'. الإنتاج الصالح الحالي '+t.currentGoodOutput.toFixed(1)+' وحدة في الدقيقة. بعد التحسين المقترح '+t.improvedGoodOutput.toFixed(1)+' وحدة في الدقيقة. الزيادة النظرية '+t.increasePercent.toFixed(1)+' بالمئة. هذه نتائج افتراضية وليست بيانات حساسات.';if(window.wdrvmSpeak)window.wdrvmSpeak(speech);else if('speechSynthesis'in window){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(speech);u.lang='ar-SA';speechSynthesis.speak(u)}else alert(speech)});
+el('wdrvmSimReport').addEventListener('click',function(){var t=last||calc(),rows=[['المؤشر','القيمة'],['القطاع',t.sector],['السرعة النظرية',t.rate],['التوقفات الحالية %',t.downtime],['الهدر %',t.waste],['التوقفات بعد التحسين %',t.proposedDowntime],['الإنتاج الصالح الحالي',t.currentGoodOutput],['الإنتاج بعد التحسين',t.improvedGoodOutput],['الزيادة %',t.increasePercent],['نوع البيانات',t.assumption]];var csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WDRVM-industrial-simulation.csv';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1200)});
+draw();
+})();
+</script>
+
 </body></html>
