@@ -1,5 +1,8 @@
 plugins {
     id 'com.android.application'
+    dependencies {
+        implementation 'androidx.webkit:webkit:1.12.1'
+    }
 }
 android {
     namespace 'com.wdrvm.factory2027pro'
