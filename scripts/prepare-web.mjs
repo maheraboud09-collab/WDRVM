@@ -12,4 +12,9 @@ await copyFile(resolve(root, 'sw.js'), resolve(out, 'sw.js'));
 await cp(resolve(root, 'icons'), resolve(out, 'icons'), { recursive: true });
 await cp(resolve(root, 'enhancements'), resolve(out, 'enhancements'), { recursive: true });
 
+// Bundle the exact prepared web application into the native Android APK.
+const androidAssets = resolve(root, 'android/app/src/main/assets');
+await mkdir(androidAssets, { recursive: true });
+await cp(out, androidAssets, { recursive: true });
+
 console.log('Prepared the intended WDRVM cloud industrial application for Android.');
