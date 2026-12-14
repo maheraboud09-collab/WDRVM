@@ -27,6 +27,10 @@ jobs:
           java-version: '17'
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 16.0
+          packages: 'platform-tools;platforms;android-36;build-tools;36.0.0'
+          accept-android-sdk-licenses: true
       - name: Install npm dependencies
         run: npm install
       - name: Check JavaScript syntax
@@ -43,9 +47,7 @@ jobs:
           test -f www/enhancements/wdrvm-ai-connectivity.js
           grep -q 'wdrvm-ai-connectivity.js' www/index.html
       - name: Build Android debug APK
-        run: |
-          npx cap add android
-          npm run android:debug
+        run: npm run android:debug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
