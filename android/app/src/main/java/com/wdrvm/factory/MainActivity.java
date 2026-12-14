@@ -1,6 +1,8 @@
 package com.wdrvm.factory2027pro;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Environment;
@@ -16,6 +18,7 @@ import androidx.webkit.WebViewAssetLoader;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -31,6 +34,8 @@ public class MainActivity extends Activity {
     private static final String AUTH_HOST = "wttcukddngyxccldksrx.supabase.co";
     private WebView webView;
     private boolean bridgeAttached = false;
+    private static final int REQUEST_MICROPHONE = 4102;
+    private PermissionRequest pendingMicRequest;
 
     private boolean isAppPage(Uri uri) {
         return uri != null && "https".equalsIgnoreCase(uri.getScheme())
@@ -145,10 +150,51 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri origin = request.getOrigin();
+                    boolean trustedOrigin = origin != null
+                        && "https".equalsIgnoreCase(origin.getScheme())
+                        && APP_HOST.equalsIgnoreCase(origin.getHost());
+                    boolean audioOnly = request.getResources() != null
+                        && request.getResources().length == 1
+                        && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(request.getResources()[0]);
+                    if (!trustedOrigin || !audioOnly) {
+                        request.deny();
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                        || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        if (pendingMicRequest != null) pendingMicRequest.deny();
+                        pendingMicRequest = request;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MICROPHONE);
+                    }
+                });
+            }
+        });
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_MICROPHONE && pendingMicRequest != null) {
+            PermissionRequest request = pendingMicRequest;
+            pendingMicRequest = null;
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && isAppPage(request.getOrigin())) {
+                request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            } else {
+                request.deny();
+                Toast.makeText(this, "لم يتم منح إذن الميكروفون للمساعد الصوتي", Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     @Override public void onBackPressed() {
@@ -156,6 +202,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (pendingMicRequest != null) { pendingMicRequest.deny(); pendingMicRequest = null; }
         if (webView != null) webView.destroy();
         super.onDestroy();
     }
