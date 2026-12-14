@@ -38,7 +38,7 @@ footer{text-align:center;color:#7189a5;padding:25px;font-size:12px}
 </head>
 <body>
 <header><button id="wdrvmBack" class="btn" style="visibility:hidden" onclick="wdrvmGoBack()">‹ رجوع</button><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div class="badge">ENTERPRISE • CONTROL CENTER</div></header>
-<div class="voice-panel"><button class="btn primary" onclick="wdrvmVoiceStart()">🎙️ تحدث</button><button class="btn" onclick="wdrvmVoiceStop()">إيقاف</button><button class="btn" onclick="wdrvmSpeakLast()">🔊 قراءة</button><div id="wdrvmVoiceStatus" class="voice-status">المساعد الصوتي العربي — اضغط تحدث</div></div><div id="cloudStatus" style="margin:12px 18px;padding:12px;border:1px solid #29415f;border-radius:10px;background:#10233d;color:#ffc766">جارٍ تهيئة الاتصال السحابي…</div>
+<div class="voice-panel"><button class="btn primary" onclick="wdrvmVoiceStart()">🎙️ تحدث</button><button class="btn" onclick="wdrvmSpeakLast()">🔊 قراءة</button><button class="btn" onclick="wdrvmPlayDemoAlarm()">🔔 اختبار صوت المحاكاة</button><button class="btn" onclick="wdrvmVoiceStop()">إيقاف الصوت</button><div id="wdrvmVoiceStatus" class="voice-status">المساعد الصوتي العربي — اضغط تحدث. الأصوات التجريبية محاكاة وليست صوت آلة حقيقية.</div></div><div id="cloudStatus" style="margin:12px 18px;padding:12px;border:1px solid #29415f;border-radius:10px;background:#10233d;color:#ffc766">جارٍ تهيئة الاتصال السحابي…</div>
 <nav id="nav">
 <button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="value">العائد المالي</button><button data-page="admin">إدارة المنشأة</button>
 <button data-page="international">الأعمال الدولية والقانونية</button></nav>
@@ -366,10 +366,30 @@ function ibSave(type){let d={type,savedAt:new Date().toISOString()};if(type==='e
 function ibLoad(){const t=$('ibLoadType').value;let d;try{d=JSON.parse(localStorage.getItem('wdrvm_ib_'+t)||'null')}catch(e){}$('ibVaultOut').textContent=d?JSON.stringify(d,null,2):'لا توجد مسودة محفوظة لهذا النوع.'}
 function ibExportAll(){const d={app:'WDRVM International Business Desk',exportedAt:new Date().toISOString()};['email','legal','contract','trade'].forEach(k=>{try{d[k]=JSON.parse(localStorage.getItem('wdrvm_ib_'+k)||'null')}catch(e){d[k]=null}});const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});if(window.WDRVMNative){const f=new FileReader();f.onload=()=>window.WDRVMNative.saveFile(String(f.result).split(',')[1],'WDRVM-business-desk.json','application/json');f.readAsDataURL(b)}else{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='WDRVM-business-desk.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}}
 
-let wdrvmRecognition=null,wdrvmLastSpeech='';
+let wdrvmRecognition=null,wdrvmLastSpeech='',wdrvmDemoAudio=null;
+function wdrvmPlayDemoAlarm(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx){$('wdrvmVoiceStatus').textContent='تشغيل الصوت غير مدعوم في هذا الجهاز.';return}
+ try{
+  wdrvmStopDemoAlarm();
+  wdrvmDemoAudio=new AudioCtx();
+  const ctx=wdrvmDemoAudio;
+  if(ctx.state==='suspended')ctx.resume();
+  const start=ctx.currentTime;
+  [660,880,660].forEach((freq,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),at=start+i*.34;
+   osc.type='sine';osc.frequency.setValueAtTime(freq,at);
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.12,at+.025);gain.gain.exponentialRampToValueAtTime(.0001,at+.22);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.24);
+  });
+  $('wdrvmVoiceStatus').textContent='يعمل الآن صوت تنبيه صناعي تجريبي — محاكاة فقط، وليس اتصالاً بآلة.';
+  setTimeout(()=>{if(wdrvmDemoAudio===ctx){ctx.close().catch(()=>{});wdrvmDemoAudio=null}},1800);
+ }catch(e){$('wdrvmVoiceStatus').textContent='تعذر تشغيل صوت المحاكاة: '+e.message}
+}
+function wdrvmStopDemoAlarm(){if(wdrvmDemoAudio){const ctx=wdrvmDemoAudio;wdrvmDemoAudio=null;try{ctx.close()}catch(e){}}}
 function wdrvmSpeak(text){wdrvmLastSpeech=String(text||'');if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(wdrvmLastSpeech);u.lang='ar-SA';u.rate=.95;window.speechSynthesis.speak(u)}
 function wdrvmSpeakLast(){if(wdrvmLastSpeech)wdrvmSpeak(wdrvmLastSpeech);else wdrvmSpeak('مرحباً بك في منصة دبليو دي آر في إم. قل افتح الإنتاج أو ما إنتاج اليوم أو أعطال الآلات.')}
-function wdrvmVoiceStop(){if(wdrvmRecognition)try{wdrvmRecognition.stop()}catch(e){}if('speechSynthesis'in window)window.speechSynthesis.cancel();$('wdrvmVoiceStatus').textContent='تم إيقاف الاستماع والصوت.'}
+function wdrvmVoiceStop(){if(wdrvmRecognition)try{wdrvmRecognition.stop()}catch(e){}if('speechSynthesis'in window)window.speechSynthesis.cancel();wdrvmStopDemoAlarm();$('wdrvmVoiceStatus').textContent='تم إيقاف الاستماع والصوت.'}
 function wdrvmVoiceStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('wdrvmVoiceStatus').textContent='التعرف الصوتي غير مدعوم في إصدار WebView الحالي؛ استخدم أزرار الأقسام أو حدّث خدمات Google.';wdrvmSpeak('التعرف الصوتي غير متاح على هذا الجهاز حالياً.');return}try{wdrvmRecognition=new SR();wdrvmRecognition.lang='ar-SA';wdrvmRecognition.interimResults=false;wdrvmRecognition.maxAlternatives=1;$('wdrvmVoiceStatus').textContent='أستمع الآن… تحدث بالعربية.';wdrvmRecognition.onresult=e=>{const phrase=e.results[0][0].transcript||'';$('wdrvmVoiceStatus').textContent='سمعت: '+phrase;wdrvmVoiceCommand(phrase)};wdrvmRecognition.onerror=e=>{$('wdrvmVoiceStatus').textContent='تعذر التعرف الصوتي: '+e.error};wdrvmRecognition.onend=()=>{};wdrvmRecognition.start()}catch(e){$('wdrvmVoiceStatus').textContent='تعذر تشغيل الميكروفون: '+e.message}}
 function wdrvmVoiceCommand(raw){const p=String(raw).toLowerCase().replace(/[ًٌٍَُِّْ]/g,'').trim();const pages={الرئيسية:'home','الصفحة الرئيسية':'home',الإنتاج:'production','قسم الإنتاج':'production',الآلات:'machines','قسم الآلات':'machines',الصيانة:'maintenance','قسم الصيانة':'maintenance','الموارد البشرية':'workers',المخزون:'warehouse',الجودة:'quality',الطلبات:'orders',التكاليف:'finance',الطاقة:'energy',التقارير:'reports','العائد المالي':'value','إدارة المنشأة':'admin','الأعمال الدولية':'international','القانونية':'international'};if(p.includes('رجوع')){wdrvmGoBack();wdrvmSpeak('عدت إلى الصفحة السابقة');return}for(const [word,id] of Object.entries(pages)){if(p.includes(word)){showPage(id);wdrvmSpeak('تم فتح '+word);return}}if(p.includes('إنتاج اليوم')||p.includes('انتاج اليوم')){const todayValue=today(),rows=db.production.filter(x=>x.date===todayValue),qty=rows.reduce((s,x)=>s+num(x.qty),0);wdrvmSpeak('إنتاج اليوم المسجل '+qty+' وحدة ضمن '+rows.length+' سجل.');return}if(p.includes('عطل')||p.includes('أعطال')||p.includes('متوقفة')){const faults=db.faults.filter(x=>x.status!=='تم الإصلاح');const machines=db.machines.filter(x=>x.status==='متوقفة');wdrvmSpeak('عدد الأعطال غير المغلقة '+faults.length+'. وعدد الآلات المتوقفة '+machines.length+'.');showPage('maintenance');return}if(p.includes('مخزون')||p.includes('مواد')){const low=db.materials.filter(x=>num(x.qty)<=num(x.min));wdrvmSpeak(low.length?'مواد عند حد إعادة الطلب أو أقل: '+low.map(x=>x.name).join('، '):'لا توجد مواد مسجلة عند حد إعادة الطلب.');showPage('warehouse');return}if(p.includes('ملخص')||p.includes('أداء المصنع')){const prod=db.production.reduce((s,x)=>s+num(x.qty),0),open=db.faults.filter(x=>x.status!=='تم الإصلاح').length;wdrvmSpeak('ملخص البيانات المسجلة: إجمالي الإنتاج '+prod+' وحدة، الآلات '+db.machines.length+'، الأعطال المفتوحة '+open+'، العمال '+db.workers.length+'، والمواد '+db.materials.length+'.');return}wdrvmSpeak('لم أفهم الأمر. جرب: افتح الإنتاج، ما إنتاج اليوم، أعطال الآلات، أو ملخص المصنع.')}
 </script>
