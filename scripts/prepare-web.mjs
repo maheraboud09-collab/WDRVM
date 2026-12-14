@@ -10,5 +10,6 @@ await copyFile(resolve(root, 'wdrvm-cloud.html'), resolve(out, 'index.html'));
 await copyFile(resolve(root, 'manifest.webmanifest'), resolve(out, 'manifest.webmanifest'));
 await copyFile(resolve(root, 'sw.js'), resolve(out, 'sw.js'));
 await cp(resolve(root, 'icons'), resolve(out, 'icons'), { recursive: true });
+await cp(resolve(root, 'enhancements'), resolve(out, 'enhancements'), { recursive: true });
 
 console.log('Prepared the intended WDRVM cloud industrial application for Android.');
