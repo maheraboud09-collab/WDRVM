@@ -1,0 +1,56 @@
+name: WDRVM Android release check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [product-foundation-2027]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install npm dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/prepare-web.mjs
+          for file in enhancements/*.js; do node --check "$file"; done
+      - name: Prepare web application
+        run: npm run prepare:web
+      - name: Verify packaged modules
+        run: |
+          test -f www/index.html
+          test -f www/enhancements/wdrvm-command-center.js
+          test -f www/enhancements/wdrvm-scenario-lab.js
+          test -f www/enhancements/wdrvm-ai-connectivity.js
+          grep -q 'wdrvm-ai-connectivity.js' www/index.html
+      - name: Build Android debug APK
+        run: |
+          npx cap add android || true
+          npm run android:debug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wdrvm-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
