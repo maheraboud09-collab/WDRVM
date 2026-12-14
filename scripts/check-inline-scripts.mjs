@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile('wdrvm-cloud.html', 'utf8');
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checked = 0;
 for (const [, attrs, body] of scripts) {
-  if (/\\bsrc\\s*=/.test(attrs) || !body.trim()) continue;
+  if (/\bsrc\s*=/.test(attrs) || !body.trim()) continue;
   try {
     new Function(body);
     checked++;
