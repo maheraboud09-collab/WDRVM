@@ -38,6 +38,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check scripts/prepare-web.mjs
+          node --check scripts/check-inline-scripts.mjs
+          node scripts/check-inline-scripts.mjs
           for file in enhancements/*.js; do node --check "$file"; done
       - name: Prepare web application
         run: npm run prepare:web
