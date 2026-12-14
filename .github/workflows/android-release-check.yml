@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -45,7 +44,7 @@ jobs:
           grep -q 'wdrvm-ai-connectivity.js' www/index.html
       - name: Build Android debug APK
         run: |
-          npx cap add android || true
+          npx cap add android
           npm run android:debug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
