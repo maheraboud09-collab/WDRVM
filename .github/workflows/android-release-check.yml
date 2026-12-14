@@ -46,6 +46,8 @@ jobs:
       - name: Verify packaged modules
         run: |
           test -f www/index.html
+          test -f android/app/src/main/assets/index.html
+          test -f android/app/src/main/assets/enhancements/wdrvm-ai-connectivity.js
           test -f www/enhancements/wdrvm-command-center.js
           test -f www/enhancements/wdrvm-scenario-lab.js
           test -f www/enhancements/wdrvm-ai-connectivity.js
