@@ -11,6 +11,8 @@ import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
@@ -23,8 +25,9 @@ import java.io.FileOutputStream;
 import android.util.Base64;
 
 public class MainActivity extends Activity {
-    private static final String APP_HOST = "maheraboud09-collab.github.io";
-    private static final String APP_PATH = "/WDRVM/";
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String APP_PATH = "/assets/";
+    private WebViewAssetLoader assetLoader;
     private static final String AUTH_HOST = "wttcukddngyxccldksrx.supabase.co";
     private WebView webView;
     private boolean bridgeAttached = false;
@@ -94,6 +97,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         webView = new WebView(this);
+        assetLoader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -101,6 +105,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -140,7 +148,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
-        webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html");
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
     @Override public void onBackPressed() {
