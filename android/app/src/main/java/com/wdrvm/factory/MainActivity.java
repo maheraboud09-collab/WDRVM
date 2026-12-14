@@ -37,10 +37,13 @@ public class MainActivity extends Activity {
     private static final int REQUEST_MICROPHONE = 4102;
     private PermissionRequest pendingMicRequest;
 
-    private boolean isAppPage(Uri uri) {
+    private boolean isAppOrigin(Uri uri) {
         return uri != null && "https".equalsIgnoreCase(uri.getScheme())
-            && APP_HOST.equalsIgnoreCase(uri.getHost())
-            && uri.getPath() != null && uri.getPath().startsWith(APP_PATH);
+            && APP_HOST.equalsIgnoreCase(uri.getHost());
+    }
+
+    private boolean isAppPage(Uri uri) {
+        return isAppOrigin(uri) && uri.getPath() != null && uri.getPath().startsWith(APP_PATH);
     }
 
     private boolean isAuthPage(Uri uri) {
@@ -188,7 +191,7 @@ public class MainActivity extends Activity {
             PermissionRequest request = pendingMicRequest;
             pendingMicRequest = null;
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            if (granted && isAppPage(request.getOrigin())) {
+            if (granted && isAppOrigin(request.getOrigin())) {
                 request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
             } else {
                 request.deny();
