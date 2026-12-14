@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wdrvm-shell-v9';
+const CACHE_NAME = 'wdrvm-shell-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const APP_SHELL = [
   './icons/icon-192.svg',
   './icons/icon-512.svg',
   './wdrvm-cloud.html',
-  './enhancements/wdrvm-command-center.js'
+  './enhancements/wdrvm-command-center.js',
+  './enhancements/wdrvm-scenario-lab.js'
 ];
 
 self.addEventListener('install', event => {
