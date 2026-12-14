@@ -20,6 +20,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -47,7 +51,7 @@ jobs:
           test -f www/enhancements/wdrvm-ai-connectivity.js
           grep -q 'wdrvm-ai-connectivity.js' www/index.html
       - name: Build Android debug APK
-        run: npm run android:debug
+        run: gradle -p android assembleDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
