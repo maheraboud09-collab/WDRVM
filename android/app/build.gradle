@@ -1,3 +1,4 @@
+// Trigger fresh Android package build after native activity path correction.
 plugins {
     id 'com.android.application'
 }
