@@ -38,14 +38,15 @@ function eventText(event){
   const x=JSON.parse(event.data);
   if(x.type==="error"){status("خطأ صوتي: "+(x.error?.message||"تعذر إكمال المحادثة."));return}
   if(x.type==="session.started")status(liveMode==="promo"?"جاري توليد التعليق الصوتي للبرومو…":"المستشار السحابي متصل. تحدث الآن.");
-  if(x.type==="response.output_audio_transcript.delta"||x.type==="response.output_text.delta"){
-   const a=byId("e27-answer");if(a){if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}a.textContent+=x.delta||""}
+  if(x.type==="session.output_transcript.delta"||x.type==="session.input_transcript.delta"){
+   const a=byId("e27-answer");if(a){if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}a.textContent+=(x.type==="session.input_transcript.delta"?"\nأنت: ":"\nالمستشار: ")+(x.delta||"")}
   }
-  if(x.type==="response.output_audio_transcript.done"||x.type==="response.done"){
+  if(x.type==="session.started"){status(liveMode==="promo"?"محرك GPT-Live بدأ التعليق الصوتي.":"المستشار السحابي متصل. تحدث الآن.");}
+  if(x.type==="session.output_transcript.done"){
    const a=byId("e27-answer");if(a)delete a.dataset.liveTranscript;
   }
-  if(x.type==="input_audio_buffer.speech_started")status("أستمع إليك…");
-  if(x.type==="input_audio_buffer.speech_stopped")status("أحلل سؤالك الصوتي…");
+  if(x.type==="session.input_audio.speech_started")status("أستمع إليك…");
+  if(x.type==="session.input_audio.speech_stopped")status("أحلل سؤالك الصوتي…");
  }catch(_){}
 }
 async function connectLive(mode,question){
@@ -78,19 +79,13 @@ async function connectLive(mode,question){
  }
  liveChannel=livePc.createDataChannel("oai-events");
  liveChannel.onmessage=eventText;
- liveChannel.onopen=()=>{
-  status(mode==="promo"?"بدأ توليد الصوت السحابي…":"المستشار الصوتي جاهز للاستماع.");
-  if(mode==="promo"){
-   liveChannel.send(JSON.stringify({type:"conversation.item.create",item:{type:"message",role:"user",content:[{type:"input_text",text:"اقرأ النص التعريفي التالي بصوت عربي واضح واحترافي، بنبرة مؤسسية ووتيرة هادئة، دون اختصار أو إضافة: "+question}]}}));
-   liveChannel.send(JSON.stringify({type:"response.create",response:{output_modalities:["audio","text"]}}));
-  }
- };
+ liveChannel.onopen=()=>{status(mode==="promo"?"قناة GPT-Live جاهزة؛ يجري تشغيل التعليق الافتتاحي…":"المستشار الصوتي جاهز للاستماع.");};
  const offer=await livePc.createOffer();await livePc.setLocalDescription(offer);await waitIce(livePc);
  const session=await supabaseClient.auth.getSession();const token=session.data?.session?.access_token;
  if(!token)throw new Error("انتهت جلسة الدخول. أعد تحميل التطبيق.");
  const response=await fetch(edgeUrl,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"live",org_id:cloudOrg,mode:mode==="promo"?"speak":"conversation",question:mode==="promo"?question:"",sdp:livePc.localDescription.sdp})});
  if(!response.ok){let msg="فشل إنشاء جلسة الصوت.";try{msg=(await response.json()).error||msg}catch(_){}throw new Error(msg)}
- const sdp=await response.text();await livePc.setRemoteDescription({type:"answer",sdp});
+ const liveResult=await response.json();const sdp=liveResult?.transport?.sdp;if(!sdp)throw new Error("لم يصل SDP من محرك GPT-Live.");await livePc.setRemoteDescription({type:"answer",sdp});
  if(mode==="promo")status("اتصال الصوت جاهز. انتظر بدء التعليق ثم سجّل الفيديو لدمج الصوت داخله.");
  else status("المستشار الصناعي متصل صوتياً. تحدث بعد سماع نغمة الاتصال.");
 }
