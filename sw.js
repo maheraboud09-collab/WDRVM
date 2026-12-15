@@ -5,7 +5,7 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
-  './wdrvm-cloud.html',
+  './records-legacy.html',
   './wdrvm-2027-enterprise.js',
   './wdrvm-internal-industrial-engine.js'
 ];
@@ -47,8 +47,8 @@ self.addEventListener('fetch', event => {
       }).catch(async () => {
         // The current production app is index.html. Never send the home route
         // to the older cloud prototype when the network is unavailable.
-        if (url.pathname.endsWith('/wdrvm-cloud.html')) {
-          return (await caches.match('./wdrvm-cloud.html')) || Response.error();
+        if (url.pathname.endsWith('/records-legacy.html')) {
+          return (await caches.match('./records-legacy.html')) || Response.error();
         }
         return (await caches.match('./index.html')) || Response.error();
       })
