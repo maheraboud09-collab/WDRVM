@@ -61,7 +61,7 @@ async function connectLive(mode,question){
  liveMode=mode;setButtons(true);
  status(mode==="promo"?"يجري الاتصال بمحرك الصوت السحابي لإنتاج التعليق…":"يجري الاتصال بالمستشار الصناعي الصوتي…");
  livePc=new RTCPeerConnection();
- const remoteAudio=document.createElement("audio");remoteAudio.autoplay=true;remoteAudio.playsInline=true;remoteAudio.muted=true;
+ const remoteAudio=document.createElement("audio");remoteAudio.autoplay=true;remoteAudio.playsInline=true;remoteAudio.muted=false;
  document.body.appendChild(remoteAudio);
  livePc.ontrack=async e=>{
   const stream=e.streams?.[0]||new MediaStream([e.track]);remoteAudio.srcObject=stream;
@@ -69,12 +69,11 @@ async function connectLive(mode,question){
    liveAudioContext=liveAudioContext||new AudioContext();
    if(liveAudioContext.state==="suspended")await liveAudioContext.resume();
    const source=liveAudioContext.createMediaStreamSource(stream);
-   const speakers=liveAudioContext.createGain();speakers.gain.value=1;
    liveRecordDestination=liveAudioContext.createMediaStreamDestination();
-   source.connect(speakers);speakers.connect(liveAudioContext.destination);
    source.connect(liveRecordDestination);
+   await remoteAudio.play();
    remoteAudio.dataset.connected="1";
-  }catch(err){status("تم الاتصال لكن تعذر تجهيز مسار الصوت للتسجيل: "+err.message)}
+  }catch(err){status("تم الاتصال لكن تعذر تشغيل الصوت: "+err.message)}
  };
  if(mode==="chat"){
   liveMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
@@ -90,7 +89,12 @@ async function connectLive(mode,question){
  if(!token)throw new Error("انتهت جلسة الدخول. أعد تحميل التطبيق.");
  const response=await fetch(edgeUrl,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"live",org_id:cloudOrg,mode:mode==="promo"?"speak":"conversation",question:mode==="promo"?question:"",sdp:livePc.localDescription.sdp})});
  if(!response.ok){let msg="فشل إنشاء جلسة الصوت.";try{msg=(await response.json()).error||msg}catch(_){}throw new Error(msg)}
- const liveResult=await response.json();const sdp=liveResult?.transport?.sdp;if(!sdp)throw new Error("لم يصل SDP من محرك GPT-Live.");await livePc.setRemoteDescription({type:"answer",sdp});
+ const contentType=response.headers.get("content-type")||"";
+ let sdp="";
+ if(contentType.includes("application/sdp"))sdp=await response.text();
+ else {const liveResult=await response.json();sdp=liveResult?.transport?.sdp||liveResult?.sdp||"";}
+ if(!sdp.startsWith("v=0"))throw new Error("لم يصل وصف اتصال الصوت الصحيح من محرك GPT-Live.");
+ await livePc.setRemoteDescription({type:"answer",sdp});
  if(mode==="promo")status("اتصال الصوت جاهز. انتظر بدء التعليق ثم سجّل الفيديو لدمج الصوت داخله.");
  else status("المستشار الصناعي متصل صوتياً. تحدث بعد سماع نغمة الاتصال.");
 }
