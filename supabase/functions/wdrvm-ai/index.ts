@@ -10,7 +10,7 @@ const PUBLISHABLE_KEY = (() => {
   } catch { return ""; }
 })();
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const TEXT_MODEL = Deno.env.get("WDRVM_AI_MODEL") ?? "gpt-5.6-terra";
+const TEXT_MODEL = Deno.env.get("WDRVM_AI_MODEL") ?? "gpt-6.3-astra";
 const LIVE_MODEL = "gpt-live-1.1";
 const ALLOWED_ORIGINS = new Set(["https://maheraboud09-collab.github.io","http://localhost:3000","http://127.0.0.1:3000"]);
 
