@@ -61,7 +61,7 @@ jobs:
           mkdir -p android/app/src/main/java/com/wdrvm/factory2027pro
           cp /tmp/wdrvm-native/MainActivity.java android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java
           cp /tmp/wdrvm-native/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          test "$(grep -c '^package com.wdrvm.factory2027pro;' android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java)" -eq 1
+          test "$(grep -c '^package com.wdrvm.factory2027pro.next;' android/app/src/main/java/com/wdrvm/factory2027pro/MainActivity.java)" -eq 1
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -78,8 +78,8 @@ jobs:
               s = re.sub(r"""(id\s+['"]com\.android\.application['"]\s+version\s+['"])[^'"]+""", r"\g<1>8.10.1", s)
               s = re.sub(r"""((?:compileSdk|compileSdkVersion|targetSdk|targetSdkVersion)\s*(?:=\s*)?)(?:35|35L)\b""", r"\g<1>36", s)
               if p.name == "build.gradle" and p.parent.name == "app":
-                  s = re.sub(r"""(namespace\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro\2", s)
-                  s = re.sub(r"""(applicationId\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro\2", s)
+                  s = re.sub(r"""(namespace\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro.next\2", s)
+                  s = re.sub(r"""(applicationId\s+['"])[^'"]+(['"])""", r"\g<1>com.wdrvm.factory2027pro.next\2", s)
                   s = re.sub(r"""versionCode\s+\d+""", "versionCode 3", s)
                   s = re.sub(r"""versionName\s+['"][^'"]+['"]""", 'versionName "1.2.0"', s)
               p.write_text(s)
@@ -212,5 +212,5 @@ jobs:
       - name: Verify generated application identity
         run: |
           test -f android/app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release-unsigned.apk | grep -E "package: name='com.wdrvm.factory2027pro'.*versionCode='3'.*versionName='1.2.0'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release-unsigned.apk | grep -E "package: name='com.wdrvm.factory2027pro.next'.*versionCode='3'.*versionName='1.2.0'"
           echo 'Unsigned release APK identity verified.'
