@@ -40,7 +40,7 @@ function eventText(event){
   if(x.type==="session.started"){
    status(liveMode==="promo"?"محرك GPT-Live بدأ التعليق الصوتي.":"المستشار السحابي متصل. تحدث الآن.");
    if(liveMode==="promo"&&liveChannel&&liveChannel.readyState==="open"){
-    liveChannel.send(JSON.stringify({type:"session.commentary.append",delegation_id:null,content:"يرجى إلقاء التعليق الصوتي التعريفي التالي كاملاً بصوت عربي واضح واحترافي وبنبرة مؤسسية هادئة، دون اختصار أو إضافة معلومات: "+promoScript}));
+    liveChannel.send(JSON.stringify({type:"session.commentary.append",event_id:"wdrvm_promo_"+crypto.randomUUID(),delegation_id:null,content:"يرجى إلقاء التعليق الصوتي التعريفي التالي كاملاً بصوت عربي واضح واحترافي وبنبرة مؤسسية هادئة، دون اختصار أو إضافة معلومات: "+promoScript}));
    }
   }
   if(x.type==="session.output_transcript.delta"||x.type==="session.input_transcript.delta"){
