@@ -15,6 +15,13 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+      - name: Configure server-only AI secrets
+        run: |
+          supabase secrets set --project-ref wttcukddngyxccldksrx OPENAI_API_KEY="$OPENAI_API_KEY" WDRVM_AI_MODEL="$WDRVM_AI_MODEL"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          WDRVM_AI_MODEL: ${{ secrets.WDRVM_AI_MODEL }}
       - name: Deploy WDRVM AI function
         run: supabase functions deploy wdrvm-ai --project-ref wttcukddngyxccldksrx --yes
         env:
