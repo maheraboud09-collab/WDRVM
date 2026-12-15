@@ -1,0 +1,4 @@
+project_id = "wttcukddngyxccldksrx"
+
+[functions.wdrvm-ai]
+verify_jwt = true
