@@ -10,8 +10,8 @@ const PUBLISHABLE_KEY = (() => {
   } catch { return ""; }
 })();
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const TEXT_MODEL = Deno.env.get("WDRVM_AI_MODEL") ?? "gpt-6.3-astra";
-const LIVE_MODEL = "gpt-live-1.1";
+const TEXT_MODEL = Deno.env.get("WDRVM_AI_MODEL") ?? "gpt-4.1";
+const LIVE_MODEL = "gpt-realtime";
 const ALLOWED_ORIGINS = new Set(["https://maheraboud09-collab.github.io","http://localhost:3000","http://127.0.0.1:3000"]);
 
 const cors = (origin: string | null) => ({
@@ -102,12 +102,22 @@ Deno.serve(async(req:Request)=>{
       const instructions=mode==="speak"
         ?rules+"\nأنت معلّق صوتي عربي. اقرأ النص التالي كما هو دون إضافة معلومات: "+question
         :rules+"\nاسم المنشأة: "+identity.name+"\nبيانات هذه المنشأة فقط:\n"+identity.context+"\nأنت مساعد صوتي تفاعلي. استمع للمستخدم وأجب بالعربية. اسأل سؤال توضيح واحداً إذا نقصت البيانات. لا تدّع تنفيذ أي إجراء.";
-      const liveSession:any={model:LIVE_MODEL,instructions,audio:{output:{voice:"marin"}},delegation:{type:"client"},input:[{type:"message",role:"developer",content:[{type:"input_text",text:mode==="speak"?"ابدأ فور اتصال الجلسة بقراءة النص التعريفي التالي بصوت عربي واضح واحترافي، دون اختصار أو إضافة، ثم توقف: "+question:"ابدأ بتحية عربية قصيرة وعرّف بنفسك كمستشار WDRVM الصناعي، ثم استمع إلى المستخدم وأجب بناءً على بيانات منشأته المرفقة."}]}]};
-      const r=await fetch("https://api.openai.com/v1/live/sessions",{method:"POST",headers:{Authorization:"Bearer "+OPENAI_API_KEY,"Content-Type":"application/json","OpenAI-Safety-Identifier":safetyId},body:JSON.stringify({session:liveSession,transport:{type:"webrtc",sdp}})});
-      if(!r.ok){const detail=await r.text();console.error("WDRVM Live API error",r.status,detail.slice(0,500));return reply({error:"تعذر إنشاء جلسة الصوت السحابي. تحقق من تفعيل GPT-Live في حساب API."},502,origin);}
-      const liveResult=await r.json();
-      if(!liveResult?.transport?.sdp)return reply({error:"أعاد محرك الصوت استجابة غير مكتملة."},502,origin);
-      return reply(liveResult,201,origin);
+      const liveSession = {
+        model: LIVE_MODEL,
+        instructions,
+        modalities: ["audio", "text"],
+        voice: "marin",
+        input_audio_transcription: { model: "gpt-4o-mini-transcribe", language: "ar" },
+        turn_detection: { type: "server_vad", create_response: true, interrupt_response: true }
+      };
+      const form = new FormData();
+      form.set("sdp", sdp);
+      form.set("session", JSON.stringify(liveSession));
+      const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",headers:{Authorization:"Bearer "+OPENAI_API_KEY,"OpenAI-Safety-Identifier":safetyId},body:form});
+      if(!r.ok){const detail=await r.text();console.error("WDRVM Realtime API error",r.status,detail.slice(0,500));return reply({error:"تعذر إنشاء جلسة الصوت السحابي. تحقق من تفعيل Realtime API ورصيد حساب API."},502,origin);}
+      const answerSdp=await r.text();
+      if(!answerSdp.includes("v=0"))return reply({error:"أعاد محرك الصوت استجابة غير صالحة."},502,origin);
+      return new Response(answerSdp,{status:201,headers:{...cors(origin),"Content-Type":"application/sdp","Cache-Control":"no-store"}});
     }
     return reply({error:"نوع الطلب غير معروف."},400,origin);
   }catch(error){
