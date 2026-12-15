@@ -1,0 +1,65 @@
+name: WDRVM Android release check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [product-foundation-2027]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install required Android platform
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" || test -x "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install npm dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/prepare-web.mjs
+          node --check scripts/check-inline-scripts.mjs
+          node scripts/check-inline-scripts.mjs
+          for file in enhancements/*.js; do node --check "$file"; done
+      - name: Prepare web application
+        run: npm run prepare:web
+      - name: Verify packaged modules
+        run: |
+          test -f www/index.html
+          test -f android/app/src/main/assets/index.html
+          test -f android/app/src/main/assets/enhancements/wdrvm-ai-connectivity.js
+          test -f www/enhancements/wdrvm-command-center.js
+          test -f www/enhancements/wdrvm-scenario-lab.js
+          test -f www/enhancements/wdrvm-ai-connectivity.js
+          grep -q 'wdrvm-ai-connectivity.js' www/index.html
+      - name: Build Android debug APK
+        run: gradle -p android assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wdrvm-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

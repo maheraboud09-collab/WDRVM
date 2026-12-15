@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b33"><title>WDRVM | حساب كفاءة المعدات OEE</title>
+<style>
+:root{color-scheme:dark;--bg:#081426;--panel:#132b48;--line:#29415f;--txt:#e8f0fa;--muted:#9bb0c9;--cyan:#32d6d0;--green:#48d597;--gold:#ffc766;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,Tahoma,sans-serif}header{padding:18px;background:#0d2745;border-bottom:1px solid var(--line)}main{max-width:1000px;margin:auto;padding:16px}a{color:var(--cyan)}h1{font-size:22px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:13px}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 5px}input{width:100%;padding:12px;border:1px solid #405875;border-radius:8px;background:#091a2e;color:white;font:inherit}.btn{padding:11px 15px;border:1px solid var(--line);border-radius:8px;background:#1764a5;color:white;margin:8px 5px 0 0;font:inherit;cursor:pointer}.metric{font-size:12px;color:var(--muted)}.value{font-size:29px;font-weight:bold;color:var(--cyan);margin:7px 0}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}.bar{height:9px;background:#091a2e;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--cyan)}table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid var(--line);font-size:13px}footer{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><h1>WDRVM | مؤشر الفعالية الإجمالية للمعدات OEE</h1><div class="muted">أداة تشغيلية لحساب التوافر والأداء والجودة من بيانات الوردية. <a href="./index.html">العودة إلى لوحة المصنع</a></div></header>
+<main>
+<div class="card"><b>بيانات الوردية</b><div class="muted">أدخل القيم الفعلية لآلة واحدة وخلال وردية واحدة. لا تدخل زمن الاستراحات المخطط ضمن وقت الوردية.</div>
+<div class="grid">
+<div><label>اسم الآلة / الخط</label><input id="machine" placeholder="مثال: خط التعبئة 1"></div>
+<div><label>وقت الإنتاج المخطط (دقيقة)</label><input id="planned" type="number" min="1" value="480"></div>
+<div><label>زمن التوقف غير المخطط (دقيقة)</label><input id="down" type="number" min="0" value="35"></div>
+<div><label>إجمالي الوحدات المنتجة</label><input id="total" type="number" min="0" value="4200"></div>
+<div><label>الوحدات السليمة</label><input id="good" type="number" min="0" value="4070"></div>
+<div><label>زمن الدورة المثالي للوحدة (ثانية)</label><input id="cycle" type="number" min="0.001" step="0.001" value="5"></div>
+</div><button class="btn" id="calc">احسب المؤشرات</button><button class="btn" id="save">احفظ نتيجة الوردية</button><button class="btn" id="csv">تصدير CSV</button>
+<div id="error" class="bad" role="alert"></div></div>
+<div class="grid">
+<div class="card"><div class="metric">التوافر Availability</div><div class="value" id="availability">—</div><div class="bar"><i id="barA"></i></div></div>
+<div class="card"><div class="metric">الأداء Performance</div><div class="value" id="performance">—</div><div class="bar"><i id="barP"></i></div></div>
+<div class="card"><div class="metric">الجودة Quality</div><div class="value" id="quality">—</div><div class="bar"><i id="barQ"></i></div></div>
+<div class="card"><div class="metric">الفعالية الإجمالية OEE</div><div class="value" id="oee">—</div><div id="grade" class="muted">أدخل البيانات ثم احسب.</div><div class="bar"><i id="barO"></i></div></div>
+</div>
+<div class="card"><b>تفصيل الحساب</b><table><tbody id="details"><tr><td>وقت التشغيل الفعلي</td><td>—</td></tr><tr><td>زمن الإنتاج النظري</td><td>—</td></tr><tr><td>الوحدات المرفوضة</td><td>—</td></tr></tbody></table></div>
+<div class="card"><b>سجل الورديات المحفوظة على هذا الجهاز</b><div class="muted">السجل محلي في هذا المتصفح ولا يرسل إلى السحابة.</div><div id="history" class="muted">لا توجد نتائج محفوظة.</div><button class="btn" id="clear">مسح سجل هذا الجهاز</button></div>
+</main><footer>WDRVM OEE • أداة حسابية مساعدة؛ تحقق من تعريفات وقت التشغيل والدورة المثالية في مصنعك قبل اعتماد المؤشر.</footer>
+<script>
+const $=id=>document.getElementById(id);let last=null;
+function read(){return {machine:$('machine').value.trim()||'آلة غير مسماة',planned:Number($('planned').value),down:Number($('down').value),total:Number($('total').value),good:Number($('good').value),cycle:Number($('cycle').value)}}
+function pct(v){return (v*100).toFixed(1)+'%'}
+function calculate(){const d=read();$('error').textContent='';if(!Number.isFinite(d.planned)||d.planned<=0||!Number.isFinite(d.down)||d.down<0||d.down>d.planned||!Number.isInteger(d.total)||d.total<0||!Number.isInteger(d.good)||d.good<0||d.good>d.total||!Number.isFinite(d.cycle)||d.cycle<=0){$('error').textContent='تحقق من القيم: التوقف بين صفر ووقت الوردية، والسليم لا يتجاوز الإجمالي، وزمن الدورة موجب.';return null}
+const run=d.planned-d.down,ideal=d.total*d.cycle/60,availability=run/d.planned,performance=run?ideal/run:0,quality=d.total?d.good/d.total:0,oee=availability*performance*quality;
+if(performance>1.000001){$('error').textContent='تنبيه: الأداء تجاوز 100%. راجع زمن الدورة المثالي أو الوحدات أو زمن التشغيل؛ قد تكون تعريفات البيانات غير متطابقة.'}
+last={...d,run,ideal,availability,performance,quality,oee,rejected:d.total-d.good,at:new Date().toISOString()};
+[['availability',availability],['performance',performance],['quality',quality],['oee',oee]].forEach(([id,v])=>{$(id).textContent=pct(v);$('bar'+({availability:'A',performance:'P',quality:'Q',oee:'O'}[id])).style.width=Math.max(0,Math.min(100,v*100))+'%'});
+$('grade').textContent=oee>=.85?'مستوى قوي (مرجع شائع وليس معياراً إلزامياً).':oee>=.60?'فرصة واضحة للتحسين.':'يلزم تحليل أسباب الفاقد والتوقف.';
+$('grade').className=oee>=.85?'good':oee>=.60?'warn':'bad';
+$('details').innerHTML='<tr><td>وقت التشغيل الفعلي</td><td>'+run.toFixed(1)+' دقيقة</td></tr><tr><td>زمن الإنتاج النظري</td><td>'+ideal.toFixed(1)+' دقيقة</td></tr><tr><td>الوحدات المرفوضة</td><td>'+last.rejected.toLocaleString('ar')</td></tr><tr><td>فاقد التوقف</td><td>'+d.down.toFixed(1)+' دقيقة</td></tr>';
+return last}
+function history(){let rows=JSON.parse(localStorage.getItem('wdrvm_oee_history')||'[]');$('history').innerHTML=rows.length?'<table><tbody>'+rows.slice().reverse().map(x=>'<tr><td>'+new Date(x.at).toLocaleString('ar')+'</td><td>'+x.machine.replace(/[&<>"]/g,'')+'</td><td>'+pct(x.oee)+'</td><td>'+x.total.toLocaleString('ar')+' وحدة</td></tr>').join('')+'</tbody></table>':'لا توجد نتائج محفوظة.'}
+$('calc').onclick=calculate;$('save').onclick=()=>{let x=calculate();if(!x)return;let rows=JSON.parse(localStorage.getItem('wdrvm_oee_history')||'[]');rows.push(x);localStorage.setItem('wdrvm_oee_history',JSON.stringify(rows));history();alert('حُفظت نتيجة الوردية على هذا الجهاز.')};
+$('csv').onclick=()=>{let x=last||calculate();if(!x)return;let vals=['machine,planned_minutes,downtime_minutes,units_total,units_good,availability,performance,quality,oee', [x.machine,x.planned,x.down,x.total,x.good,x.availability,x.performance,x.quality,x.oee].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+vals.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='WDRVM-OEE.csv';a.click();URL.revokeObjectURL(a.href)};
+$('clear').onclick=()=>{if(confirm('مسح جميع نتائج OEE المحفوظة على هذا الجهاز؟')){localStorage.removeItem('wdrvm_oee_history');history()}};
+history();calculate();
+</script></body></html>

@@ -2,13 +2,17 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.wdrvm.factory'
-    compileSdk 36
+    namespace 'com.wdrvm.factory2027pro'
+    compileSdk 35
     defaultConfig {
-        applicationId 'com.wdrvm.factory'
+        applicationId 'com.wdrvm.factory2027pro'
         minSdk 23
-        targetSdk 36
+        targetSdk 35
         versionCode 2
         versionName '1.1.0'
     }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
 }

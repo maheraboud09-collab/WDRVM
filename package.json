@@ -7,7 +7,7 @@
     "prepare:web": "node scripts/prepare-web.mjs",
     "android:init": "npx cap add android",
     "android:sync": "npm run prepare:web && npx cap sync android",
-    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:debug": "npm run prepare:web && gradle -p android assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
