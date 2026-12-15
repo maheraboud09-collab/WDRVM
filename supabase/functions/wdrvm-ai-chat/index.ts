@@ -27,7 +27,12 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const providerKey = Deno.env.get("WDRVM_AI_API_KEY");
   const model = Deno.env.get("WDRVM_AI_MODEL");
+  const provider = (Deno.env.get("WDRVM_AI_PROVIDER") ?? "openai").toLowerCase();
   const baseUrl = Deno.env.get("WDRVM_AI_BASE_URL") ?? "https://api.openai.com/v1";
+  const allowedProviders = ["openai", "openai_compatible", "anthropic", "gemini"];
+  if (!allowedProviders.includes(provider)) {
+    return reply(503, { error: "unsupported_ai_provider", supported: allowedProviders });
+  }
   if (!supabaseUrl || !anonKey || !providerKey || !model) {
     return reply(503, { error: "ai_service_not_configured", message: "خدمة الذكاء الاصطناعي غير مهيأة على الخادم." });
   }
@@ -94,26 +99,62 @@ Deno.serve(async (req: Request) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
-    const upstream = await fetch(baseUrl.replace(/\/$/, "") + "/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Authorization": "Bearer " + providerKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
+    let upstream: Response;
+    let requestUrl = "";
+    let requestHeaders: Record<string, string> = { "Content-Type": "application/json" };
+    let requestBody: Record<string, unknown>;
+
+    if (provider === "anthropic") {
+      requestUrl = (Deno.env.get("WDRVM_AI_BASE_URL") ?? "https://api.anthropic.com/v1").replace(/\/$/, "") + "/messages";
+      requestHeaders["x-api-key"] = providerKey;
+      requestHeaders["anthropic-version"] = "2023-06-01";
+      requestBody = {
+        model, max_tokens: 1200, temperature: 0.2,
+        system: system + "\\n\\n" + "لقطة بيانات تشغيلية موثوقة النطاق، لكنها قد تكون ناقصة أو قديمة:\\n" + JSON.stringify(snapshot),
+        messages: [{ role: "user", content: message }],
+      };
+    } else if (provider === "gemini") {
+      requestUrl = (Deno.env.get("WDRVM_AI_BASE_URL") ?? "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "") + "/models/" + encodeURIComponent(model) + ":generateContent";
+      requestUrl += "?key=" + encodeURIComponent(providerKey);
+      requestBody = {
+        systemInstruction: { parts: [{ text: system + "\\n\\n" + "لقطة بيانات تشغيلية موثوقة النطاق، لكنها قد تكون ناقصة أو قديمة:\\n" + JSON.stringify(snapshot) }] },
+        contents: [{ role: "user", parts: [{ text: message }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+      };
+    } else {
+      requestUrl = baseUrl.replace(/\/$/, "") + "/chat/completions";
+      requestHeaders["Authorization"] = "Bearer " + providerKey;
+      requestBody = {
+        model, temperature: 0.2,
         messages: [
           { role: "system", content: system },
-          { role: "system", content: "لقطة بيانات تشغيلية موثوقة النطاق، لكنها قد تكون ناقصة أو قديمة:\n" + JSON.stringify(snapshot) },
+          { role: "system", content: "لقطة بيانات تشغيلية موثوقة النطاق، لكنها قد تكون ناقصة أو قديمة:\\n" + JSON.stringify(snapshot) },
           { role: "user", content: message },
         ],
-      }),
+      };
+    }
+
+    upstream = await fetch(requestUrl, {
+      method: "POST",
+      signal: controller.signal,
+      headers: requestHeaders,
+      body: JSON.stringify(requestBody),
     });
     if (!upstream.ok) {
-      return reply(502, { error: "ai_provider_error", provider_status: upstream.status });
+      return reply(502, { error: "ai_provider_error", provider, provider_status: upstream.status });
     }
     const result = await upstream.json();
-    const answer = result?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) return reply(502, { error: "empty_ai_response" });
+    let answer: string | undefined;
+    if (provider === "anthropic") {
+      answer = Array.isArray(result?.content)
+        ? result.content.filter((part: { type?: string }) => part?.type === "text").map((part: { text?: string }) => part.text ?? "").join("\\n")
+        : undefined;
+    } else if (provider === "gemini") {
+      answer = result?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("\\n");
+    } else {
+      answer = result?.choices?.[0]?.message?.content;
+    }
+    if (typeof answer !== "string" || !answer.trim()) return reply(502, { error: "empty_ai_response", provider });
     return reply(200, {
       answer: answer.trim(),
       model,
