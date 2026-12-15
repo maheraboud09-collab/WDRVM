@@ -37,14 +37,19 @@ function eventText(event){
  try{
   const x=JSON.parse(event.data);
   if(x.type==="error"){status("خطأ صوتي: "+(x.error?.message||"تعذر إكمال المحادثة."));return}
-  if(x.type==="session.started")status(liveMode==="promo"?"جاري توليد التعليق الصوتي للبرومو…":"المستشار السحابي متصل. تحدث الآن.");
+  if(x.type==="session.started"){
+   status(liveMode==="promo"?"محرك GPT-Live بدأ التعليق الصوتي.":"المستشار السحابي متصل. تحدث الآن.");
+   if(liveMode==="promo"&&liveChannel&&liveChannel.readyState==="open"){
+    liveChannel.send(JSON.stringify({type:"session.commentary.append",delegation_id:null,content:"يرجى إلقاء التعليق الصوتي التعريفي التالي كاملاً بصوت عربي واضح واحترافي وبنبرة مؤسسية هادئة، دون اختصار أو إضافة معلومات: "+promoScript}));
+   }
+  }
   if(x.type==="session.output_transcript.delta"||x.type==="session.input_transcript.delta"){
-   const a=byId("e27-answer");if(a){if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}a.textContent+=(x.type==="session.input_transcript.delta"?"\nأنت: ":"\nالمستشار: ")+(x.delta||"")}
+   const a=byId("e27-answer");if(a){
+    if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}
+    a.textContent+=(x.type==="session.input_transcript.delta"?"\nأنت: ":"\nالمستشار: ")+(x.delta||"");
+   }
   }
-  if(x.type==="session.started"){status(liveMode==="promo"?"محرك GPT-Live بدأ التعليق الصوتي.":"المستشار السحابي متصل. تحدث الآن.");}
-  if(x.type==="response.output_audio_transcript.done"||x.type==="response.done"){
-   const a=byId("e27-answer");if(a)delete a.dataset.liveTranscript;
-  }
+  if(x.type==="session.output_audio.delta"&&liveMode==="promo")status("يتم توليد الصوت السحابي وتسجيله عند بدء التسجيل.");
   if(x.type==="session.input_audio.speech_started")status("أستمع إليك…");
   if(x.type==="session.input_audio.speech_stopped")status("أحلل سؤالك الصوتي…");
  }catch(_){}
