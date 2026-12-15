@@ -120,6 +120,8 @@ async function initCloud(){
   localStorage.setItem('wdrvm_last_cloud_org',cloudOrg);
   cloudMessage('متصل بالسحابة — بيانات المنشأة محفوظة على Supabase',true);render();
   await syncCloud();
+  // Refresh subscription and platform-admin status after the authenticated session is loaded.
+  await loadSubscriptions();
  }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
 }
 let cloudSyncPending=false,cloudRetryTimer=null,cloudRetryDelay=3000;
