@@ -16,6 +16,6 @@ jobs:
         with:
           version: latest
       - name: Deploy WDRVM AI function
-        run: supabase functions deploy wdrvm-ai --project-ref wttcukddngyxccldksrx
+        run: supabase functions deploy wdrvm-ai --project-ref wttcukddngyxccldksrx --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
