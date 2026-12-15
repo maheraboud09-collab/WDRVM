@@ -1,0 +1,141 @@
+(function(){
+"use strict";
+const byId=id=>document.getElementById(id);
+let livePc=null,liveMic=null,liveChannel=null,liveAudioContext=null,liveRecordDestination=null,liveRecorder=null,liveChunks=[],liveCanvasStream=null,liveMode=null;
+const edgeUrl="https://wttcukddngyxccldksrx.supabase.co/functions/v1/wdrvm-ai";
+const promoScript="مرحباً بكم في دبليو آر دي في إم، منصة الإدارة الصناعية الذكية. تجمع بيانات الإنتاج والآلات والصيانة والموارد البشرية والمخزون والجودة والطاقة والتكاليف في رؤية تشغيلية واحدة. تساعد الإدارة على متابعة الأعطال وتحليل المؤشرات وفهم أسباب الهدر والتخطيط للطاقة الإنتاجية. وتقدم تحليلات تشغيلية وخططاً سنوية وسيناريوهات مالية مبنية على بيانات المنشأة الفعلية. دبليو آر دي في إم، رؤية أوضح، وقرارات صناعية قابلة للقياس.";
+function status(s){const x=byId("e27-status");if(x)x.textContent=s;const y=byId("e27-answer");if(y&&s.startsWith("خطأ"))y.textContent=s}
+function ready(){return typeof supabaseClient!=="undefined"&&cloudUser&&cloudOrg}
+async function analyze(){
+ const question=(byId("e27-problem")?.value||"").trim();if(!question)return status("اكتب المشكلة أولاً.");
+ if(!ready())return status("خطأ: اتصال المنشأة السحابي غير جاهز. أعد تحميل التطبيق وانتظر الاتصال.");
+ const b=byId("e27-analyze");if(b)b.disabled=true;
+ status("يجري إرسال بيانات هذه المنشأة إلى محرك WDRVM السحابي لتحليلها…");
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{action:"analyze",org_id:cloudOrg,question}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  byId("e27-answer").textContent=(data.answer||"لم يصل جواب.")+"\n\nالمحرك: "+(data.model||"WDRVM Cloud AI")+" | المنشأة: "+(data.organization||"");
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(data.answer);u.lang="ar-SA";u.rate=.94;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+  status("تم التحليل من محرك الذكاء الاصطناعي السحابي.");
+ }catch(e){status("خطأ: "+(e.message||"تعذر الاتصال بمحرك الذكاء الاصطناعي."));}
+ finally{if(b)b.disabled=false}
+}
+function setButtons(active){
+ ["e27-play","e27-stop","e27-record","e27-live-chat"].forEach(id=>{const x=byId(id);if(x)x.disabled=active&&id!=="e27-stop"});
+}
+async function waitIce(pc){
+ if(pc.iceGatheringState==="complete")return;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة تجهيز اتصال الصوت."))},12000);
+  const check=()=>{if(pc.iceGatheringState==="complete"){cleanup();resolve()}};
+  const cleanup=()=>{clearTimeout(timer);pc.removeEventListener("icegatheringstatechange",check)};
+  pc.addEventListener("icegatheringstatechange",check);
+ });
+}
+function eventText(event){
+ try{
+  const x=JSON.parse(event.data);
+  if(x.type==="error"){status("خطأ صوتي: "+(x.error?.message||"تعذر إكمال المحادثة."));return}
+  if(x.type==="session.started")status(liveMode==="promo"?"جاري توليد التعليق الصوتي للبرومو…":"المستشار السحابي متصل. تحدث الآن.");
+  if(x.type==="response.output_audio_transcript.delta"||x.type==="response.output_text.delta"){
+   const a=byId("e27-answer");if(a){if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}a.textContent+=x.delta||""}
+  }
+  if(x.type==="response.output_audio_transcript.done"||x.type==="response.done"){
+   const a=byId("e27-answer");if(a)delete a.dataset.liveTranscript;
+  }
+  if(x.type==="input_audio_buffer.speech_started")status("أستمع إليك…");
+  if(x.type==="input_audio_buffer.speech_stopped")status("أحلل سؤالك الصوتي…");
+ }catch(_){}
+}
+async function connectLive(mode,question){
+ if(!ready())throw new Error("اتصال المنشأة السحابي غير جاهز.");
+ if(!navigator.mediaDevices||!window.RTCPeerConnection)throw new Error("المتصفح لا يدعم الاتصال الصوتي المباشر. استخدم Chrome على HTTPS.");
+ await disconnect(false);
+ liveMode=mode;setButtons(true);
+ status(mode==="promo"?"يجري الاتصال بمحرك الصوت السحابي لإنتاج التعليق…":"يجري الاتصال بالمستشار الصناعي الصوتي…");
+ livePc=new RTCPeerConnection();
+ const remoteAudio=document.createElement("audio");remoteAudio.autoplay=true;remoteAudio.playsInline=true;remoteAudio.muted=true;
+ document.body.appendChild(remoteAudio);
+ livePc.ontrack=async e=>{
+  const stream=e.streams?.[0]||new MediaStream([e.track]);remoteAudio.srcObject=stream;
+  try{
+   liveAudioContext=liveAudioContext||new AudioContext();
+   if(liveAudioContext.state==="suspended")await liveAudioContext.resume();
+   const source=liveAudioContext.createMediaStreamSource(stream);
+   const speakers=liveAudioContext.createGain();speakers.gain.value=1;
+   liveRecordDestination=liveAudioContext.createMediaStreamDestination();
+   source.connect(speakers);speakers.connect(liveAudioContext.destination);
+   source.connect(liveRecordDestination);
+   remoteAudio.dataset.connected="1";
+  }catch(err){status("تم الاتصال لكن تعذر تجهيز مسار الصوت للتسجيل: "+err.message)}
+ };
+ if(mode==="chat"){
+  liveMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  liveMic.getTracks().forEach(t=>livePc.addTrack(t,liveMic));
+ }else{
+  livePc.addTransceiver("audio",{direction:"recvonly"});
+ }
+ liveChannel=livePc.createDataChannel("oai-events");
+ liveChannel.onmessage=eventText;
+ liveChannel.onopen=()=>{
+  status(mode==="promo"?"بدأ توليد الصوت السحابي…":"المستشار الصوتي جاهز للاستماع.");
+  if(mode==="promo"){
+   liveChannel.send(JSON.stringify({type:"conversation.item.create",item:{type:"message",role:"user",content:[{type:"input_text",text:"اقرأ النص التعريفي التالي بصوت عربي واضح واحترافي، بنبرة مؤسسية ووتيرة هادئة، دون اختصار أو إضافة: "+question}]}}));
+   liveChannel.send(JSON.stringify({type:"response.create",response:{output_modalities:["audio","text"]}}));
+  }
+ };
+ const offer=await livePc.createOffer();await livePc.setLocalDescription(offer);await waitIce(livePc);
+ const session=await supabaseClient.auth.getSession();const token=session.data?.session?.access_token;
+ if(!token)throw new Error("انتهت جلسة الدخول. أعد تحميل التطبيق.");
+ const response=await fetch(edgeUrl,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"live",org_id:cloudOrg,mode:mode==="promo"?"speak":"conversation",question:mode==="promo"?question:"",sdp:livePc.localDescription.sdp})});
+ if(!response.ok){let msg="فشل إنشاء جلسة الصوت.";try{msg=(await response.json()).error||msg}catch(_){}throw new Error(msg)}
+ const sdp=await response.text();await livePc.setRemoteDescription({type:"answer",sdp});
+ if(mode==="promo")status("اتصال الصوت جاهز. انتظر بدء التعليق ثم سجّل الفيديو لدمج الصوت داخله.");
+ else status("المستشار الصناعي متصل صوتياً. تحدث بعد سماع نغمة الاتصال.");
+}
+async function disconnect(show=true){
+ try{if(liveRecorder&&liveRecorder.state==="recording")liveRecorder.stop()}catch(_){}
+ if(liveChannel){try{liveChannel.close()}catch(_){}liveChannel=null}
+ if(livePc){try{livePc.close()}catch(_){}livePc=null}
+ if(liveMic){liveMic.getTracks().forEach(t=>t.stop());liveMic=null}
+ if(liveAudioContext){try{await liveAudioContext.close()}catch(_){}liveAudioContext=null}
+ liveRecordDestination=null;
+ document.querySelectorAll("audio[data-connected]").forEach(x=>x.remove());
+ setButtons(false);if(show)status("تم إنهاء الاتصال الصوتي.");
+}
+function startCombinedRecording(){
+ const canvas=byId("e27-canvas");if(!canvas||!canvas.captureStream)throw new Error("لا يمكن تسجيل المشهد المتحرك في هذا المتصفح.");
+ if(!liveRecordDestination)throw new Error("لم يصل مسار صوت الذكاء الاصطناعي بعد. انتظر حتى يبدأ التعليق الصوتي.");
+ const video=canvas.captureStream(25),tracks=[...video.getVideoTracks(),...liveRecordDestination.stream.getAudioTracks()];
+ const combined=new MediaStream(tracks),mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+ liveChunks=[];liveRecorder=new MediaRecorder(combined,mime?{mimeType:mime}:undefined);
+ liveRecorder.ondataavailable=e=>{if(e.data.size)liveChunks.push(e.data)};
+ liveRecorder.onstop=()=>{
+  const blob=new Blob(liveChunks,{type:liveRecorder.mimeType||"video/webm"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="WDRVM-2027-promo-with-AI-audio.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  combined.getTracks().forEach(t=>t.stop());status("تم تنزيل فيديو البرومو مع صوت الذكاء الاصطناعي مدمجاً داخله.");
+  const b=byId("e27-record");if(b)b.textContent="⏺ تسجيل البرومو بالصوت";
+ };
+ liveRecorder.start(500);const b=byId("e27-record");if(b)b.textContent="⏹ إيقاف التسجيل وتنزيل الفيديو";
+ status("التسجيل جارٍ: الصورة المتحركة وصوت AI داخل ملف فيديو واحد.");
+}
+async function promo(){
+ try{await connectLive("promo",promoScript);const b=byId("e27-play");if(b)b.textContent="🎙️ تم الاتصال بمحرك الصوت"}catch(e){status("خطأ: "+e.message);await disconnect(false)}
+}
+async function chat(){try{await connectLive("chat","")}catch(e){status("خطأ: "+e.message);await disconnect(false)}}
+function stopRecording(){if(liveRecorder&&liveRecorder.state==="recording")liveRecorder.stop()}
+function install(){
+ const sec=byId("e27-enterprise");if(!sec)return;
+ const promoBox=byId("e27-canvas")?.parentElement;
+ if(promoBox&&!byId("e27-live-chat")){
+  const b=document.createElement("button");b.id="e27-live-chat";b.className="btn";b.textContent="🎧 محادثة صوتية مباشرة مع المستشار";b.onclick=chat;byId("e27-play").insertAdjacentElement("afterend",b);
+ }
+ const oldAnalyze=byId("e27-analyze");if(oldAnalyze)oldAnalyze.onclick=analyze;
+ const oldPlay=byId("e27-play");if(oldPlay){oldPlay.textContent="🎙️ إنشاء برومو بصوت AI سحابي";oldPlay.onclick=promo}
+ const oldStop=byId("e27-stop");if(oldStop)oldStop.onclick=()=>disconnect(true);
+ const oldRecord=byId("e27-record");if(oldRecord){oldRecord.textContent="⏺ تسجيل البرومو بالصوت";oldRecord.onclick=()=>{try{if(liveRecorder&&liveRecorder.state==="recording")stopRecording();else startCombinedRecording()}catch(e){status("خطأ: "+e.message)}}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(install,0));else setTimeout(install,0);
+window.addEventListener("beforeunload",()=>{try{if(livePc)livePc.close();if(liveMic)liveMic.getTracks().forEach(t=>t.stop())}catch(_){}});
+})();
