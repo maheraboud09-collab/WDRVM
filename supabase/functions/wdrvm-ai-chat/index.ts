@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
       };
     } else if (provider === "gemini") {
       requestUrl = (Deno.env.get("WDRVM_AI_BASE_URL") ?? "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "") + "/models/" + encodeURIComponent(model) + ":generateContent";
-      requestUrl += "?key=" + encodeURIComponent(providerKey);
+      requestHeaders["x-goog-api-key"] = providerKey;
       requestBody = {
         systemInstruction: { parts: [{ text: system + "\\n\\n" + "لقطة بيانات تشغيلية موثوقة النطاق، لكنها قد تكون ناقصة أو قديمة:\\n" + JSON.stringify(snapshot) }] },
         contents: [{ role: "user", parts: [{ text: message }] }],
