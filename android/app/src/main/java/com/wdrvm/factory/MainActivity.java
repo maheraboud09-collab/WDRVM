@@ -1,6 +1,8 @@
 package com.wdrvm.factory2027pro;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Environment;
@@ -14,6 +16,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -28,11 +31,18 @@ public class MainActivity extends Activity {
     private static final String AUTH_HOST = "wttcukddngyxccldksrx.supabase.co";
     private WebView webView;
     private boolean bridgeAttached = false;
+    private static final int AUDIO_PERMISSION_REQUEST = 4207;
+    private PermissionRequest pendingAudioRequest;
 
     private boolean isAppPage(Uri uri) {
         return uri != null && "https".equalsIgnoreCase(uri.getScheme())
             && APP_HOST.equalsIgnoreCase(uri.getHost())
             && uri.getPath() != null && uri.getPath().startsWith(APP_PATH);
+    }
+
+    private boolean isTrustedWebOrigin(Uri uri) {
+        return uri != null && "https".equalsIgnoreCase(uri.getScheme())
+            && APP_HOST.equalsIgnoreCase(uri.getHost());
     }
 
     private boolean isAuthPage(Uri uri) {
@@ -137,10 +147,48 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                Uri origin = request.getOrigin();
+                boolean audioRequested = false;
+                for (String resource : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) audioRequested = true;
+                }
+                if (!isTrustedWebOrigin(origin) || !audioRequested) {
+                    request.deny();
+                    return;
+                }
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                        || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        pendingAudioRequest = request;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST);
+                    }
+                });
+            }
+        });
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
-        webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/wdrvm-cloud.html");
+        webView.loadUrl("https://maheraboud09-collab.github.io/WDRVM/index.html");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == AUDIO_PERMISSION_REQUEST && pendingAudioRequest != null) {
+            PermissionRequest request = pendingAudioRequest;
+            pendingAudioRequest = null;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && isTrustedWebOrigin(request.getOrigin())) {
+                request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            } else {
+                request.deny();
+                Toast.makeText(this, "لم يتم منح إذن الميكروفون", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @Override public void onBackPressed() {
