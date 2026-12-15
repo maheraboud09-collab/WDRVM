@@ -5,10 +5,19 @@ const root = process.cwd();
 const out = resolve(root, 'www');
 await mkdir(out, { recursive: true });
 
-// This is the WDRVM interface the user has been developing and explicitly identified.
-await copyFile(resolve(root, 'wdrvm-cloud.html'), resolve(out, 'index.html'));
-await copyFile(resolve(root, 'manifest.webmanifest'), resolve(out, 'manifest.webmanifest'));
-await copyFile(resolve(root, 'sw.js'), resolve(out, 'sw.js'));
+// Package the same production entry point served on GitHub Pages.
+const files = [
+  'index.html',
+  'records-legacy.html',
+  'manifest.webmanifest',
+  'sw.js',
+  'wdrvm-2027-enterprise.js',
+  'wdrvm-internal-industrial-engine.js'
+];
+
+for (const file of files) {
+  await copyFile(resolve(root, file), resolve(out, file));
+}
 await cp(resolve(root, 'icons'), resolve(out, 'icons'), { recursive: true });
 
-console.log('Prepared the intended WDRVM cloud industrial application for Android.');
+console.log('Prepared WDRVM 2027 production web app for Capacitor Android.');
