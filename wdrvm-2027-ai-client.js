@@ -42,7 +42,7 @@ function eventText(event){
    const a=byId("e27-answer");if(a){if(!a.dataset.liveTranscript){a.textContent="";a.dataset.liveTranscript="1"}a.textContent+=(x.type==="session.input_transcript.delta"?"\nأنت: ":"\nالمستشار: ")+(x.delta||"")}
   }
   if(x.type==="session.started"){status(liveMode==="promo"?"محرك GPT-Live بدأ التعليق الصوتي.":"المستشار السحابي متصل. تحدث الآن.");}
-  if(x.type==="session.output_transcript.done"){
+  if(x.type==="response.output_audio_transcript.done"||x.type==="response.done"){
    const a=byId("e27-answer");if(a)delete a.dataset.liveTranscript;
   }
   if(x.type==="session.input_audio.speech_started")status("أستمع إليك…");
