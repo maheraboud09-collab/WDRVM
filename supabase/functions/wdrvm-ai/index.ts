@@ -103,9 +103,10 @@ Deno.serve(async(req:Request)=>{
         ?rules+"\nأنت معلّق صوتي عربي. اقرأ النص التالي كما هو دون إضافة معلومات: "+question
         :rules+"\nاسم المنشأة: "+identity.name+"\nبيانات هذه المنشأة فقط:\n"+identity.context+"\nأنت مساعد صوتي تفاعلي. استمع للمستخدم وأجب بالعربية. اسأل سؤال توضيح واحداً إذا نقصت البيانات. لا تدّع تنفيذ أي إجراء.";
       const r=await fetch("https://api.openai.com/v1/live/sessions",{method:"POST",headers:{Authorization:"Bearer "+OPENAI_API_KEY,"Content-Type":"application/json","OpenAI-Safety-Identifier":safetyId},body:JSON.stringify({session:{model:LIVE_MODEL,instructions,audio:{output:{voice:"marin"}}},transport:{type:"webrtc",sdp}})});
-      const result=await r.json();
-      if(!r.ok){console.error("WDRVM Live API error",r.status,result?.error?.code??"unknown");return reply({error:"تعذر إنشاء جلسة الصوت السحابي. تحقق من تفعيل GPT-Live في حساب API."},502,origin);}
-      return reply(result,201,origin);
+      if(!r.ok){const detail=await r.text();console.error("WDRVM Live API error",r.status,detail.slice(0,500));return reply({error:"تعذر إنشاء جلسة الصوت السحابي. تحقق من تفعيل GPT-Live في حساب API."},502,origin);}
+      const answerSdp=await r.text();
+      if(!answerSdp.includes("v=0"))return reply({error:"أعاد خادم الصوت استجابة غير صالحة."},502,origin);
+      return new Response(answerSdp,{status:201,headers:{...cors(origin),"Content-Type":"application/sdp","Cache-Control":"no-store"}});
     }
     return reply({error:"نوع الطلب غير معروف."},400,origin);
   }catch(error){
