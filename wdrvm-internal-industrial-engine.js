@@ -52,7 +52,7 @@ o.push("\nمؤشرات المنشأة:", "الإنتاج: "+fmt(x.qty)+" | ال�
 if(/عطل|اعطال|توقف|متوقف|الة|ماكين|صيان/.test(t)){
 const faults=arr("faults"),machines=arr("machines");
 const asciiDigits=s=>String(s??"").replace(/[٠-٩۰-۹]/g,ch=>({"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"}[ch]));
-const numMatch=asciiDigits(t).match(/(?:اله(?:\s+الانتاج)?|ماكينه|ماكين|رقم)\s*(\d+)/);
+const numMatch=asciiDigits(t).match(/(?:اله(?:\s+الانتاج)?|ماكينه|ماكين|رقم)\s*(?:رقم\s*)?(\d+)/);
 const requested=numMatch?numMatch[1]:null;
 const matchedFaults=faults.filter(f=>{if(f.status==="تم الإصلاح")return false;if(!requested)return true;const label=asciiDigits([f.machine,f.machineName,f.machine_id,f.description].filter(Boolean).join(" "));return new RegExp("(^|\\D)"+requested+"($|\\D)").test(label)||norm(label).includes("رقم "+requested)});
 const machineMatches=machines.filter(m=>{if(!requested)return true;const label=asciiDigits([m.name,m.machine,m.id,m.code].filter(Boolean).join(" "));return new RegExp("(^|\\D)"+requested+"($|\\D)").test(label)});
@@ -106,5 +106,5 @@ $("main").appendChild(sec);$("wii-ask").onclick=ask;$("wii-question").addEventLi
 }
 function boot(){mount();if(typeof window.render==="function"&&!window.render.__wiiWrapped){const old=window.render;window.render=function(){const r=old.apply(this,arguments);try{refresh()}catch(e){}return r};window.render.__wiiWrapped=true}document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-window.WDRVMInternalEngine={version:"1.0.0",analyze:answer,metrics,recommendations,refresh,domains:domains.map(x=>x.name),scenarios:cases.map(x=>x.name)};
+window.WDRVMInternalEngine={version:"1.0.1",analyze:answer,metrics,recommendations,refresh,domains:domains.map(x=>x.name),scenarios:cases.map(x=>x.name)};
 })();
