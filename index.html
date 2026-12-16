@@ -730,7 +730,7 @@ async function loadTeamMembers(){
 }
 async function addTeamMember(){
  const email=$('teamMemberEmail').value.trim().toLowerCase(),role=$('teamMemberRole').value;
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('أدخل بريداً إلكترونياً صحيحاً.');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('أدخل بريداً إلكترونياً صحيحاً.');
  if(!cloudOrg||!cloudUser)return alert('انتظر اتصال المنشأة أولاً.');
  if(!confirm('إضافة الحساب '+email+' إلى هذه المنشأة بدور '+role+'؟'))return;
  const r=await supabaseClient.rpc('wdrvm_add_member_by_email',{p_org:cloudOrg,p_email:email,p_role:role});
