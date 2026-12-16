@@ -8,6 +8,7 @@ on:
     paths:
       - 'wdrvm-cloud.html'
       - 'wdrvm-2027-enterprise.js'
+      - 'wdrvm-2027-ai-client.js'
       - 'wdrvm-internal-industrial-engine.js'
       - 'records-legacy.html'
       - 'download.html'
