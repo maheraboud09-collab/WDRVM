@@ -23,10 +23,10 @@ async function analyze(){
     energy:(localDb.energy||[]).slice(-30)
    };
    const prompt="أنت مستشار صناعي لمنشأة واحدة. حلل المشكلة بالاستناد إلى ملخص السجلات، وميّز الحقائق عن الافتراضات، وقدّم أسباباً محتملة وخطوات آمنة قابلة للقياس ومؤشرات متابعة. لا تدّع بيانات غير موجودة ولا تصدر أوامر للآلات. المشكلة: "+question+"\\nملخص السجلات: "+JSON.stringify(summary);
-   const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{messages:[{role:"user",content:prompt}]}});
+   const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{action:"analyze",org_id:cloudOrg,question}});
    if(error)throw error;
    if(data?.error)throw new Error(data.error);
-   cloudAnswer=(data?.text||"").trim();
+   cloudAnswer=(data?.answer||"").trim();
    if(!cloudAnswer)throw new Error("وصل رد فارغ من محرك الذكاء الاصطناعي.");
   }else cloudFailure="الجلسة السحابية غير جاهزة";
  }catch(e){cloudFailure=e?.message||"تعذر الاتصال بالمزود السحابي";}
