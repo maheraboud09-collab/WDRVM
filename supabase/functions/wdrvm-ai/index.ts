@@ -60,6 +60,7 @@ async function authorize(req:Request,orgId:string){
   const sb=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+token}}});
   const auth=await sb.auth.getUser(token);
   if(auth.error||!auth.data.user)throw new Error("جلسة الدخول غير صالحة. أعد فتح التطبيق.");
+  if(auth.data.user.is_anonymous)throw new Error("اربط حسابك ببريد إلكتروني أو سجّل الدخول بحساب دائم لتفعيل المستشار السحابي.");
   const member=await sb.rpc("wdrvm_is_member",{p_org:orgId});
   if(member.error||member.data!==true)throw new Error("لا تملك صلاحية الوصول إلى بيانات هذه المنشأة.");
   const subs=await sb.rpc("wdrvm_get_my_subscription");
