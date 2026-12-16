@@ -51,7 +51,7 @@ o.push("\nالإطار الفني:\n"+(advice[d.id]||"حدد العملية وم
 o.push("\nمؤشرات المنشأة:", "الإنتاج: "+fmt(x.qty)+" | الهدر: "+(x.wastePct===null?"غير محسوب":x.wastePct.toFixed(2)+"%"),"الأعطال المفتوحة: "+x.open+" | الآلات المتوقفة: "+x.down+" | تحتاج صيانة: "+x.needs,"مطابقة الجودة: "+(x.qualityPct===null?"غير محسوبة":x.qualityPct.toFixed(2)+"%")+" | الطاقة: "+fmt(x.energy)+" kWh","قيمة المخزون: "+fmt(x.stockValue)+" | صافي الحركات المالية: "+fmt(x.net));
 if(/عطل|اعطال|توقف|متوقف|الة|ماكين|صيان/.test(t)){
 const faults=arr("faults"),machines=arr("machines");
-const numMatch=t.match(/(?:الة|ماكين|رقم)\\s*(\\d+)/);
+const numMatch=t.match(/(?:اله|اله انتاج|ماكينه|ماكين|رقم)\s*(\d+)/);
 const requested=numMatch?numMatch[1]:null;
 const matchedFaults=faults.filter(f=>f.status!=="تم الإصلاح"&&(!requested||norm(f.machine).includes(norm(requested))||norm(f.machine).includes("رقم "+requested)));
 const machineMatches=machines.filter(m=>!requested||norm(m.name||m.machine||m.id).includes(norm(requested)));
