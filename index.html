@@ -171,12 +171,26 @@ tr:hover td{background:rgba(29,77,105,.5)}
 .plant3d-filters .btn{margin:0}
 @media(max-width:600px){.plant3d-filters{align-items:stretch}.plant3d-filters input,.plant3d-filters select{width:100%;min-width:0}.plant3d-search-label{width:100%}}
 </style>
+<style>
+.exec-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:16px}.exec-head h2{margin:8px 0}.exec-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.exec-actions label{font-size:12px;color:var(--muted)}.exec-actions select{min-width:120px}
+.exec-banner{padding:12px 15px;border:1px solid #52c8e855;background:#0d3148;border-radius:12px;margin:12px 0;color:#d9f4ff}
+.exec-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.exec-kpi{background:linear-gradient(145deg,#142c43,#0d1d30);border:1px solid #42617d66;border-radius:14px;padding:17px;text-align:right;color:inherit;cursor:pointer;min-width:0}.exec-kpi:hover{border-color:#52c8e8;transform:translateY(-1px)}.exec-kpi span,.exec-kpi small{display:block;color:var(--muted)}.exec-kpi b{display:block;font-size:clamp(20px,3vw,30px);margin:8px 0;overflow-wrap:anywhere}.exec-kpi small{font-size:12px;line-height:1.6}
+.exec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.exec-panel{min-width:0;margin:0}.exec-wide{grid-column:1/-1}.exec-panel-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}.exec-panel-head h3{margin:0 0 6px}.exec-panel-head p{margin:0 0 10px}.exec-trend svg{width:100%;height:auto;max-height:260px;display:block}.exec-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.exec-risks{display:grid;gap:7px}.exec-risk{display:grid;grid-template-columns:70px 1fr auto;gap:9px;align-items:center;text-align:right;width:100%;padding:10px;border:1px solid #ffffff20;background:#0b1c2b;border-radius:9px;color:inherit}.exec-risk-level{font-size:11px;color:#ffcc7a}.exec-risk b{font-size:11px;color:#75d5ed}.exec-cover-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18}.exec-footnote{font-size:12px;color:var(--muted);padding:14px 4px;line-height:1.8}
+@media(max-width:850px){.exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-grid{grid-template-columns:1fr}.exec-wide{grid-column:auto}}
+@media(max-width:520px){.exec-kpis{grid-template-columns:1fr 1fr;gap:8px}.exec-kpi{padding:12px}.exec-risk{grid-template-columns:58px 1fr}.exec-risk b{grid-column:2}.exec-actions{width:100%}.exec-actions select{flex:1}}
+@media print{body *{visibility:hidden!important}#executive,#executive *{visibility:visible!important}#executive{display:block!important;position:absolute;inset:0;width:100%;background:white;color:black}#executive .exec-actions,#nav{display:none!important}.exec-kpi,.exec-panel{break-inside:avoid}}
+</style>
+<style>
+.exec-decision-lab{margin-top:14px}.exec-lab-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1fr);gap:16px}.exec-lab-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exec-lab-inputs label,.exec-action-form label{font-size:12px;color:var(--muted);display:block}.exec-lab-inputs input,.exec-action-form input,.exec-action-form select{display:block;width:100%;margin-top:5px;min-width:0}.exec-lab-buttons{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.exec-lab-result{border:1px solid #52c8e855;background:#091c2c;border-radius:12px;padding:14px;min-height:180px;line-height:1.8}.exec-result-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.exec-result-kpis>div{background:#142c43;border:1px solid #42617d66;border-radius:9px;padding:10px}.exec-result-kpis small,.exec-saved-row small,.exec-action-row small{display:block;color:var(--muted);font-size:11px}.exec-result-kpis b{display:block;font-size:19px;overflow-wrap:anywhere}.exec-saved-row,.exec-action-row{display:flex;align-items:center;gap:9px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff20}.exec-saved-row>span,.exec-action-row>div{flex:1;min-width:0}.exec-action-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end}.exec-action-priority{font-size:11px;color:#ffcc7a}.exec-action-row select{max-width:140px}.exec-lab-result p{font-size:13px}
+@media(max-width:850px){.exec-lab-grid{grid-template-columns:1fr}.exec-action-form{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-action-form button{grid-column:1/-1}}
+@media(max-width:520px){.exec-lab-inputs{grid-template-columns:1fr}.exec-action-form{grid-template-columns:1fr}.exec-action-form button{grid-column:auto}.exec-action-row{flex-wrap:wrap}.exec-action-row>div{min-width:65%}}
+</style>
 </head>
 <body>
 <header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="badge" href="./records-legacy.html" style="text-decoration:none">السجلات السابقة والحسابات</a><div class="badge">ENTERPRISE • CONTROL CENTER</div></div></header>
 <div id="cloudStatus" style="margin:12px 18px;padding:12px;border:1px solid #29415f;border-radius:10px;background:#10233d;color:#ffc766">جارٍ تهيئة الاتصال السحابي…</div>
 <nav id="nav">
-<button class="active" data-page="home">الرئيسية</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="value">العائد المالي</button><button data-page="admin">إدارة المنشأة</button>
+<button class="active" data-page="home">الرئيسية</button><button data-page="executive">مركز القرار التنفيذي</button><button data-page="production">الإنتاج</button><button data-page="machines">الآلات</button><button data-page="maintenance">الصيانة</button><button data-page="workers">الموارد البشرية</button><button data-page="warehouse">المخزون</button><button data-page="quality">الجودة</button><button data-page="orders">الطلبات</button><button data-page="finance">التكاليف</button><button data-page="energy">الطاقة</button><button data-page="reports">التقارير</button><button data-page="ai">المحلل الذكي</button><button data-page="value">العائد المالي</button><button data-page="admin">إدارة المنشأة</button>
 </nav>
 <main>
 <section id="home" class="page active"><h2>لوحة قيادة المصنع</h2><div class="note"><b>عرض توضيحي لصاحب المصنع:</b> يمكنك تشغيل بيانات مصنع افتراضي لرؤية اللوحات والمؤشرات دون خلطها ببيانات منشأتك. البيانات الافتراضية محلية ولا تُرفع إلى السحابة، ويمكن استعادة بيانات الجهاز السابقة عند الخروج من العرض. <button class="btn primary" onclick="activateDemoMode()">تشغيل العرض التوضيحي</button> <button class="btn" onclick="exitDemoMode()">إنهاء العرض واستعادة بياناتي</button></div><div id="demoNotice" class="note warn" style="display:none">أنت الآن في وضع العرض التوضيحي. جميع الأرقام والسجلات المعروضة افتراضية وليست نتائج مصنع حقيقي.</div><div class="grid">
@@ -203,6 +217,43 @@ tr:hover td{background:rgba(29,77,105,.5)}
  <div class="plant3d-footer"><span id="plant3DStats">بانتظار بيانات الآلات</span><button class="btn" onclick="showPage('machines')">إدارة الآلات ←</button></div>
 </section>
 <div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
+<section id="executive" class="page">
+ <div class="exec-head"><div><span class="pill">WDRVM • EXECUTIVE OPERATIONS INTELLIGENCE</span><h2>مركز القرار التنفيذي</h2><p class="muted">صورة إدارية موحدة مبنية على سجلات المنشأة الفعلية، مع إظهار ما لا تتوفر له بيانات بدلاً من اختلاق مؤشرات.</p></div><div class="exec-actions"><label for="execRange">فترة التحليل</label><select id="execRange"><option value="7">7 أيام</option><option value="30" selected>30 يوماً</option><option value="90">90 يوماً</option><option value="all">كل السجلات</option></select><button class="btn" type="button" id="execPrint">طباعة التقرير التنفيذي</button></div></div>
+ <div class="exec-banner" id="execStatus" role="status">يتم تحليل سجلات المنشأة…</div>
+ <div class="exec-kpis" id="execKpis"></div>
+ <div class="exec-grid">
+  <article class="box exec-panel exec-wide"><div class="exec-panel-head"><div><h3>اتجاه الإنتاج والجودة</h3><p class="muted">الإنتاج المسجل والمنتج الجيد حسب التاريخ، دون تقدير ساعات تشغيل غير مسجلة.</p></div><span class="pill">ACTUAL RECORDS</span></div><div id="execTrend" class="exec-trend"></div></article>
+  <article class="box exec-panel"><div class="exec-panel-head"><div><h3>سجل المخاطر والأولويات</h3><p class="muted">قائمة إجراءات مستخرجة من حالة السجلات الحالية.</p></div></div><div id="execRisks" class="exec-risks"></div></article>
+  <article class="box exec-panel"><div class="exec-panel-head"><div><h3>جاهزية البيانات التشغيلية</h3><p class="muted">مؤشرات توضح أين يحتاج النظام إلى بيانات أدق.</p></div></div><div id="execCoverage" class="exec-coverage"></div></article>
+  <article class="box exec-panel exec-wide"><div class="exec-panel-head"><div><h3>ملخص الأداء حسب المنتج</h3><p class="muted">الكميات والهدر ونسبة المنتج الجيد للفترة المحددة.</p></div><button class="btn" type="button" id="execExport">تصدير CSV</button></div><div class="tablewrap"><table><thead><tr><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>جيد %</th><th>السجلات</th></tr></thead><tbody id="execProducts"></tbody></table></div></article>
+ </div>
+ <article class="box exec-panel exec-wide exec-decision-lab">
+  <div class="exec-panel-head"><div><h3>مختبر القرارات والاستثمار التشغيلي</h3><p class="muted">اختبر أثر تقليل التوقف والهدر على الطاقة الإنتاجية والهامش. لا يغيّر هذا المختبر سجلات الإنتاج ولا يرسل أوامر إلى الآلات.</p></div><span class="pill">WHAT-IF • ROI</span></div>
+  <div class="exec-lab-grid">
+   <div class="exec-lab-inputs">
+    <label>اسم الخط / العملية<input id="labLine" maxlength="80" placeholder="مثال: خط الغزل 1"></label>
+    <label>الطاقة الاسمية (وحدة / ساعة)<input id="labRate" type="number" min="0" step="any" placeholder="أدخل قيمة فعلية"></label>
+    <label>ساعات العمل المخططة يومياً<input id="labHours" type="number" min="0.1" max="24" step=".1" placeholder="مثلاً 16"></label>
+    <label>التوقف الحالي (ساعة / يوم)<input id="labDown" type="number" min="0" max="24" step=".1" placeholder="مثلاً 2"></label>
+    <label>الهدر الحالي %<input id="labWaste" type="number" min="0" max="100" step=".1" placeholder="مثلاً 4"></label>
+    <label>الطلب اليومي (وحدة جيدة)<input id="labDemand" type="number" min="0" step="any" placeholder="اتركه فارغاً إن لم يتوفر"></label>
+    <label>هامش المساهمة لكل وحدة جيدة<input id="labMargin" type="number" min="0" step="any" placeholder="بعد التكلفة المتغيرة"></label>
+    <label>تكلفة الاستثمار<input id="labInvestment" type="number" min="0" step="any" placeholder="تكلفة المشروع"></label>
+    <label>أيام العمل شهرياً<input id="labDays" type="number" min="1" max="31" value="26"></label>
+    <label>خفض التوقف المتوقع %<input id="labRecover" type="number" min="0" max="100" value="30"></label>
+    <label>خفض الهدر المتوقع %<input id="labWasteCut" type="number" min="0" max="100" value="20"></label>
+    <div class="exec-lab-buttons"><button class="btn primary" type="button" id="labCalculate">احسب السيناريو</button><button class="btn" type="button" id="labUseRecords">استخرج متوسط الإنتاج من السجلات</button><button class="btn" type="button" id="labSave">احفظ السيناريو</button></div>
+   </div>
+   <div class="exec-lab-results"><div id="labResult" class="exec-lab-result" aria-live="polite">أدخل بيانات الخط والتكلفة والطلب المتاح، ثم احسب السيناريو. لا تُعرض أرباح تقديرية قبل إدخال هامش مساهمة موثق.</div><div id="labSaved" class="exec-lab-saved"></div></div>
+  </div>
+ </article>
+ <article class="box exec-panel exec-wide">
+  <div class="exec-panel-head"><div><h3>سجل تنفيذ القرارات</h3><p class="muted">حوّل توصيات التحليل إلى مهام لها مسؤول وموعد وحالة متابعة. يُحفظ هذا السجل محلياً على هذا الجهاز.</p></div></div>
+  <div class="exec-action-form"><label>الإجراء المطلوب<input id="actionTitle" maxlength="160" placeholder="مثال: تحليل سبب توقف ماكينة الغزل"></label><label>المسؤول<input id="actionOwner" maxlength="80" placeholder="اسم المسؤول"></label><label>موعد الإنجاز<input id="actionDue" type="date"></label><label>الأولوية<select id="actionPriority"><option>عالية</option><option>متوسطة</option><option>منخفضة</option></select></label><button class="btn primary" id="actionAdd" type="button">إضافة إلى خطة التنفيذ</button></div>
+  <div id="actionList" class="exec-action-list"></div>
+ </article>
+ <div class="exec-footnote">تنبيه مهني: لا يعرض هذا المركز OEE أو MTBF أو MTTR أو تكلفة توقف فعلية لعدم وجود حقول كافية لقياسها حالياً. لا تُعد مؤشرات التغطية دليلاً على اكتمال بيانات المصنع.</div>
+</section>
 <section id="production" class="page"><h2>إدارة الإنتاج والتخطيط</h2><div class="box"><div class="layout"><div><label>المنتج / الصنف</label><input id="productName" placeholder="اسم المنتج"><label>الكمية المنتجة</label><input id="productionQty" type="number" min="0" placeholder="0"></div><div><label>كمية الهدر</label><input id="productionWaste" type="number" min="0" placeholder="0"><label>تاريخ الإنتاج</label><input id="productionDate" type="date"></div></div><button class="btn primary" onclick="addProduction()">حفظ سجل الإنتاج</button></div><div class="box production-analytics" id="productionAnalytics"><div class="analytics-head"><div><span class="pill">PRODUCTION INTELLIGENCE</span><h3>تحليلات الإنتاج والأداء</h3><p class="muted">مؤشرات محسوبة من سجلات الإنتاج المحفوظة فقط.</p></div><div class="analytics-actions"><label for="productionRange">الفترة</label><select id="productionRange"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوماً</option><option value="90">آخر 90 يوماً</option><option value="all">كل السجلات</option></select><button class="btn" type="button" id="productionExport">تصدير CSV</button></div></div><div class="analytics-kpis" id="productionKpis"></div><div class="analytics-chart-wrap"><div class="analytics-chart-title">الإنتاج اليومي والمنتج الجيد</div><div id="productionTrend" class="analytics-chart"></div></div><div class="analytics-bottom"><div><h4>أداء المنتجات</h4><div class="tablewrap"><table><thead><tr><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>نسبة الجيد</th></tr></thead><tbody id="productionProducts"></tbody></table></div></div><div><h4>مقارنة آخر 7 أيام</h4><div id="productionCompare" class="analytics-compare"></div><div class="note">لا يحسب النظام OEE أو توافر الآلات دون تسجيل أزمنة التشغيل والتوقف والسرعة المستهدفة؛ لن يعرض مؤشرات غير مدعومة بالبيانات.</div></div></div></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>كفاءة الإنتاج</th><th>إجراء</th></tr></thead><tbody id="productionTable"></tbody></table></div></section>
 <section id="machines" class="page"><h2>إدارة الأصول والآلات</h2><div class="box layout"><div><label>اسم / رمز الآلة</label><input id="machineName" placeholder="مثال: M-01"><label>القسم</label><input id="machineDept" placeholder="القسم"></div><div><label>حالة الآلة</label><select id="machineStatus"><option>تعمل</option><option>متوقفة</option><option>تحتاج صيانة</option></select><label>تاريخ آخر صيانة</label><input id="machineService" type="date"><label>فترة الصيانة الوقائية (يوم)</label><input id="machineInterval" type="number" min="1" max="3650" value="30"></div></div><button class="btn primary" onclick="addMachine()">إضافة آلة</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>القسم</th><th>الحالة</th><th>آخر صيانة</th><th>الفترة (يوم)</th><th>موعد الصيانة التالي</th><th>الاستحقاق</th><th>إجراء</th></tr></thead><tbody id="machineTable"></tbody></table></div></section>
 <section id="maintenance" class="page"><h2>الصيانة وإدارة الأعطال</h2><div class="box layout"><div><label>الآلة</label><input id="faultMachine" placeholder="اسم الآلة"><label>الأولوية</label><select id="faultPriority"><option>عادي</option><option>متوسط</option><option>عاجل</option></select></div><div><label>وصف العطل والإجراء المطلوب</label><textarea id="faultDescription" placeholder="وصف المشكلة..."></textarea><label>الحالة</label><select id="faultStatus"><option>مفتوح</option><option>قيد الإصلاح</option><option>تم الإصلاح</option></select></div></div><button class="btn primary" onclick="addFault()">تسجيل العطل</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>الوصف</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="faultTable"></tbody></table></div></section>
@@ -507,7 +558,105 @@ function exportProductionCSV(){
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WDRVM-production-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
+function readDecisionLab(){
+ const ids=['labRate','labHours','labDown','labWaste','labDemand','labMargin','labInvestment','labDays','labRecover','labWasteCut'];
+ const v={};ids.forEach(id=>{const el=$(id);v[id]=el&&el.value.trim()!==''?Number(el.value):null});
+ const required=['labRate','labHours','labDown','labWaste','labMargin','labInvestment','labDays','labRecover','labWasteCut'];
+ const missing=required.filter(id=>v[id]===null||!Number.isFinite(v[id]));
+ if(missing.length)return {error:'أكمل الحقول الأساسية: الطاقة الاسمية، ساعات العمل، التوقف، الهدر، هامش المساهمة، الاستثمار، أيام العمل، وخفض التوقف والهدر.'};
+ if(v.labRate<=0||v.labHours<=0||v.labHours>24||v.labDown<0||v.labDown>v.labHours||v.labWaste<0||v.labWaste>=100||v.labMargin<0||v.labInvestment<0||v.labDays<1||v.labDays>31||v.labRecover<0||v.labRecover>100||v.labWasteCut<0||v.labWasteCut>100)return {error:'تحقق من الحدود: التوقف لا يتجاوز ساعات العمل، والهدر أقل من 100%، والنسب بين 0 و100.'};
+ if(v.labDemand!==null&&(!Number.isFinite(v.labDemand)||v.labDemand<0))return {error:'الطلب اليومي يجب أن يكون رقماً موجباً أو اتركه فارغاً.'};
+ const available=v.labHours-v.labDown,improvedDown=v.labDown*(1-v.labRecover/100),futureHours=v.labHours-improvedDown;
+ const currentGross=v.labRate*available,futureGross=v.labRate*futureHours;
+ const currentGood=currentGross*(1-v.labWaste/100),futureWaste=v.labWaste*(1-v.labWasteCut/100),futureGood=futureGross*(1-futureWaste/100);
+ const demand=v.labDemand,servedNow=demand===null?null:Math.min(currentGood,demand),servedFuture=demand===null?null:Math.min(futureGood,demand);
+ const additional=demand===null?futureGood-currentGood:servedFuture-servedNow;
+ const dailyBenefit=additional*v.labMargin,monthlyBenefit=dailyBenefit*v.labDays,annualBenefit=monthlyBenefit*12,netAnnual=annualBenefit-v.labInvestment;
+ const payback=monthlyBenefit>0?v.labInvestment/monthlyBenefit:null;
+ return {values:v,line:$('labLine')?.value.trim()||'خط غير مسمى',currentGross,futureGross,currentGood,futureGood,futureWaste,additional,dailyBenefit,monthlyBenefit,annualBenefit,netAnnual,payback,demand,servedNow,servedFuture,calculatedAt:new Date().toISOString()};
+}
+function renderDecisionLab(){
+ const result=$('labResult');if(result&&!window._wdrvmLabResult)result.textContent='أدخل بيانات الخط والتكلفة والطلب المتاح، ثم احسب السيناريو.';
+ const saved=$('labSaved');if(saved){const list=loadLabScenarios();saved.innerHTML='<h4>السيناريوهات المحفوظة على هذا الجهاز ('+list.length+')</h4>'+(list.length?list.slice().reverse().map((x,i)=>'<div class="exec-saved-row"><span><b>'+esc(x.line)+'</b><small>'+new Date(x.calculatedAt).toLocaleDateString('ar')+' · تحسن '+fmt(x.additional)+' وحدة/يوم</small></span><button type="button" class="btn" data-lab-load="'+(list.length-1-i)+'">عرض</button><button type="button" class="btn danger" data-lab-delete="'+(list.length-1-i)+'">حذف</button></div>').join(''):'<p class="muted">لم تحفظ سيناريوهات بعد.</p>')}
+ const actions=$('actionList');if(actions){const rows=loadDecisionActions();actions.innerHTML=rows.length?rows.slice().reverse().map((x,i)=>'<div class="exec-action-row"><span class="exec-action-priority">'+esc(x.priority)+'</span><div><b>'+esc(x.title)+'</b><small>المسؤول: '+esc(x.owner||'غير محدد')+' · الموعد: '+esc(x.due||'غير محدد')+'</small></div><select data-action-status="'+(rows.length-1-i)+'"><option '+(x.status==='جديدة'?'selected':'')+'>جديدة</option><option '+(x.status==='قيد التنفيذ'?'selected':'')+'>قيد التنفيذ</option><option '+(x.status==='مكتملة'?'selected':'')+'>مكتملة</option><option '+(x.status==='متعثرة'?'selected':'')+'>متعثرة</option></select><button class="btn danger" data-action-delete="'+(rows.length-1-i)+'">حذف</button></div>').join(''):'<p class="muted">لا توجد إجراءات مسجلة. أضف أول إجراء بعد مراجعة المخاطر.</p>'}
+}
+function loadLabScenarios(){try{const x=JSON.parse(localStorage.getItem('wdrvm_lab_scenarios')||'[]');return Array.isArray(x)?x:[]}catch(_){return []}}
+function loadDecisionActions(){try{const x=JSON.parse(localStorage.getItem('wdrvm_decision_actions')||'[]');return Array.isArray(x)?x:[]}catch(_){return []}}
+function showLabScenario(x){
+ const box=$('labResult');if(!box)return;window._wdrvmLabResult=x;
+ const money=v=>fmt(v);
+ box.innerHTML='<div class="exec-result-heading"><span class="pill">SCENARIO ANALYSIS • '+esc(x.line)+'</span><h4>الأثر التشغيلي والمالي المتوقع</h4></div><div class="exec-result-kpis"><div><small>الإنتاج الجيد حالياً / يوم</small><b>'+fmt(x.currentGood)+'</b></div><div><small>الإنتاج الجيد بعد التحسين</small><b>'+fmt(x.futureGood)+'</b></div><div><small>وحدات إضافية قابلة للبيع / يوم</small><b>'+fmt(x.additional)+'</b></div><div><small>منفعة شهرية تقديرية</small><b>'+money(x.monthlyBenefit)+'</b></div><div><small>منفعة سنوية قبل الاستثمار</small><b>'+money(x.annualBenefit)+'</b></div><div><small>استرداد الاستثمار</small><b>'+(x.payback===null?'غير متحقق':x.payback.toFixed(1)+' شهر')+'</b></div></div><p>الإنتاج الإجمالي النظري: '+fmt(x.currentGross)+' ← '+fmt(x.futureGross)+' وحدة/يوم. الهدر المتوقع بعد التحسين: '+x.futureWaste.toFixed(2)+'%.</p><p>'+(x.demand===null?'لم يُدخل طلب سوق؛ تم افتراض إمكانية تصريف كامل الإنتاج الإضافي، لذا لا تعتمد المنفعة قبل التحقق من الطلب.':'تم تقييد الوحدات الإضافية بالطلب المدخل ('+fmt(x.demand)+' وحدة/يوم).')+'</p><p>المنفعة السنوية الصافية بعد خصم الاستثمار الأولي: '+money(x.netAnnual)+'.</p><p class="exec-footnote">هذه محاكاة حساسية وليست توقعاً مضموناً. تفترض ثبات الطاقة الاسمية وهامش المساهمة وأيام العمل، وعدم وجود تكاليف تشغيل إضافية أو قيود جودة/سوق غير مدخلة. تحقق من الأرقام مع الإدارة المالية والهندسية.</p>';
+}
+function calculateDecisionLab(){
+ const x=readDecisionLab(),box=$('labResult');if(x.error){if(box)box.textContent=x.error;window._wdrvmLabResult=null;return}
+ showLabScenario(x);
+}
+function bindDecisionLab(){
+ const calc=$('labCalculate'),save=$('labSave'),use=$('labUseRecords'),add=$('actionAdd');
+ if(calc&&!calc.dataset.bound){calc.dataset.bound='1';calc.addEventListener('click',calculateDecisionLab)}
+ if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',()=>{const x=window._wdrvmLabResult;if(!x)return alert('احسب السيناريو أولاً');const list=loadLabScenarios();list.push(x);localStorage.setItem('wdrvm_lab_scenarios',JSON.stringify(list.slice(-30)));renderDecisionLab()})}
+ if(use&&!use.dataset.bound){use.dataset.bound='1';use.addEventListener('click',()=>{const rows=(db.production||[]).filter(x=>x.date&&new Date(x.date+'T00:00:00')>=new Date(Date.now()-30*86400000));const days=new Set(rows.map(x=>x.date)).size;if(!rows.length||!days)return alert('لا توجد سجلات إنتاج بتاريخ صالح خلال آخر 30 يوماً');const qty=rows.reduce((a,x)=>a+num(x.qty),0)/days,waste=rows.reduce((a,x)=>a+num(x.waste),0),total=rows.reduce((a,x)=>a+num(x.qty),0);$('labLine').value='متوسط الإنتاج المسجل';$('labRate').value=(qty/8).toFixed(2);$('labHours').value='8';$('labDown').value='0';$('labWaste').value=total?(waste/total*100).toFixed(2):'0';alert('استُخرج متوسط '+fmt(qty)+' وحدة لكل يوم مسجل، وافترضت 8 ساعات تشغيل لأغراض تعبئة الطاقة الاسمية فقط. صحح ساعات التشغيل والطاقة وفق واقع الخط قبل اعتماد أي نتيجة.')})}
+ if(add&&!add.dataset.bound){add.dataset.bound='1';add.addEventListener('click',()=>{const title=$('actionTitle')?.value.trim();if(!title)return alert('اكتب الإجراء المطلوب');const rows=loadDecisionActions();rows.push({title,owner:$('actionOwner').value.trim(),due:$('actionDue').value,priority:$('actionPriority').value,status:'جديدة',createdAt:new Date().toISOString()});localStorage.setItem('wdrvm_decision_actions',JSON.stringify(rows.slice(-200)));['actionTitle','actionOwner','actionDue'].forEach(id=>$(id).value='');renderDecisionLab()})}
+ const root=$('executive');if(root&&!root.dataset.labEvents){root.dataset.labEvents='1';root.addEventListener('click',e=>{const load=e.target.closest('[data-lab-load]'),del=e.target.closest('[data-lab-delete]'),act=e.target.closest('[data-action-delete]');if(load){const x=loadLabScenarios()[Number(load.dataset.labLoad)];if(x)showLabScenario(x)}if(del){const rows=loadLabScenarios();rows.splice(Number(del.dataset.labDelete),1);localStorage.setItem('wdrvm_lab_scenarios',JSON.stringify(rows));renderDecisionLab()}if(act){const rows=loadDecisionActions();rows.splice(Number(act.dataset.actionDelete),1);localStorage.setItem('wdrvm_decision_actions',JSON.stringify(rows));renderDecisionLab()}});root.addEventListener('change',e=>{const sel=e.target.closest('[data-action-status]');if(sel){const rows=loadDecisionActions(),i=Number(sel.dataset.actionStatus);if(rows[i])rows[i].status=sel.value;localStorage.setItem('wdrvm_decision_actions',JSON.stringify(rows));renderDecisionLab()}})}
+ bindDecisionLab();
+}
+function renderExecutiveCockpit(){
+ const root=$('executive');if(!root)return;
+ const rangeEl=$('execRange'),printBtn=$('execPrint'),exportBtn=$('execExport');
+ if(rangeEl&&!rangeEl.dataset.bound){rangeEl.dataset.bound='1';rangeEl.addEventListener('change',renderExecutiveCockpit)}
+ if(printBtn&&!printBtn.dataset.bound){printBtn.dataset.bound='1';printBtn.addEventListener('click',()=>{showPage('executive');window.print()})}
+ if(exportBtn&&!exportBtn.dataset.bound){exportBtn.dataset.bound='1';exportBtn.addEventListener('click',exportExecutiveCSV)}
+ const range=$('execRange')?.value||'30',now=new Date(),cutoff=range==='all'?null:new Date(now.getFullYear(),now.getMonth(),now.getDate()-Number(range)+1);
+ const within=x=>{const d=new Date(String(x.date||'')+'T00:00:00');return !Number.isNaN(d.getTime())&&(!cutoff||d>=cutoff)&&d<=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)};
+ const production=(db.production||[]).filter(within),quality=(db.quality||[]).filter(within),energy=(db.energy||[]).filter(within),finance=(db.finance||[]).filter(within);
+ const sum=(xs,key)=>xs.reduce((a,x)=>a+num(x[key]),0),qty=sum(production,'qty'),waste=sum(production,'waste'),good=Math.max(0,qty-waste),yieldPct=qty?good/qty*100:null;
+ const machines=db.machines||[],faults=(db.faults||[]).filter(x=>x.status!=='تم الإصلاح'),stopped=machines.filter(x=>/متوقف/.test(String(x.status||'')));
+ const checked=sum(quality,'checked'),passed=sum(quality,'passed'),qualityPct=checked?passed/checked*100:null;
+ const stock=db.materials||[],low=stock.filter(x=>num(x.qty)<=num(x.min)),stockValue=stock.reduce((a,x)=>a+num(x.qty)*num(x.price),0);
+ const overdue=machines.filter(m=>{if(!m.service)return false;const d=new Date(m.service+'T00:00:00');if(Number.isNaN(d.getTime()))return false;d.setDate(d.getDate()+Math.max(1,Number(m.serviceIntervalDays)||30));return d<new Date(now.getFullYear(),now.getMonth(),now.getDate())});
+ const income=finance.filter(x=>x.type==='إيراد').reduce((a,x)=>a+num(x.amount),0),expenses=finance.filter(x=>x.type==='مصروف').reduce((a,x)=>a+num(x.amount),0),energyCost=energy.reduce((a,x)=>a+num(x.qty)*num(x.rate),0),energyQty=sum(energy,'qty');
+ const pending=(db.orders||[]).filter(x=>!['مكتمل','مغلق','ملغي','ملغى'].includes(x.status));
+ const fmt=v=>Number(v||0).toLocaleString('ar',{maximumFractionDigits:2}),pct=v=>v===null?'غير متاح':v.toFixed(1)+'%';
+ const kpis=[
+  ['الإنتاج المسجل',fmt(qty),'إجمالي الكميات خلال الفترة','production'],
+  ['المنتج الجيد',yieldPct===null?'—':pct(yieldPct),fmt(good)+' وحدة صالحة وفق سجل الهدر','production'],
+  ['أعطال غير مغلقة',fmt(faults.length),stopped.length+' آلة بحالة توقف مسجلة','maintenance'],
+  ['مخاطر المخزون',fmt(low.length), 'مواد عند حد إعادة الطلب أو دونه','warehouse'],
+  ['صافي الحركة المالية',fmt(income-expenses), 'إيرادات '+fmt(income)+' − مصروفات '+fmt(expenses),'finance'],
+  ['تكلفة الطاقة المسجلة',fmt(energyCost),fmt(energyQty)+' kWh × التعرفة المدخلة','energy']
+ ];
+ const kh=$('execKpis');if(kh)kh.innerHTML=kpis.map((x,i)=>'<button class="exec-kpi" type="button" data-go="'+x[3]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('');
+ kh?.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+ const status=$('execStatus');if(status)status.textContent='الفترة: '+(range==='all'?'كل السجلات':range+' يوماً')+' • تم تحليل '+production.length+' سجل إنتاج و'+machines.length+' آلة و'+faults.length+' عطل مفتوح. جميع القيم محسوبة من البيانات المسجلة.';
+ const days=14,labels=[],series=[];for(let i=days-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');labels.push(key);const rows=production.filter(x=>x.date===key);series.push({qty:sum(rows,'qty'),good:Math.max(0,sum(rows,'qty')-sum(rows,'waste'))})}
+ const chart=$('execTrend');if(chart){
+  const max=Math.max(1,...series.map(x=>x.qty)),W=760,H=230,L=48,R=14,T=16,B=34,ih=H-T-B,iw=W-L-R;
+  const pts=key=>series.map((x,i)=>{const xx=L+(series.length===1?iw/2:i*iw/(series.length-1)),yy=T+ih-(x[key]/max)*ih;return [xx,yy]});
+  const path=p=>p.map((x,i)=>(i?'L':'M')+x[0].toFixed(1)+' '+x[1].toFixed(1)).join(' ');
+  const grid=[0,.5,1].map(v=>{const y=T+ih-v*ih;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" opacity=".15"/><text x="4" y="'+(y+4)+'" fill="currentColor" opacity=".7" font-size="11">'+fmt(max*v)+'</text>'}).join('');
+  const ticks=labels.map((x,i)=>i%2===0?'<text x="'+(L+i*iw/(days-1))+'" y="'+(H-8)+'" text-anchor="middle" fill="currentColor" opacity=".7" font-size="10">'+x.slice(5)+'</text>':'').join('');
+  chart.innerHTML=production.length?'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="اتجاه الإنتاج والمنتج الجيد خلال آخر أربعة عشر يوماً">'+grid+'<path d="'+path(pts('qty'))+'" fill="none" stroke="#52c8e8" stroke-width="3"/><path d="'+path(pts('good'))+'" fill="none" stroke="#55d6a2" stroke-width="3"/>'+ticks+'</svg><div class="exec-legend"><span>━━ الإنتاج</span><span>━━ المنتج الجيد</span></div>':'<div class="note">لا توجد سجلات إنتاج ضمن الفترة المختارة؛ أضف سجلات فعلية لعرض الاتجاه.</div>';
+ }
+ const risks=[];
+ faults.forEach(f=>risks.push({level:/عاجل/.test(f.priority||'')?'حرج':'مرتفع',text:(f.machine||'آلة غير محددة')+' — '+(f.description||'عطل مفتوح'),page:'maintenance'}));
+ stopped.forEach(m=>risks.push({level:'مرتفع',text:'آلة متوقفة: '+(m.name||'بدون اسم'),page:'machines'}));
+ overdue.forEach(m=>risks.push({level:'متوسط',text:'صيانة دورية متأخرة: '+(m.name||'آلة'),page:'machines'}));
+ low.forEach(m=>risks.push({level:'متوسط',text:'مخزون منخفض: '+(m.name||m.material||'مادة غير مسماة')+' — الرصيد '+fmt(m.qty)+' / الحد '+fmt(m.min),page:'warehouse'}));
+ pending.forEach(o=>risks.push({level:'متابعة',text:'طلب '+(o.no||'دون رقم')+' — '+(o.item||'صنف')+' — '+(o.status||'دون حالة'),page:'orders'}));
+ const rh=$('execRisks');if(rh)rh.innerHTML=risks.length?risks.slice(0,16).map(r=>'<button class="exec-risk" type="button" data-go="'+r.page+'"><span class="exec-risk-level">'+esc(r.level)+'</span><span>'+esc(r.text)+'</span><b>فتح ←</b></button>').join(''):'<div class="note">لا توجد مخاطر مستخرجة من السجلات الحالية. هذا لا يعني خلو المصنع من المخاطر إذا كانت السجلات غير مكتملة.</div>';
+ rh?.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+ const coverage=[['الآلات المسجلة',machines.length],['آلات لها تاريخ صيانة',machines.filter(x=>!!x.service).length],['أعطال موصوفة',faults.filter(x=>!!x.description).length],['سجلات جودة',quality.length],['قراءات طاقة',energy.length],['حركات مالية',finance.length],['سجلات إنتاج',production.length]];
+ const ch=$('execCoverage');if(ch)ch.innerHTML=coverage.map(x=>'<div class="exec-cover-row"><span>'+x[0]+'</span><b>'+fmt(x[1])+'</b></div>').join('')+'<p class="muted">المؤشرات التي تتطلب بيانات غير مسجلة تبقى غير متاحة، ولا يتم تعويضها بتقديرات مخفية.</p>';
+ const products=new Map();production.forEach(x=>{const key=String(x.name||'غير محدد'),v=products.get(key)||{qty:0,waste:0,count:0};v.qty+=num(x.qty);v.waste+=num(x.waste);v.count++;products.set(key,v)});
+ const body=$('execProducts');if(body)body.innerHTML=products.size?[...products.entries()].sort((a,b)=>b[1].qty-a[1].qty).map(([name,v])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(v.qty)+'</td><td>'+fmt(v.waste)+'</td><td>'+(v.qty?((v.qty-v.waste)/v.qty*100).toFixed(1)+'%':'—')+'</td><td>'+v.count+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد بيانات إنتاج لهذه الفترة.</td></tr>';
+}
+function exportExecutiveCSV(){
+ const rows=[['المؤشر','القيمة'],['تاريخ التقرير',today()],['إجمالي الإنتاج',(db.production||[]).reduce((a,x)=>a+num(x.qty),0)],['إجمالي الهدر',(db.production||[]).reduce((a,x)=>a+num(x.waste),0)],['الأعطال المفتوحة',(db.faults||[]).filter(x=>x.status!=='تم الإصلاح').length],['الآلات',(db.machines||[]).length],['المخزون المنخفض',(db.materials||[]).filter(x=>num(x.qty)<=num(x.min)).length],['قراءات الطاقة',(db.energy||[]).length]];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WDRVM-executive-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
 function render(){
+renderExecutiveCockpit();
+renderDecisionLab();
 renderProductionAnalytics();
 renderPlant3D();
 $('mProd').textContent=db.production.reduce((s,x)=>s+num(x.qty),0).toLocaleString();
