@@ -128,7 +128,17 @@ jobs:
       - name: Build installable APK and Google Play bundle
         run: |
           cd android
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          for attempt in 1 2 3; do
+            echo "Android build attempt $attempt/3"
+            if ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Dependency repository may be rate-limiting requests; waiting before retry."
+              sleep $((attempt * 45))
+            fi
+          done
+          exit 1
 
       - name: Sign release APK and Play bundle when private key is configured
         env:
