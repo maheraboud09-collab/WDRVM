@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wdrvm-shell-v10';
+const CACHE_NAME = 'wdrvm-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './icons/icon-512.svg',
   './records-legacy.html',
   './wdrvm-2027-enterprise.js',
+  './wdrvm-2027-ai-client.js',
   './wdrvm-internal-industrial-engine.js'
 ];
 
