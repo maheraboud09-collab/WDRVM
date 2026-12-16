@@ -352,6 +352,7 @@ function exportProductionCSV(){
 }
 
 function render(){
+renderProductionAnalytics();
 renderPlant3D();
 $('mProd').textContent=db.production.reduce((s,x)=>s+num(x.qty),0).toLocaleString();
 $('mFault').textContent=db.faults.filter(x=>x.status!=='تم الإصلاح').length;
