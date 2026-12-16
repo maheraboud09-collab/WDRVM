@@ -165,6 +165,7 @@ tr:hover td{background:rgba(29,77,105,.5)}
 #plantStage.is-dragging{cursor:grabbing}
 #plantStage:focus-visible{box-shadow:0 0 0 3px #5ed4d088,inset 0 0 0 1px #5ed4d0}
 </style>
+<style>.plant3d-filters{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:8px 0 12px;padding:12px;border:1px solid #ffffff18;border-radius:12px;background:#071a2c88}.plant3d-filters input,.plant3d-filters select{width:auto;min-width:190px;max-width:100%;margin:0}.plant3d-filters input{flex:1}.plant3d-search-label{margin:0 2px;color:var(--muted);font-size:12px}.plant3d-filters .btn{margin:0}@media(max-width:600px){.plant3d-filters{align-items:stretch}.plant3d-filters input,.plant3d-filters select{width:100%;min-width:0}.plant3d-search-label{width:100%}}</style>
 </head>
 <body>
 <header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="badge" href="./records-legacy.html" style="text-decoration:none">السجلات السابقة والحسابات</a><div class="badge">ENTERPRISE • CONTROL CENTER</div></div></header>
@@ -184,6 +185,11 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <section class="box plant3d-panel" aria-label="التوأم الرقمي ثلاثي الأبعاد للمصنع">
  <div class="plant3d-head"><div><span class="pill">WDRVM DIGITAL TWIN • LIVE DATA</span><h3>التوأم الرقمي للمصنع</h3><div class="sub">مشهد هندسي تفاعلي — اسحب لتدوير الموقع واستخدم أدوات الكاميرا</div></div><div class="plant3d-legend"><span><i class="dot running"></i> تعمل</span><span><i class="dot stopped"></i> متوقفة</span><span><i class="dot service"></i> تحتاج صيانة</span></div></div>
  <div class="plant3d-toolbar"><button class="btn" type="button" id="plantZoomIn">＋ تكبير</button><button class="btn" type="button" id="plantZoomOut">－ تصغير</button><button class="btn" type="button" id="plantReset">إعادة ضبط الكاميرا</button><button class="btn" type="button" id="plantTop">منظر علوي</button><span id="plantCameraReadout">منظور ثلاثي الأبعاد</span></div>
+ <div class="plant3d-filters" role="search" aria-label="البحث وتصفية آلات المصنع">
+  <label class="plant3d-search-label" for="plantMachineSearch">بحث في الآلات</label><input id="plantMachineSearch" type="search" autocomplete="off" placeholder="اسم الآلة أو القسم أو الرمز">
+  <label class="plant3d-search-label" for="plantMachineFilter">حالة التشغيل</label><select id="plantMachineFilter"><option value="all">كل الآلات</option><option value="running">تعمل</option><option value="stopped">متوقفة</option><option value="service">تحتاج صيانة / عطل</option></select>
+  <button class="btn" id="plantFilterClear" type="button">مسح التصفية</button>
+ </div>
  <div class="plant3d-stage" id="plantStage" tabindex="0" aria-label="اسحب المشهد لتدوير التوأم الرقمي">
   <div class="plant3d-world" id="plantWorld"><div class="plant3d-ground"></div><div class="plant3d-grid"></div><div class="plant3d-aisle"></div><div class="plant3d-conveyor"></div><div class="plant3d-pipes"></div><div class="plant3d-machines" id="plant3D"><div class="plant3d-empty">أضف الآلات من قسم إدارة الآلات لتكوين التوأم الرقمي.</div></div><div class="plant3d-zone-label zone-a">منطقة الإنتاج A</div><div class="plant3d-zone-label zone-b">منطقة التشغيل B</div></div>
   <div class="plant3d-hud"><span>LIVE / DIGITAL TWIN</span><span id="plantHudClock">--:--:--</span><span>DRAG TO ORBIT</span></div><div class="plant3d-floor-label">WDRVM • INDUSTRIAL DIGITAL TWIN</div>
@@ -365,14 +371,26 @@ function renderPlant3D(){
  const machines=Array.isArray(db.machines)?db.machines:[];
  const openFaults=(db.faults||[]).filter(f=>f.status!=='تم الإصلاح');
  const norm=s=>String(s||'').trim().toLocaleLowerCase('ar');
- const counts={running:0,stopped:0,service:0},cols=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(Math.max(machines.length,1)))));
- host.innerHTML=machines.length?machines.map((m,i)=>{
-  const status=String(m.status||'غير محدد'),fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
-  const stopped=/متوقف/.test(status),needs=/صيان/.test(status)||!!fault,state=stopped?'stopped':needs?'service':'running';
-  counts[state]++;const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل',col=i%cols,row=Math.floor(i/cols),left=8+col*(84/Math.max(cols-1,1)),top=17+row*24,title=esc(m.name),dept=esc(m.dept||'قسم غير محدد');
-  return '<button type="button" class="plant3d-unit is-'+state+'" style="left:'+left+'%;top:'+top+'%" onclick="showMachineTwinDetail('+i+')" title="فتح سجل الآلة '+title+'"><span class="machine-model"><i class="machine-core"></i><i class="machine-top"></i><i class="machine-side"></i><i class="machine-window"></i><i class="machine-light"></i><i class="machine-feet"></i></span><span class="machine-label">'+title+'<small>'+dept+' · '+label+(fault?' · عطل مفتوح':'')+'</small></span></button>';
- }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات لتكوين التوأم الرقمي للمصنع.</div>';
- const el=$('plant3DStats');if(el)el.textContent='الأصول '+machines.length+' | تعمل '+counts.running+' | متوقفة '+counts.stopped+' | صيانة '+counts.service+' | أعطال مفتوحة '+openFaults.length;
+ const classify=m=>{
+  const fault=openFaults.some(f=>norm(f.machine)===norm(m.name));
+  const status=String(m.status||'غير محدد'),stopped=/متوقف/.test(status),needs=/صيان/.test(status)||fault;
+  return {fault,state:stopped?'stopped':needs?'service':'running',label:stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل'};
+ };
+ const counts={running:0,stopped:0,service:0};
+ machines.forEach(m=>counts[classify(m).state]++);
+ const search=$('plantMachineSearch'),filter=$('plantMachineFilter');
+ const query=norm(search?.value||''),wanted=filter?.value||'all';
+ const visible=machines.map((m,index)=>({m,index,meta:classify(m)})).filter(x=>(!query||norm([x.m.name,x.m.dept,x.m.code].join(' ')).includes(query))&&(wanted==='all'||x.meta.state===wanted));
+ const cols=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(Math.max(visible.length,1)))));
+ host.innerHTML=visible.length?visible.map((x,slot)=>{
+  const {m,index,meta}=x,{fault,state,label}=meta,col=slot%cols,row=Math.floor(slot/cols);
+  const left=8+col*(84/Math.max(cols-1,1)),top=17+row*24,title=esc(m.name),dept=esc(m.dept||'قسم غير محدد');
+  return '<button type="button" class="plant3d-unit is-'+state+'" style="left:'+left+'%;top:'+top+'%" onclick="showMachineTwinDetail('+index+')" title="فتح سجل الآلة '+title+'"><span class="machine-model"><i class="machine-core"></i><i class="machine-top"></i><i class="machine-side"></i><i class="machine-window"></i><i class="machine-light"></i><i class="machine-feet"></i></span><span class="machine-label">'+title+'<small>'+dept+' · '+label+(fault?' · عطل مفتوح':'')+'</small></span></button>';
+ }).join(''):(machines.length?'<div class="plant3d-empty">لا توجد آلات تطابق البحث أو حالة التصفية.</div>':'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات من قسم إدارة الآلات لتكوين التوأم الرقمي.</div>');
+ const el=$('plant3DStats');if(el)el.textContent='المعروض '+visible.length+'/'+machines.length+' | تعمل '+counts.running+' | متوقفة '+counts.stopped+' | صيانة / عطل '+counts.service+' | أعطال مفتوحة '+openFaults.length;
+ if(search&&!search.dataset.bound){search.dataset.bound='1';search.addEventListener('input',renderPlant3D)}
+ if(filter&&!filter.dataset.bound){filter.dataset.bound='1';filter.addEventListener('change',renderPlant3D)}
+ const clear=$('plantFilterClear');if(clear&&!clear.dataset.bound){clear.dataset.bound='1';clear.addEventListener('click',()=>{if(search)search.value='';if(filter)filter.value='all';renderPlant3D()})}
  initPlantCamera();
 }
 function showMachineTwinDetail(index){
