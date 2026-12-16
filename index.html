@@ -183,6 +183,7 @@ tr:hover td{background:rgba(29,77,105,.5)}
   <div class="plant3d-world" id="plantWorld"><div class="plant3d-ground"></div><div class="plant3d-grid"></div><div class="plant3d-aisle"></div><div class="plant3d-conveyor"></div><div class="plant3d-pipes"></div><div class="plant3d-machines" id="plant3D"><div class="plant3d-empty">أضف الآلات من قسم إدارة الآلات لتكوين التوأم الرقمي.</div></div><div class="plant3d-zone-label zone-a">منطقة الإنتاج A</div><div class="plant3d-zone-label zone-b">منطقة التشغيل B</div></div>
   <div class="plant3d-hud"><span>LIVE / DIGITAL TWIN</span><span id="plantHudClock">--:--:--</span><span>DRAG TO ORBIT</span></div><div class="plant3d-floor-label">WDRVM • INDUSTRIAL DIGITAL TWIN</div>
  </div>
+ <div id="plantMachineDetail" class="note" style="display:none;margin-top:12px" aria-live="polite"></div>
  <div class="plant3d-footer"><span id="plant3DStats">بانتظار بيانات الآلات</span><button class="btn" onclick="showPage('machines')">إدارة الآلات ←</button></div>
 </section>
 <div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
@@ -364,10 +365,25 @@ function renderPlant3D(){
   const status=String(m.status||'غير محدد'),fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
   const stopped=/متوقف/.test(status),needs=/صيان/.test(status)||!!fault,state=stopped?'stopped':needs?'service':'running';
   counts[state]++;const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل',col=i%cols,row=Math.floor(i/cols),left=8+col*(84/Math.max(cols-1,1)),top=17+row*24,title=esc(m.name),dept=esc(m.dept||'قسم غير محدد');
-  return '<button type="button" class="plant3d-unit is-'+state+'" style="left:'+left+'%;top:'+top+'%" onclick="showPage(\'machines\')" title="فتح سجل الآلة '+title+'"><span class="machine-model"><i class="machine-core"></i><i class="machine-top"></i><i class="machine-side"></i><i class="machine-window"></i><i class="machine-light"></i><i class="machine-feet"></i></span><span class="machine-label">'+title+'<small>'+dept+' · '+label+(fault?' · عطل مفتوح':'')+'</small></span></button>';
+  return '<button type="button" class="plant3d-unit is-'+state+'" style="left:'+left+'%;top:'+top+'%" onclick="showMachineTwinDetail('+i+')" title="فتح سجل الآلة '+title+'"><span class="machine-model"><i class="machine-core"></i><i class="machine-top"></i><i class="machine-side"></i><i class="machine-window"></i><i class="machine-light"></i><i class="machine-feet"></i></span><span class="machine-label">'+title+'<small>'+dept+' · '+label+(fault?' · عطل مفتوح':'')+'</small></span></button>';
  }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات لتكوين التوأم الرقمي للمصنع.</div>';
  const el=$('plant3DStats');if(el)el.textContent='الأصول '+machines.length+' | تعمل '+counts.running+' | متوقفة '+counts.stopped+' | صيانة '+counts.service+' | أعطال مفتوحة '+openFaults.length;
  initPlantCamera();
+function showMachineTwinDetail(index){
+ const m=db.machines[index];if(!m)return;
+ const host=$('plantMachineDetail');if(!host)return;
+ const name=String(m.name||'').trim(),norm=s=>String(s||'').trim().toLocaleLowerCase('ar');
+ const faults=(db.faults||[]).filter(f=>norm(f.machine)===norm(name));
+ const open=faults.filter(f=>f.status!=='تم الإصلاح');
+ const interval=Math.max(1,Number(m.serviceIntervalDays)||30);
+ const last=m.service?new Date(m.service+'T00:00:00'):null;
+ const due=last&&!Number.isNaN(last.getTime())?new Date(last.getTime()+interval*86400000):null;
+ const days=due?Math.ceil((due-new Date(new Date().toDateString()))/86400000):null;
+ const state=open.length?'يوجد عطل مفتوح':days===null?'موعد الصيانة غير محدد':days<0?'الصيانة متأخرة':days<=7?'الصيانة تستحق قريباً':'ضمن خطة الصيانة';
+ host.style.display='block';
+ host.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>تفاصيل الأصل: '+esc(name)+'</b><div class="muted">القسم: '+esc(m.dept||'غير محدد')+' · الحالة: '+esc(m.status||'غير محددة')+'</div><div class="muted">آخر صيانة: '+esc(m.service||'غير مسجلة')+' · الصيانة التالية: '+(due?due.toISOString().slice(0,10):'غير محسوبة')+'</div><div class="muted">'+esc(state)+' · أعطال مفتوحة: '+open.length+'</div></div><button class="btn primary" type="button" onclick="showPage(\'machines\')">فتح سجل الآلة</button><button class="btn" type="button" onclick="document.getElementById(\'plantMachineDetail\').style.display=\'none\'">إغلاق</button></div>'+
+ (faults.length?'<div style="margin-top:8px">'+faults.slice(-3).reverse().map(f=>'<div class="muted">'+esc(f.date||'')+' · '+esc(f.priority||'عادي')+' · '+esc(f.status||'')+' — '+esc(f.description||'')+'</div>').join('')+'</div>':'<div class="muted" style="margin-top:8px">لا توجد أعطال مسجلة لهذه الآلة.</div>');
+}
 }
 function initPlantCamera(){
  const stage=$('plantStage'),world=$('plantWorld');if(!stage||!world||stage.dataset.cameraReady)return;
