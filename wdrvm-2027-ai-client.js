@@ -1,36 +1,50 @@
 (function(){
 "use strict";
 const byId=id=>document.getElementById(id);
-let livePc=null,liveMic=null,liveChannel=null,liveAudioContext=null,liveRecordDestination=null,liveRecorder=null,liveChunks=[],liveCanvasStream=null,liveMode=null;
+let livePc=null,liveMic=null,liveChannel=null,liveAudioContext=null,liveRecordDestination=null,liveRecorder=null,liveChunks=[],liveCanvasStream=null,liveMode=null,localRecognition=null;
 const edgeUrl="https://wttcukddngyxccldksrx.supabase.co/functions/v1/wdrvm-ai";
 const promoScript="مرحباً بكم في دبليو آر دي في إم، منصة الإدارة الصناعية الذكية. تجمع بيانات الإنتاج والآلات والصيانة والموارد البشرية والمخزون والجودة والطاقة والتكاليف في رؤية تشغيلية واحدة. تساعد الإدارة على متابعة الأعطال وتحليل المؤشرات وفهم أسباب الهدر والتخطيط للطاقة الإنتاجية. وتقدم تحليلات تشغيلية وخططاً سنوية وسيناريوهات مالية مبنية على بيانات المنشأة الفعلية. دبليو آر دي في إم، رؤية أوضح، وقرارات صناعية قابلة للقياس.";
 function status(s){const x=byId("e27-status");if(x)x.textContent=s;const y=byId("e27-answer");if(y&&s.startsWith("خطأ"))y.textContent=s}
 function ready(){return typeof supabaseClient!=="undefined"&&cloudUser&&cloudOrg}
 async function analyze(){
  const question=(byId("e27-problem")?.value||"").trim();if(!question)return status("اكتب المشكلة أولاً.");
- if(!ready())return status("خطأ: اتصال المنشأة السحابي غير جاهز. أعد تحميل التطبيق وانتظر الاتصال.");
  const b=byId("e27-analyze");if(b)b.disabled=true;
- status("يجري إرسال بيانات هذه المنشأة إلى محرك WDRVM السحابي لتحليلها…");
+ status("يجري تحليل المشكلة وربطها بسجلات المنشأة…");
+ let cloudAnswer="",cloudFailure="";
  try{
-  const localDb=(typeof db!=="undefined"&&db)||{};
-  const summary={
-   production:(localDb.production||[]).slice(-30),
-   faults:(localDb.faults||[]).slice(-30),
-   machines:(localDb.machines||[]).slice(-30),
-   materials:(localDb.materials||[]).slice(-30),
-   finance:(localDb.finance||[]).slice(-30),
-   energy:(localDb.energy||[]).slice(-30)
-  };
-  const prompt="أنت مستشار صناعي لمنشأة واحدة. حلل المشكلة بالاستناد إلى ملخص السجلات، وميّز الحقائق عن الافتراضات، وقدّم أسباباً محتملة وخطوات آمنة قابلة للقياس ومؤشرات متابعة. لا تدّع بيانات غير موجودة ولا تصدر أوامر للآلات. المشكلة: "+question+"\\nملخص السجلات: "+JSON.stringify(summary);
-  const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{messages:[{role:"user",content:prompt}]}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  const answer=(data.text||"").trim();
-  if(!answer)throw new Error("وصل رد فارغ من محرك الذكاء الاصطناعي.");
-  byId("e27-answer").textContent=answer+"\\n\\nالمحرك: WDRVM Cloud AI | المنشأة: "+cloudOrg;
-  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(answer);u.lang="ar-SA";u.rate=.94;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
-  status("تم التحليل من محرك الذكاء الاصطناعي السحابي.");
- }catch(e){status("خطأ: "+(e.message||"تعذر الاتصال بمحرك الذكاء الاصطناعي."));}
+  if(ready()){
+   const localDb=(typeof db!=="undefined"&&db)||{};
+   const summary={
+    production:(localDb.production||[]).slice(-30),
+    faults:(localDb.faults||[]).slice(-30),
+    machines:(localDb.machines||[]).slice(-30),
+    materials:(localDb.materials||[]).slice(-30),
+    finance:(localDb.finance||[]).slice(-30),
+    energy:(localDb.energy||[]).slice(-30)
+   };
+   const prompt="أنت مستشار صناعي لمنشأة واحدة. حلل المشكلة بالاستناد إلى ملخص السجلات، وميّز الحقائق عن الافتراضات، وقدّم أسباباً محتملة وخطوات آمنة قابلة للقياس ومؤشرات متابعة. لا تدّع بيانات غير موجودة ولا تصدر أوامر للآلات. المشكلة: "+question+"\\nملخص السجلات: "+JSON.stringify(summary);
+   const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{messages:[{role:"user",content:prompt}]}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   cloudAnswer=(data?.text||"").trim();
+   if(!cloudAnswer)throw new Error("وصل رد فارغ من محرك الذكاء الاصطناعي.");
+  }else cloudFailure="الجلسة السحابية غير جاهزة";
+ }catch(e){cloudFailure=e?.message||"تعذر الاتصال بالمزود السحابي";}
+ try{
+  if(cloudAnswer){
+   byId("e27-answer").textContent=cloudAnswer+"\\n\\nالمحرك: WDRVM Cloud AI | المنشأة: "+cloudOrg;
+   if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(cloudAnswer);u.lang="ar-SA";u.rate=.94;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+   status("تم التحليل بنجاح عبر محرك الذكاء الاصطناعي السحابي.");
+  }else{
+   const engine=window.WDRVMInternalEngine;
+   if(!engine||typeof engine.analyze!=="function")throw new Error("المحرك الصناعي الداخلي غير محمّل.");
+   const internalAnswer=engine.analyze(question);
+   const result=internalAnswer+"\\n\\nــــــــــــــــــــــــ\\nوضع الاستجابة: العقل الصناعي الداخلي WDRVM. هذا تحليل هندسي محلي مبني على قواعد وحسابات وسجلات المنشأة، وليس إجابة مولدة من نموذج لغوي سحابي. تعذر المزود السحابي: "+cloudFailure+".";
+   byId("e27-answer").textContent=result;
+   if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(result);u.lang="ar-SA";u.rate=.92;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+   status("اكتمل التحليل عبر العقل الصناعي الداخلي. الخدمة السحابية غير متاحة حالياً، لكن المستشار يعمل.");
+  }
+ }catch(e){status("تعذر التحليل: "+(e.message||"خطأ غير معروف"));}
  finally{if(b)b.disabled=false}
 }
 function setButtons(active){
@@ -111,6 +125,7 @@ async function connectLive(mode,question){
  else status("المستشار الصناعي متصل صوتياً. تحدث بعد سماع نغمة الاتصال.");
 }
 async function disconnect(show=true){
+ try{if(localRecognition){localRecognition.onend=null;localRecognition.stop();localRecognition=null}}catch(_){}
  try{if(liveRecorder&&liveRecorder.state==="recording")liveRecorder.stop()}catch(_){}
  if(liveChannel){try{liveChannel.close()}catch(_){}liveChannel=null}
  if(livePc){try{livePc.close()}catch(_){}livePc=null}
@@ -137,18 +152,43 @@ function startCombinedRecording(){
  status("التسجيل جارٍ: الصورة المتحركة وصوت AI داخل ملف فيديو واحد.");
 }
 async function promo(){
- try{await connectLive("promo",promoScript);const b=byId("e27-play");if(b)b.textContent="🎙️ تم الاتصال بمحرك الصوت"}catch(e){status("خطأ: "+e.message);await disconnect(false)}
+ await disconnect(false);
+ if(!("speechSynthesis" in window)){status("قراءة الصوت غير مدعومة على هذا الجهاز.");return}
+ const u=new SpeechSynthesisUtterance(promoScript);u.lang="ar-SA";u.rate=.9;u.pitch=1;
+ u.onstart=()=>status("يُقرأ البرومو الآن بصوت عربي من الجهاز. لا يحتاج إلى مفتاح API.");
+ u.onend=()=>status("انتهت قراءة البرومو. يمكنك إعادة تشغيله.");
+ speechSynthesis.cancel();speechSynthesis.speak(u);
 }
-async function chat(){try{await connectLive("chat","")}catch(e){status("خطأ: "+e.message);await disconnect(false)}}
+function startLocalVoiceChat(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition)throw new Error("التعرف الصوتي غير مدعوم في هذا المتصفح. استخدم المستشار النصي وزر قراءة الإجابة.");
+ const engine=window.WDRVMInternalEngine;
+ if(!engine||typeof engine.analyze!=="function")throw new Error("العقل الصناعي الداخلي غير جاهز.");
+ localRecognition=new Recognition();localRecognition.lang="ar-SA";localRecognition.continuous=false;localRecognition.interimResults=false;
+ localRecognition.onresult=e=>{
+  const question=(e.results?.[0]?.[0]?.transcript||"").trim();if(!question)return;
+  const answer=engine.analyze(question);
+  const area=byId("e27-answer");if(area)area.textContent="سؤالك: "+question+"\\n\\n"+answer+"\\n\\nالمحرك: العقل الصناعي الداخلي WDRVM.";
+  if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(answer);u.lang="ar-SA";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
+  status("تم تحليل السؤال الصوتي داخلياً وقراءة الإجابة.");
+ };
+ localRecognition.onerror=e=>status("تعذر التقاط الصوت: "+e.error+". يمكنك استخدام حقل السؤال النصي.");
+ localRecognition.onend=()=>{localRecognition=null;setButtons(false);};
+ setButtons(true);status("المستشار الداخلي يستمع الآن. تحدث بالعربية…");localRecognition.start();
+}
+async function chat(){
+ await disconnect(false);
+ try{startLocalVoiceChat()}catch(e){status("تعذر تشغيل المحادثة الصوتية: "+e.message)}
+}
 function stopRecording(){if(liveRecorder&&liveRecorder.state==="recording")liveRecorder.stop()}
 function install(){
  const sec=byId("e27-enterprise");if(!sec)return;
  const promoBox=byId("e27-canvas")?.parentElement;
  if(promoBox&&!byId("e27-live-chat")){
-  const b=document.createElement("button");b.id="e27-live-chat";b.className="btn";b.textContent="🎧 محادثة صوتية مباشرة مع المستشار";b.onclick=chat;byId("e27-play").insertAdjacentElement("afterend",b);
+  const b=document.createElement("button");b.id="e27-live-chat";b.className="btn";b.textContent="🎧 محادثة صوتية مع المستشار الداخلي";b.onclick=chat;byId("e27-play").insertAdjacentElement("afterend",b);
  }
  const oldAnalyze=byId("e27-analyze");if(oldAnalyze)oldAnalyze.onclick=analyze;
- const oldPlay=byId("e27-play");if(oldPlay){oldPlay.textContent="🎙️ إنشاء برومو بصوت AI سحابي";oldPlay.onclick=promo}
+ const oldPlay=byId("e27-play");if(oldPlay){oldPlay.textContent="🎙️ إنشاء برومو بصوت عربي";oldPlay.onclick=promo}
  const oldStop=byId("e27-stop");if(oldStop)oldStop.onclick=()=>disconnect(true);
  const oldRecord=byId("e27-record");if(oldRecord){oldRecord.textContent="⏺ تسجيل البرومو بالصوت";oldRecord.onclick=()=>{try{if(liveRecorder&&liveRecorder.state==="recording")stopRecording();else startCombinedRecording()}catch(e){status("خطأ: "+e.message)}}}
 }
