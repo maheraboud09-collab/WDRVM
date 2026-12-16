@@ -802,9 +802,9 @@ async function analyzeProblem(){
  try{
   const summary={production:db.production.slice(-30),faults:db.faults.slice(-30),machines:db.machines.slice(-30),materials:db.materials.slice(-30),finance:db.finance.slice(-30),energy:db.energy.slice(-30),quality:db.quality.slice(-30)};
   const prompt='أنت مستشار صناعي للمنشأة الحالية. حلل المشكلة بالاستناد إلى ملخص السجلات المرفق. ميّز الحقائق عن الافتراضات، وقدّم أسباباً محتملة وخطوات آمنة قابلة للقياس ومؤشرات متابعة. لا تدّع بيانات غير موجودة ولا تصدر أوامر للآلات. المشكلة: '+question+'\\nملخص سجلات المنشأة: '+JSON.stringify(summary);
-  const result=await supabaseClient.functions.invoke('wdrvm-ai',{body:{messages:[{role:'user',content:prompt}]}});
+  const result=await supabaseClient.functions.invoke('wdrvm-ai',{body:{action:'analyze',org_id:cloudOrg,question}});
   if(result.error)throw result.error;
-  const answer=(result.data?.text||'').trim();
+  const answer=(result.data?.answer||'').trim();
   if(!answer)throw new Error(result.data?.error||'لم يصل رد من محرك الذكاء الاصطناعي.');
   output.textContent=answer+'\\n\\nالمصدر: محرك WDRVM السحابي — ملخص سجلات المنشأة الحالية.';
  }catch(error){
