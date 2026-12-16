@@ -110,6 +110,46 @@ tr:hover td{background:rgba(29,77,105,.5)}
 .plant3d-floor-label{z-index:2;text-shadow:0 0 12px #52d8ef}
 @media(prefers-reduced-motion:reduce){.plant3d-belt,.plant3d-unit.is-running .dot{animation:none}}
 
+
+/* WDRVM Digital Twin — interactive CSS 3D scene */
+.plant3d-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.plant3d-toolbar button{font-size:12px;padding:8px 11px}
+#plantCameraReadout{font-size:11px;color:var(--muted);margin-inline-start:auto}
+.plant3d-stage{height:430px;overflow:hidden;position:relative;perspective:1050px;perspective-origin:50% 48%;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse at 50% 35%,#183d59,#061323 75%);border:1px solid #3c718f;border-radius:16px;isolation:isolate}
+.plant3d-stage.is-dragging{cursor:grabbing;touch-action:none}
+.plant3d-world{position:absolute;width:780px;height:520px;left:50%;top:48%;margin-left:-390px;margin-top:-260px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-25deg) scale(.82);transition:transform .16s ease-out}
+.plant3d-ground{position:absolute;inset:0;transform:translateZ(-12px);background:linear-gradient(135deg,#18374b,#0d263b 55%,#17364a);border:2px solid #47728b;box-shadow:0 25px 35px #0009,inset 0 0 70px #020b18}
+.plant3d-grid{position:absolute;inset:0;opacity:.34;background-image:linear-gradient(#6fd8ed55 1px,transparent 1px),linear-gradient(90deg,#6fd8ed55 1px,transparent 1px);background-size:32px 32px;transform:none;mask-image:none}
+.plant3d-aisle{position:absolute;left:0;right:0;top:48%;height:64px;background:repeating-linear-gradient(90deg,#d9a441 0 28px,transparent 28px 55px),linear-gradient(#24465c,#142e42);border-block:2px solid #a87b38;transform:translateZ(2px);opacity:.85}
+.plant3d-conveyor{position:absolute;left:5%;right:5%;top:44%;height:25px;transform:translateZ(8px);background:repeating-linear-gradient(90deg,#728b9b 0 18px,#243b4c 18px 22px);border:5px solid #526f80;box-shadow:0 8px 0 #071522,0 13px 15px #0008}
+.plant3d-pipes{position:absolute;left:8%;right:8%;top:15%;height:12px;transform:translateZ(20px);background:linear-gradient(#a7d8df,#315e75 45%,#102b40);border-radius:8px;box-shadow:0 7px 0 #061827,0 0 18px #42c8e855}
+.plant3d-machines{position:absolute;inset:0;transform-style:preserve-3d}
+.plant3d-unit{position:absolute;width:116px;height:100px;padding:0;border:0;background:transparent;transform-style:preserve-3d;cursor:pointer;text-align:center;color:#eef8ff}
+.plant3d-unit .machine-model{position:absolute;left:13px;top:6px;width:88px;height:62px;transform-style:preserve-3d;transform:translateZ(24px)}
+.plant3d-unit .machine-core{position:absolute;left:14px;top:10px;width:60px;height:43px;background:linear-gradient(145deg,#8aa8b8,#315a73 45%,#142e45);border:2px solid #a9d8e5;box-shadow:inset 0 0 12px #fff4,0 12px 0 #071a2a,0 17px 18px #0009;transform:translateZ(13px);border-radius:5px}
+.plant3d-unit .machine-top{position:absolute;left:14px;top:-2px;width:60px;height:18px;background:linear-gradient(90deg,#b2d8e2,#4f8ba5);transform:rotateX(90deg) translateZ(9px);transform-origin:top;border:1px solid #c8eff4}
+.plant3d-unit .machine-side{position:absolute;left:74px;top:10px;width:18px;height:43px;background:linear-gradient(#2c526b,#091d31);transform:rotateY(90deg) translateZ(-9px);transform-origin:left;border:1px solid #5b8295}
+.plant3d-unit .machine-window{position:absolute;left:28px;top:21px;width:28px;height:17px;border:2px solid #a9dce6;background:linear-gradient(135deg,#153f56,#36a5b2);box-shadow:0 0 12px #5feaff88;transform:translateZ(15px)}
+.plant3d-unit .machine-light{position:absolute;left:62px;top:14px;width:7px;height:7px;border-radius:50%;background:#48d597;box-shadow:0 0 12px currentColor;transform:translateZ(17px)}
+.plant3d-unit .machine-feet{position:absolute;left:20px;top:54px;width:9px;height:15px;background:#172b3b;box-shadow:40px 0 #172b3b;transform:translateZ(3px)}
+.plant3d-unit .machine-label{position:absolute;top:75px;left:-12px;width:140px;padding:4px 5px;border:1px solid #78b9d1aa;border-radius:5px;background:#061a2ce8;color:#e8f7ff;font-size:11px;line-height:1.35;transform:translateZ(20px);box-shadow:0 4px 12px #0008;overflow-wrap:anywhere}
+.plant3d-unit .machine-label small{display:block;color:#a8c9d8;font-size:9px}
+.plant3d-unit.is-running .machine-core{border-color:#48d597;box-shadow:inset 0 0 12px #fff4,0 12px 0 #071a2a,0 0 18px #48d59755}
+.plant3d-unit.is-running .machine-light{background:#48d597;color:#48d597;animation:statusPulse 1.6s infinite}
+.plant3d-unit.is-stopped .machine-core{background:linear-gradient(145deg,#8a5867,#4b2938 55%,#251b2b);border-color:#ff647c}
+.plant3d-unit.is-stopped .machine-light{background:#ff647c;color:#ff647c}
+.plant3d-unit.is-service .machine-core{background:linear-gradient(145deg,#a58a55,#5a4525 55%,#30271b);border-color:#ffc766}
+.plant3d-unit.is-service .machine-light{background:#ffc766;color:#ffc766}
+.plant3d-unit:hover{filter:brightness(1.3)}
+.plant3d-zone-label{position:absolute;color:#8de7f2;font-size:13px;letter-spacing:1px;text-shadow:0 0 12px #25cce8;transform:translateZ(12px)}
+.zone-a{left:5%;top:5%}.zone-b{right:5%;bottom:5%}
+.plant3d-hud{position:absolute;z-index:5;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;color:#8fdce9;font-size:9px;letter-spacing:1.2px;text-shadow:0 1px 5px #000}
+.plant3d-floor-label{z-index:5;bottom:9px;left:12px;color:#86c8dd}
+.plant3d-empty{position:absolute;left:10%;top:42%;width:80%;color:#c4e0ed;text-align:center;line-height:2;background:#071a2cbb;padding:16px;border:1px dashed #5e9db5;border-radius:12px}
+.plant3d-footer{margin-top:10px}
+@media(max-width:600px){.plant3d-stage{height:370px;perspective:850px}.plant3d-world{transform:rotateX(58deg) rotateZ(-25deg) scale(.58)}.plant3d-toolbar button{font-size:10px;padding:7px 8px}#plantCameraReadout{width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){.plant3d-unit.is-running .machine-light{animation:none}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#071b33">
@@ -135,9 +175,13 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <div class="card"><div class="metric">قيمة المخزون التقديرية</div><div class="value" id="mStock">0</div><div class="sub">حسب أسعار الوحدات المدخلة</div></div>
 <div class="card"><div class="metric">طلبات قيد المتابعة</div><div class="value" id="mOrders">0</div><div class="sub">طلبات غير مكتملة</div></div>
 </div>
-<section class="box plant3d-panel" aria-label="المشهد الثلاثي الأبعاد للمصنع">
- <div class="plant3d-head"><div><span class="pill">LIVE OPERATIONS</span><h3>المصنع ثلاثي الأبعاد</h3><div class="sub">تمثيل بصري مباشر لحالة الآلات المسجلة في المنشأة</div></div><div class="plant3d-legend"><span><i class="dot running"></i> تعمل</span><span><i class="dot stopped"></i> متوقفة</span><span><i class="dot service"></i> تحتاج صيانة</span></div></div>
- <div class="plant3d-stage"><div class="plant3d-grid"></div><div class="plant3d-holo"></div><div class="plant3d-belt"></div><div class="plant3d-machines" id="plant3D"><div class="plant3d-empty">أضف الآلات من قسم إدارة الآلات لتظهر هنا على أرضية المصنع.</div></div><div class="plant3d-floor-label">WDRVM • PRODUCTION FLOOR</div></div>
+<section class="box plant3d-panel" aria-label="التوأم الرقمي ثلاثي الأبعاد للمصنع">
+ <div class="plant3d-head"><div><span class="pill">WDRVM DIGITAL TWIN • LIVE DATA</span><h3>التوأم الرقمي للمصنع</h3><div class="sub">مشهد هندسي تفاعلي — اسحب لتدوير الموقع واستخدم أدوات الكاميرا</div></div><div class="plant3d-legend"><span><i class="dot running"></i> تعمل</span><span><i class="dot stopped"></i> متوقفة</span><span><i class="dot service"></i> تحتاج صيانة</span></div></div>
+ <div class="plant3d-toolbar"><button class="btn" type="button" id="plantZoomIn">＋ تكبير</button><button class="btn" type="button" id="plantZoomOut">－ تصغير</button><button class="btn" type="button" id="plantReset">إعادة ضبط الكاميرا</button><button class="btn" type="button" id="plantTop">منظر علوي</button><span id="plantCameraReadout">منظور ثلاثي الأبعاد</span></div>
+ <div class="plant3d-stage" id="plantStage" tabindex="0" aria-label="اسحب المشهد لتدوير التوأم الرقمي">
+  <div class="plant3d-world" id="plantWorld"><div class="plant3d-ground"></div><div class="plant3d-grid"></div><div class="plant3d-aisle"></div><div class="plant3d-conveyor"></div><div class="plant3d-pipes"></div><div class="plant3d-machines" id="plant3D"><div class="plant3d-empty">أضف الآلات من قسم إدارة الآلات لتكوين التوأم الرقمي.</div></div><div class="plant3d-zone-label zone-a">منطقة الإنتاج A</div><div class="plant3d-zone-label zone-b">منطقة التشغيل B</div></div>
+  <div class="plant3d-hud"><span>LIVE / DIGITAL TWIN</span><span id="plantHudClock">--:--:--</span><span>DRAG TO ORBIT</span></div><div class="plant3d-floor-label">WDRVM • INDUSTRIAL DIGITAL TWIN</div>
+ </div>
  <div class="plant3d-footer"><span id="plant3DStats">بانتظار بيانات الآلات</span><button class="btn" onclick="showPage('machines')">إدارة الآلات ←</button></div>
 </section>
 <div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
@@ -254,20 +298,27 @@ function renderPlant3D(){
  const machines=Array.isArray(db.machines)?db.machines:[];
  const openFaults=(db.faults||[]).filter(f=>f.status!=='تم الإصلاح');
  const norm=s=>String(s||'').trim().toLocaleLowerCase('ar');
- const counts={running:0,stopped:0,service:0};
+ const counts={running:0,stopped:0,service:0},cols=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(Math.max(machines.length,1)))));
  host.innerHTML=machines.length?machines.map((m,i)=>{
-  const status=String(m.status||'غير محدد');
-  const fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
-  const stopped=/متوقف/.test(status);
-  const needs=/صيان/.test(status)||!!fault;
-  const state=stopped?'stopped':needs?'service':'running';
-  counts[state]++;
-  const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل';
-  const icon=stopped?'⛔':needs?'🛠️':'⚙️';
-  const extra=fault?' • عطل مفتوح':'';
-  return '<button type="button" class="plant3d-unit is-'+state+'" onclick="showPage(\'machines\')" title="فتح سجل الآلات: '+esc(m.name)+'"><span class="machine-icon">'+icon+'</span><strong>'+esc(m.name)+'</strong><small>'+esc(m.dept||'قسم غير محدد')+'</small><span class="state"><i class="dot '+state+'"></i>'+label+extra+'</span></button>';
- }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات من قسم إدارة الآلات لتكوين مخطط المصنع.</div>';
- const el=$('plant3DStats');if(el)el.textContent='إجمالي '+machines.length+' آلة • تعمل '+counts.running+' • متوقفة '+counts.stopped+' • تحتاج صيانة '+counts.service+' • أعطال مفتوحة '+openFaults.length;
+  const status=String(m.status||'غير محدد'),fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
+  const stopped=/متوقف/.test(status),needs=/صيان/.test(status)||!!fault,state=stopped?'stopped':needs?'service':'running';
+  counts[state]++;const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل',col=i%cols,row=Math.floor(i/cols),left=8+col*(84/Math.max(cols-1,1)),top=17+row*24,title=esc(m.name),dept=esc(m.dept||'قسم غير محدد');
+  return '<button type="button" class="plant3d-unit is-'+state+'" style="left:'+left+'%;top:'+top+'%" onclick="showPage(\'machines\')" title="فتح سجل الآلة '+title+'"><span class="machine-model"><i class="machine-core"></i><i class="machine-top"></i><i class="machine-side"></i><i class="machine-window"></i><i class="machine-light"></i><i class="machine-feet"></i></span><span class="machine-label">'+title+'<small>'+dept+' · '+label+(fault?' · عطل مفتوح':'')+'</small></span></button>';
+ }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات لتكوين التوأم الرقمي للمصنع.</div>';
+ const el=$('plant3DStats');if(el)el.textContent='الأصول '+machines.length+' | تعمل '+counts.running+' | متوقفة '+counts.stopped+' | صيانة '+counts.service+' | أعطال مفتوحة '+openFaults.length;
+ initPlantCamera();
+}
+function initPlantCamera(){
+ const stage=$('plantStage'),world=$('plantWorld');if(!stage||!world||stage.dataset.cameraReady)return;
+ stage.dataset.cameraReady='1';let rx=58,rz=-25,scale=window.innerWidth<600?.58:.82,drag=null;
+ const apply=()=>{world.style.transform='rotateX('+rx+'deg) rotateZ('+rz+'deg) scale('+scale+')';const r=$('plantCameraReadout');if(r)r.textContent='زاوية '+Math.round(rz)+'° · تقريب '+Math.round(scale*100)+'%';};
+ const reset=()=>{rx=58;rz=-25;scale=window.innerWidth<600?.58:.82;apply()};
+ const bind=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+ bind('plantZoomIn',()=>{scale=Math.min(1.35,scale+.1);apply()});bind('plantZoomOut',()=>{scale=Math.max(.4,scale-.1);apply()});bind('plantReset',reset);bind('plantTop',()=>{rx=0;rz=0;apply()});
+ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,rx,rz};stage.classList.add('is-dragging');if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;rz=drag.rz+(e.clientX-drag.x)*.42;rx=Math.max(15,Math.min(88,drag.rx-(e.clientY-drag.y)*.32));apply()});
+ const stop=()=>{drag=null;stage.classList.remove('is-dragging')};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);
+ const clock=$('plantHudClock'),tick=()=>{if(clock)clock.textContent=new Date().toLocaleTimeString('ar',{hour12:false})};tick();if(!window._wdrvmTwinClock)window._wdrvmTwinClock=setInterval(tick,1000);apply();
 }
 function render(){
 renderPlant3D();
@@ -444,6 +495,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script src="./wdrvm-2027-enterprise.js?v=2027.12.16.2"></script>
-<script src="./wdrvm-2027-ai-client.js?v=2027.12.16.3"></script>
-<script src="./wdrvm-internal-industrial-engine.js?v=2027.12.16.9"></script>
+<script src="./wdrvm-2027-ai-client.js?v=2027.12.16.4"></script>
+<script src="./wdrvm-internal-industrial-engine.js?v=2027.12.16.10"></script>
 </body></html>
