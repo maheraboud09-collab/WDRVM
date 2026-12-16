@@ -160,6 +160,11 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <meta name="apple-mobile-web-app-title" content="WDRVM 2027">
 <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<style>
+#plantStage{touch-action:none;cursor:grab;outline:none}
+#plantStage.is-dragging{cursor:grabbing}
+#plantStage:focus-visible{box-shadow:0 0 0 3px #5ed4d088,inset 0 0 0 1px #5ed4d0}
+</style>
 </head>
 <body>
 <header><div class="brand"><h1>WDRVM <span style="color:var(--cyan)">2027</span></h1><p>منصة الإدارة الصناعية الذكية | Industrial Intelligence</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="badge" href="./records-legacy.html" style="text-decoration:none">السجلات السابقة والحسابات</a><div class="badge">ENTERPRISE • CONTROL CENTER</div></div></header>
@@ -388,15 +393,67 @@ function showMachineTwinDetail(index){
 
 function initPlantCamera(){
  const stage=$('plantStage'),world=$('plantWorld');if(!stage||!world||stage.dataset.cameraReady)return;
- stage.dataset.cameraReady='1';let rx=58,rz=-25,scale=window.innerWidth<600?.58:.82,drag=null;
- const apply=()=>{world.style.transform='rotateX('+rx+'deg) rotateZ('+rz+'deg) scale('+scale+')';const r=$('plantCameraReadout');if(r)r.textContent='زاوية '+Math.round(rz)+'° · تقريب '+Math.round(scale*100)+'%';};
+ stage.dataset.cameraReady='1';
+ let rx=58,rz=-25,scale=window.innerWidth<600?.58:.82,drag=null,pinch=null;
+ const pointers=new Map();
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const apply=()=>{
+  world.style.transform='rotateX('+rx+'deg) rotateZ('+rz+'deg) scale('+scale+')';
+  const r=$('plantCameraReadout');
+  if(r)r.textContent='زاوية '+Math.round(rz)+'° · ميل '+Math.round(rx)+'° · تقريب '+Math.round(scale*100)+'%';
+ };
  const reset=()=>{rx=58;rz=-25;scale=window.innerWidth<600?.58:.82;apply()};
+ const top=()=>{rx=0;rz=0;apply()};
  const bind=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
- bind('plantZoomIn',()=>{scale=Math.min(1.35,scale+.1);apply()});bind('plantZoomOut',()=>{scale=Math.max(.4,scale-.1);apply()});bind('plantReset',reset);bind('plantTop',()=>{rx=0;rz=0;apply()});
- stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,rx,rz};stage.classList.add('is-dragging');if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId)});
- stage.addEventListener('pointermove',e=>{if(!drag)return;rz=drag.rz+(e.clientX-drag.x)*.42;rx=Math.max(15,Math.min(88,drag.rx-(e.clientY-drag.y)*.32));apply()});
- const stop=()=>{drag=null;stage.classList.remove('is-dragging')};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);
- const clock=$('plantHudClock'),tick=()=>{if(clock)clock.textContent=new Date().toLocaleTimeString('ar',{hour12:false})};tick();if(!window._wdrvmTwinClock)window._wdrvmTwinClock=setInterval(tick,1000);apply();
+ bind('plantZoomIn',()=>{scale=clamp(scale+.1,.4,1.5);apply()});
+ bind('plantZoomOut',()=>{scale=clamp(scale-.1,.4,1.5);apply()});
+ bind('plantReset',reset);bind('plantTop',top);
+ const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+ stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  stage.focus({preventScroll:true});
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(stage.setPointerCapture)try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(pointers.size>=2){pinch={distance:Math.max(1,distance()),scale};drag=null}
+  else{drag={x:e.clientX,y:e.clientY,rx,rz};}
+  stage.classList.add('is-dragging');
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size>=2&&pinch){scale=clamp(pinch.scale*distance()/pinch.distance,.4,1.5);apply();return}
+  if(!drag)return;
+  rz=drag.rz+(e.clientX-drag.x)*.42;
+  rx=clamp(drag.rx-(e.clientY-drag.y)*.32,0,88);
+  apply();
+ });
+ const stop=e=>{
+  pointers.delete(e.pointerId);
+  if(pointers.size<2)pinch=null;
+  if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,rx,rz}}
+  else drag=null;
+  if(!pointers.size)stage.classList.remove('is-dragging');
+ };
+ stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
+ stage.addEventListener('wheel',e=>{
+  e.preventDefault();scale=clamp(scale*(e.deltaY<0?1.08:.92),.4,1.5);apply();
+ },{passive:false});
+ stage.addEventListener('keydown',e=>{
+  const step=e.shiftKey?12:5;
+  if(e.key==='ArrowLeft'){rz-=step;e.preventDefault()}
+  else if(e.key==='ArrowRight'){rz+=step;e.preventDefault()}
+  else if(e.key==='ArrowUp'){rx=clamp(rx-4,0,88);e.preventDefault()}
+  else if(e.key==='ArrowDown'){rx=clamp(rx+4,0,88);e.preventDefault()}
+  else if(e.key==='+'||e.key==='='){scale=clamp(scale+.1,.4,1.5);e.preventDefault()}
+  else if(e.key==='-'){scale=clamp(scale-.1,.4,1.5);e.preventDefault()}
+  else if(e.key==='0'){reset();e.preventDefault();return}
+  else if(e.key.toLowerCase()==='t'){top();e.preventDefault();return}
+  else return;
+  apply();
+ });
+ stage.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 T');
+ const clock=$('plantHudClock'),tick=()=>{if(clock)clock.textContent=new Date().toLocaleTimeString('ar',{hour12:false})};
+ tick();if(!window._wdrvmTwinClock)window._wdrvmTwinClock=setInterval(tick,1000);apply();
 }
 
 function productionRangeDays(){return $('productionRange')?.value||'30'}
