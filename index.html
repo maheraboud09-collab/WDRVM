@@ -369,6 +369,7 @@ function renderPlant3D(){
  }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات لتكوين التوأم الرقمي للمصنع.</div>';
  const el=$('plant3DStats');if(el)el.textContent='الأصول '+machines.length+' | تعمل '+counts.running+' | متوقفة '+counts.stopped+' | صيانة '+counts.service+' | أعطال مفتوحة '+openFaults.length;
  initPlantCamera();
+}
 function showMachineTwinDetail(index){
  const m=db.machines[index];if(!m)return;
  const host=$('plantMachineDetail');if(!host)return;
@@ -384,7 +385,7 @@ function showMachineTwinDetail(index){
  host.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>تفاصيل الأصل: '+esc(name)+'</b><div class="muted">القسم: '+esc(m.dept||'غير محدد')+' · الحالة: '+esc(m.status||'غير محددة')+'</div><div class="muted">آخر صيانة: '+esc(m.service||'غير مسجلة')+' · الصيانة التالية: '+(due?due.toISOString().slice(0,10):'غير محسوبة')+'</div><div class="muted">'+esc(state)+' · أعطال مفتوحة: '+open.length+'</div></div><button class="btn primary" type="button" onclick="showPage(\'machines\')">فتح سجل الآلة</button><button class="btn" type="button" onclick="document.getElementById(\'plantMachineDetail\').style.display=\'none\'">إغلاق</button></div>'+
  (faults.length?'<div style="margin-top:8px">'+faults.slice(-3).reverse().map(f=>'<div class="muted">'+esc(f.date||'')+' · '+esc(f.priority||'عادي')+' · '+esc(f.status||'')+' — '+esc(f.description||'')+'</div>').join('')+'</div>':'<div class="muted" style="margin-top:8px">لا توجد أعطال مسجلة لهذه الآلة.</div>');
 }
-}
+
 function initPlantCamera(){
  const stage=$('plantStage'),world=$('plantWorld');if(!stage||!world||stage.dataset.cameraReady)return;
  stage.dataset.cameraReady='1';let rx=58,rz=-25,scale=window.innerWidth<600?.58:.82,drag=null;
