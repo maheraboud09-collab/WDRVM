@@ -12,11 +12,23 @@ async function analyze(){
  const b=byId("e27-analyze");if(b)b.disabled=true;
  status("يجري إرسال بيانات هذه المنشأة إلى محرك WDRVM السحابي لتحليلها…");
  try{
-  const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{action:"analyze",org_id:cloudOrg,question}});
+  const localDb=(typeof db!=="undefined"&&db)||{};
+  const summary={
+   production:(localDb.production||[]).slice(-30),
+   faults:(localDb.faults||[]).slice(-30),
+   machines:(localDb.machines||[]).slice(-30),
+   materials:(localDb.materials||[]).slice(-30),
+   finance:(localDb.finance||[]).slice(-30),
+   energy:(localDb.energy||[]).slice(-30)
+  };
+  const prompt="أنت مستشار صناعي لمنشأة واحدة. حلل المشكلة بالاستناد إلى ملخص السجلات، وميّز الحقائق عن الافتراضات، وقدّم أسباباً محتملة وخطوات آمنة قابلة للقياس ومؤشرات متابعة. لا تدّع بيانات غير موجودة ولا تصدر أوامر للآلات. المشكلة: "+question+"\\nملخص السجلات: "+JSON.stringify(summary);
+  const {data,error}=await supabaseClient.functions.invoke("wdrvm-ai",{body:{messages:[{role:"user",content:prompt}]}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
-  byId("e27-answer").textContent=(data.answer||"لم يصل جواب.")+"\n\nالمحرك: "+(data.model||"WDRVM Cloud AI")+" | المنشأة: "+(data.organization||"");
-  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(data.answer);u.lang="ar-SA";u.rate=.94;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+  const answer=(data.text||"").trim();
+  if(!answer)throw new Error("وصل رد فارغ من محرك الذكاء الاصطناعي.");
+  byId("e27-answer").textContent=answer+"\\n\\nالمحرك: WDRVM Cloud AI | المنشأة: "+cloudOrg;
+  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(answer);u.lang="ar-SA";u.rate=.94;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
   status("تم التحليل من محرك الذكاء الاصطناعي السحابي.");
  }catch(e){status("خطأ: "+(e.message||"تعذر الاتصال بمحرك الذكاء الاصطناعي."));}
  finally{if(b)b.disabled=false}
