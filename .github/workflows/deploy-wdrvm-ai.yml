@@ -7,22 +7,20 @@ on:
       - "supabase/functions/wdrvm-ai/**"
       - "supabase/config.toml"
       - ".github/workflows/deploy-wdrvm-ai.yml"
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
-      - name: Configure server-only AI secrets
-        run: |
-          supabase secrets set --project-ref wttcukddngyxccldksrx OPENAI_API_KEY="$OPENAI_API_KEY" WDRVM_AI_MODEL="$WDRVM_AI_MODEL"
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          WDRVM_AI_MODEL: ${{ secrets.WDRVM_AI_MODEL }}
-      - name: Deploy WDRVM AI function
+      - name: Deploy WDRVM AI function when deployment credentials are configured
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' }}
         run: supabase functions deploy wdrvm-ai --project-ref wttcukddngyxccldksrx --yes
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: Explain skipped deployment
+        if: ${{ env.SUPABASE_ACCESS_TOKEN == '' }}
+        run: echo "GitHub secret SUPABASE_ACCESS_TOKEN is not configured. The function can still be deployed securely from the connected Supabase project."
