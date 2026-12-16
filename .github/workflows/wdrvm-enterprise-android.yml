@@ -1,0 +1,98 @@
+name: Build WDRVM Enterprise Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebuild/enterprise-foundation-2027
+    paths:
+      - 'wdrvm-enterprise/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/wdrvm-enterprise-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout enterprise branch
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/enterprise-foundation-2027
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Package the enterprise web application locally
+        run: |
+          test -s wdrvm-enterprise/index.html
+          rm -rf www
+          mkdir -p www
+          cp -R wdrvm-enterprise/. www/
+          test -s www/index.html
+          test -s www/manifest.webmanifest
+
+      - name: Generate a clean Android project from Capacitor config
+        run: |
+          rm -rf android
+          npx cap add android
+
+      - name: Configure Android application identity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s = re.sub(r'compileSdk(?:Version)?\s*[= ]\s*\d+', 'compileSdk 35', s)
+          s = re.sub(r'targetSdk(?:Version)?\s*[= ]\s*\d+', 'targetSdk 35', s)
+          s = re.sub(r'versionCode\s+\d+', 'versionCode 4', s)
+          s = re.sub(r'versionName\s+["\'][^"\']+["\']', 'versionName "1.3.0"', s)
+          p.write_text(s)
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          m = manifest.read_text()
+          m = m.replace('android:label="@string/app_name"', 'android:label="WDRVM Industrial Intelligence"')
+          manifest.write_text(m)
+          PY
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Build installable debug APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK package, version and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "package: name='com.wdrvm.factory2027pro'.*versionCode='4'.*versionName='1.3.0'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          sha256sum "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WDRVM-Enterprise-Android-APK-1.3.0
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
