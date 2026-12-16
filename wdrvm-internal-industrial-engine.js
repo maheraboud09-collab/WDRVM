@@ -54,8 +54,8 @@ const faults=arr("faults"),machines=arr("machines");
 const asciiDigits=s=>String(s??"").replace(/[٠-٩۰-۹]/g,ch=>({"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"}[ch]));
 const numMatch=asciiDigits(t).match(/(?:اله(?:\s+الانتاج)?|ماكينه|ماكين|رقم)\s*(\d+)/);
 const requested=numMatch?numMatch[1]:null;
-const matchedFaults=faults.filter(f=>{if(f.status==="تم الإصلاح")return false;if(!requested)return true;const label=asciiDigits([f.machine,f.machineName,f.machine_id,f.description].filter(Boolean).join(" "));return new RegExp("(^|\\\\D)"+requested+"($|\\\\D)").test(label)||norm(label).includes("رقم "+requested)});
-const machineMatches=machines.filter(m=>{if(!requested)return true;const label=asciiDigits([m.name,m.machine,m.id,m.code].filter(Boolean).join(" "));return new RegExp("(^|\\\\D)"+requested+"($|\\\\D)").test(label)});
+const matchedFaults=faults.filter(f=>{if(f.status==="تم الإصلاح")return false;if(!requested)return true;const label=asciiDigits([f.machine,f.machineName,f.machine_id,f.description].filter(Boolean).join(" "));return new RegExp("(^|\\D)"+requested+"($|\\D)").test(label)||norm(label).includes("رقم "+requested)});
+const machineMatches=machines.filter(m=>{if(!requested)return true;const label=asciiDigits([m.name,m.machine,m.id,m.code].filter(Boolean).join(" "));return new RegExp("(^|\\D)"+requested+"($|\\D)").test(label)});
 if(matchedFaults.length){
 o.push("\\nتفاصيل السجل المرتبط بالمشكلة (حقائق مسجلة):");
 matchedFaults.forEach(f=>o.push("- المعدة: "+(f.machine||"غير محددة")+" | وصف العطل: "+(f.description||"غير مسجل")+" | الأولوية: "+(f.priority||"غير محددة")+" | الحالة: "+(f.status||"غير محددة")+" | التاريخ: "+(f.date||"غير مسجل")));
