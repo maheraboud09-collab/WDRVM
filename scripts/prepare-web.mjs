@@ -12,6 +12,7 @@ const files = [
   'manifest.webmanifest',
   'sw.js',
   'wdrvm-2027-enterprise.js',
+  'wdrvm-2027-ai-client.js',
   'wdrvm-internal-industrial-engine.js'
 ];
 
