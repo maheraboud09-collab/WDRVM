@@ -267,6 +267,14 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <section id="reports" class="page"><h2>مركز التقارير والنسخ الاحتياطي</h2><div class="box"><p class="muted">تصدير نسخة كاملة من بيانات هذا الجهاز بصيغة JSON أو ملف CSV للإنتاج.</p><button class="btn primary" onclick="exportData()">تنزيل النسخة الاحتياطية الكاملة</button><button class="btn" onclick="exportProductionCSV()">تصدير الإنتاج CSV</button><button class="btn" onclick="window.print()">طباعة الصفحة</button><label>استعادة نسخة JSON سابقة</label><input type="file" id="importFile" accept=".json,application/json"><button class="btn good" onclick="importData()">استعادة البيانات من ملف</button><div class="note warn">الاستعادة تستبدل سجلات النظام الحالية على هذا الجهاز. احتفظ بنسخة احتياطية قبل الاستعادة.</div><div id="reportContent" class="note"></div></div></section>
 <section id="ai" class="page"><h2>المحلل الصناعي المساعد</h2><div class="note">يتصل هذا المحلل بمستشار WDRVM السحابي لتحليل بيانات منشأتك. عند تعذر الاتصال يعرض تحليلاً محلياً محدوداً ويوضح ذلك صراحةً.</div><div class="box"><label>صف المشكلة أو الهدف</label><textarea id="aiProblem" placeholder="مثال: ارتفاع الهدر وتوقف آلة الإنتاج..."></textarea><button class="btn primary" onclick="analyzeProblem()">تحليل المؤشرات وإظهار توصيات</button><div id="aiResult" class="note">ستظهر النتائج هنا.</div></div></section>
 <section id="admin" class="page"><h2>إدارة المنشأة وإعدادات النظام</h2><div class="box layout"><div><label>اسم المصنع / المنشأة</label><input id="factoryName" placeholder="اسم المنشأة"><label>رمز المنشأة</label><input id="factoryCode" placeholder="FACTORY-001"></div><div><label>العملة المعروضة</label><input id="currency" placeholder="ليرة سورية / USD"><label>ملاحظات المنشأة</label><textarea id="factoryNotes" placeholder="بيانات إضافية"></textarea></div></div><button class="btn primary" onclick="saveSettings()">حفظ إعدادات المنشأة</button><div class="box"><h3>إنشاء بيانات الدخول</h3><div class="note">خطوة واحدة فقط: أدخل بريداً إلكترونياً تملكه وكلمة مرور جديدة. سنربطهما ببيانات منشأتك الحالية دون إنشاء مصنع جديد، وبعدها تستخدمهما للدخول من أي هاتف أو كمبيوتر.</div><label>بريدك الإلكتروني</label><input id="factoryAccountEmail" type="email" autocomplete="email" placeholder="أدخل بريدك الذي تستطيع فتحه"><label>كلمة مرور جديدة (8 أحرف على الأقل)</label><input id="factoryAccountPassword" type="password" autocomplete="new-password" minlength="8" placeholder="اختر كلمة مرور واحفظها"><button class="btn primary" style="width:100%;margin-top:12px" onclick="secureFactoryAccount()">إنشاء البريد وكلمة المرور وربط منشأتي</button><div id="factoryAccountMessage" class="note" aria-live="polite">بيانات منشأتك محفوظة. أدخل بريدك وكلمة المرور لربطها بحسابك.</div><details style="margin-top:12px"><summary>لدي حساب سابق أو أريد استعادة كلمة المرور</summary><div class="value-actions" style="margin-top:10px"><button class="btn" onclick="loginFactoryAccount()">الدخول بحساب سابق</button><button class="btn" onclick="resetFactoryPassword()">إرسال رابط استعادة كلمة المرور</button><button class="btn danger" onclick="signOutFactory()">تسجيل الخروج من هذا الجهاز</button></div></details><div id="passwordRecoveryPanel" class="box" style="display:none;margin-top:12px"><h3>تعيين كلمة مرور جديدة</h3><label>كلمة المرور الجديدة</label><input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password"><button class="btn primary" onclick="saveRecoveredFactoryPassword()">حفظ كلمة المرور</button><div id="recoveryStatus" class="note" aria-live="polite"></div></div></div><div class="box"><h3>اشتراك المنشأة</h3><div id="mySubscription" class="note">جارٍ تحميل بيانات الاشتراك…</div><button class="btn" onclick="loadSubscriptions()">تحديث حالة الاشتراك</button></div>
+<div class="box" id="teamManagement"><h3>فريق المنشأة وصلاحيات المستخدمين</h3>
+<div class="note">إدارة أعضاء هذا المصنع فقط. لإضافة عضو، يجب أن يكون لديه حساب WDRVM مسجل مسبقاً؛ لا تتم مشاركة كلمة المرور. صلاحيات قاعدة البيانات تتحقق من دورك قبل تنفيذ أي تغيير.</div>
+<div class="layout"><div><label>بريد العضو المسجل</label><input id="teamMemberEmail" type="email" autocomplete="off" placeholder="employee@example.com"></div><div><label>الدور عند الإضافة</label><select id="teamMemberRole"><option value="employee">موظف</option><option value="viewer">مشاهد</option><option value="manager">مدير تشغيل</option><option value="admin">مدير منشأة</option></select></div></div>
+<button class="btn primary" onclick="addTeamMember()">إضافة إلى المنشأة</button>
+<button class="btn" onclick="loadTeamMembers()">تحديث قائمة الفريق</button>
+<div id="teamRoleStatus" class="note">جارٍ التحقق من صلاحياتك…</div>
+<div id="teamMembersTable" class="tablewrap">تظهر قائمة الفريق بعد الاتصال الآمن.</div>
+</div>
 <div class="box"><h3>إدارة اشتراكات جميع المصانع — مدير المنصة فقط</h3><button id="platformLoginButton" class="btn primary" onclick="sendPlatformAdminLogin()">تسجيل دخول مدير المنصة عبر البريد</button><div id="platformLoginMessage" class="note">اضغط لإرسال رابط دخول آمن إلى بريد حساب مدير المنصة.</div><div id="platformAdminStatus" class="note warn">يتم التحقق من صلاحية مدير المنصة من قاعدة البيانات.</div><div id="platformSubscriptions" class="tablewrap"></div>
 <div class="layout"><div><label>معرّف المنشأة</label><input id="subOrgId" placeholder="UUID"><label>الخطة</label><select id="subPlan"><option value="trial">تجريبي</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>حالة الاشتراك</label><select id="subStatus"><option value="trial">تجريبي</option><option value="active">فعال</option><option value="past_due">متأخر</option><option value="cancelled">ملغى</option><option value="expired">منتهي</option><option value="suspended">معلق</option></select></div><div><label>دورة الفوترة</label><select id="subCycle"><option value="">غير محددة</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>قيمة الاشتراك</label><input id="subAmount" type="number" min="0" step="0.01" value="0"><label>العملة</label><input id="subCurrency" value="USD"></div><div><label>تاريخ البداية</label><input id="subStart" type="date"><label>تاريخ الانتهاء</label><input id="subEnd" type="date"><label>ملاحظات</label><input id="subNotes" placeholder="ملاحظات إدارية"></div></div><button class="btn primary" onclick="adminSetSubscription()">حفظ الاشتراك</button></div><div class="box"><h3>حالة التخزين</h3><div id="storageStatus" class="muted">التخزين المحلي لهذا المتصفح.</div></div></section>
 <section id="value" class="page"><h2>دراسة الأثر المالي والعائد المتوقع</h2><div class="value-intro"><b>منظور مدير المصنع:</b> لا نطلب شراء برنامج بناءً على وعود عامة. أدخل أرقام مصنعك الفعلية وحدد نسب التحسين المراد اختبارها؛ سيحسب النظام التوفير والتكلفة وفترة الاسترداد. <b>النتائج تقديرية وليست ضماناً للأرباح</b>، ويجب إثباتها بتجربة تشغيلية ومقارنة خط أساس موثق.</div><div class="box"><h3>1) خط الأساس الشهري للمصنع</h3><div class="value-grid"><div><label>تكلفة ساعة توقف المصنع</label><input id="roiDowntimeCost" type="number" min="0" value="0"><div class="value-small">الإنتاج المفقود + كلفة التعطل المباشرة لكل ساعة.</div></div><div><label>ساعات التوقف غير المخطط شهرياً</label><input id="roiDowntimeHours" type="number" min="0" step="0.1" value="0"></div><div><label>تكلفة الهدر والتالف شهرياً</label><input id="roiWasteCost" type="number" min="0" value="0"></div><div><label>فاتورة الطاقة الشهرية</label><input id="roiEnergyCost" type="number" min="0" value="0"></div><div><label>اشتراك WDRVM الشهري</label><input id="roiSubscription" type="number" min="0" value="0"></div><div><label>تكلفة التهيئة والتدريب لمرة واحدة</label><input id="roiSetup" type="number" min="0" value="0"></div></div></div><div class="box" style="margin-top:14px"><h3>2) افتراضات التحسين المراد اختبارها</h3><div class="value-grid"><div><label>خفض ساعات التوقف المتوقع %</label><input id="roiDowntimeReduction" type="number" min="0" max="100" value="10"></div><div><label>خفض الهدر المتوقع %</label><input id="roiWasteReduction" type="number" min="0" max="100" value="5"></div><div><label>خفض استهلاك الطاقة المتوقع %</label><input id="roiEnergyReduction" type="number" min="0" max="100" value="3"></div><div><label>العملة</label><input id="roiCurrency" value="USD" maxlength="12"></div></div><div class="value-actions"><button class="btn primary" onclick="calculateROI(true)">احسب العائد واحفظ الافتراضات</button><button class="btn" onclick="resetROI()">إعادة ضبط الحاسبة</button><button class="btn good" onclick="window.print()">طباعة دراسة الجدوى</button></div></div><div class="grid" style="margin-top:14px"><div class="card value-highlight"><div class="metric">التوفير الشهري المتوقع</div><div class="value-result" id="roiMonthlySaving">—</div><div class="value-small">قبل خصم الاشتراك.</div></div><div class="card"><div class="metric">صافي الأثر الشهري بعد الاشتراك</div><div class="value-result" id="roiNetMonthly">—</div></div><div class="card"><div class="metric">صافي الأثر في أول 12 شهراً</div><div class="value-result" id="roiFirstYear">—</div></div><div class="card"><div class="metric">استرداد تكلفة التهيئة</div><div class="value-result" id="roiPayback">—</div></div></div><div class="box"><h3>3) ملخص قرار الإدارة</h3><div id="roiNarrative" class="note">أدخل بيانات المصنع ثم احسب العائد.</div><div class="value-small">الحساب يجمع وفر التوقف والهدر والطاقة، ثم يخصم الاشتراك والتهيئة. لا يحتسب إيرادات إضافية أو وفورات غير مدخلة.</div></div></section></main><footer>WDRVM 2027 • Industrial Management Platform • حالة الاتصال بالسحابة موضحة أعلى الصفحة؛ بيانات العرض التوضيحي محلية فقط.</footer>
@@ -303,6 +311,7 @@ async function initCloud(){
   await syncCloud();
   // Refresh subscription and platform-admin status after the authenticated session is loaded.
   await loadSubscriptions();
+  await loadTeamMembers();
  }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
 }
 let cloudSyncPending=false,cloudRetryTimer=null,cloudRetryDelay=3000;
@@ -696,6 +705,53 @@ async function sendPlatformAdminLogin(){
   if(message)message.textContent='تم إرسال الرابط. افتح بريدك واضغط رابط تسجيل الدخول.';
  }catch(e){if(message)message.textContent='فشل الإرسال: '+(e.message||String(e));}
  finally{if(button)button.disabled=false;}
+}
+async function loadTeamMembers(){
+ const status=$('teamRoleStatus'),table=$('teamMembersTable');
+ if(!cloudUser||!cloudOrg){status.textContent='الاتصال السحابي غير جاهز.';table.textContent='';return}
+ status.textContent='جارٍ تحميل أعضاء المنشأة والتحقق من الدور…';
+ const roleRes=await supabaseClient.rpc('wdrvm_my_role',{p_org:cloudOrg});
+ if(roleRes.error){status.textContent='تعذر التحقق من الدور: '+roleRes.error.message;table.textContent='';return}
+ const myRole=roleRes.data||'غير محدد';
+ status.textContent='دور حسابك في هذه المنشأة: '+({owner:'مالك المنشأة',admin:'مدير منشأة',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد'}[myRole]||myRole);
+ const result=await supabaseClient.rpc('wdrvm_list_members',{p_org:cloudOrg});
+ if(result.error){table.textContent='لا يمكن عرض الفريق بهذا الدور أو تعذر الاتصال: '+result.error.message;return}
+ const canManage=myRole==='owner'||myRole==='admin';
+ const rows=result.data||[];
+ if(!rows.length){table.textContent='لا يوجد أعضاء مسجلون.';return}
+ table.innerHTML='<table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>تاريخ الانضمام</th><th>الإجراءات</th></tr></thead><tbody>'+
+ rows.map(m=>{
+  const isOwner=m.role==='owner';
+  const roleControl=canManage&&!isOwner?'<select id="team-role-'+m.user_id+'"><option value="admin" '+(m.role==='admin'?'selected':'')+'>مدير منشأة</option><option value="manager" '+(m.role==='manager'?'selected':'')+'>مدير تشغيل</option><option value="employee" '+(m.role==='employee'?'selected':'')+'>موظف</option><option value="viewer" '+(m.role==='viewer'?'selected':'')+'>مشاهد</option></select>':({owner:'مالك',admin:'مدير منشأة',manager:'مدير تشغيل',employee:'موظف',viewer:'مشاهد'}[m.role]||esc(m.role));
+  const actions=canManage&&!isOwner?'<button class="btn" onclick="changeTeamRole(\''+m.user_id+'\')">حفظ الدور</button> <button class="btn danger" onclick="removeTeamMember(\''+m.user_id+'\')">إزالة</button>':'—';
+  return '<tr><td>'+esc(m.display_name)+'</td><td>'+esc(m.email)+'</td><td>'+roleControl+'</td><td>'+esc(m.joined_at?new Date(m.joined_at).toLocaleDateString('ar'): '—')+'</td><td>'+actions+'</td></tr>';
+ }).join('')+'</tbody></table>';
+ if(!canManage){status.textContent+=' — يمكنك الاطلاع فقط؛ الإضافة وتعديل الأدوار للمالك أو المدير.'}
+}
+async function addTeamMember(){
+ const email=$('teamMemberEmail').value.trim().toLowerCase(),role=$('teamMemberRole').value;
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return alert('أدخل بريداً إلكترونياً صحيحاً.');
+ if(!cloudOrg||!cloudUser)return alert('انتظر اتصال المنشأة أولاً.');
+ if(!confirm('إضافة الحساب '+email+' إلى هذه المنشأة بدور '+role+'؟'))return;
+ const r=await supabaseClient.rpc('wdrvm_add_member_by_email',{p_org:cloudOrg,p_email:email,p_role:role});
+ if(r.error)return alert('تعذرت الإضافة: '+r.error.message);
+ $('teamMemberEmail').value='';
+ alert('تمت إضافة العضو إلى المنشأة.');
+ await loadTeamMembers();
+}
+async function changeTeamRole(userId){
+ const select=$('team-role-'+userId);if(!select)return;
+ const role=select.value;
+ if(!confirm('تأكيد تغيير صلاحية هذا العضو إلى '+role+'؟'))return;
+ const r=await supabaseClient.rpc('wdrvm_update_member_role',{p_org:cloudOrg,p_user_id:userId,p_role:role});
+ if(r.error)return alert('تعذر تغيير الصلاحية: '+r.error.message);
+ await loadTeamMembers();
+}
+async function removeTeamMember(userId){
+ if(!confirm('إزالة هذا العضو من المنشأة؟ لن يحذف حسابه الشخصي أو سجلات المصانع الأخرى.'))return;
+ const r=await supabaseClient.rpc('wdrvm_remove_member',{p_org:cloudOrg,p_user_id:userId});
+ if(r.error)return alert('تعذرت إزالة العضو: '+r.error.message);
+ await loadTeamMembers();
 }
 async function loadSubscriptions(){
  const mine=$('mySubscription'),admin=$('platformAdminStatus'),list=$('platformSubscriptions');
