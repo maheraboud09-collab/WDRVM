@@ -64,6 +64,33 @@ tr:hover td{background:rgba(29,77,105,.5)}
 @media(max-width:700px){.card:hover,.box:hover{transform:none}nav button{box-shadow:0 3px 0 #06101d,0 6px 12px #0004}.card,.box{border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+/* Interactive 3D plant floor */
+.plant3d-panel{margin:18px 0 16px;padding:20px;overflow:hidden}
+.plant3d-head,.plant3d-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.plant3d-head h3{font-size:20px;margin:10px 0 3px}
+.plant3d-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.plant3d-legend span{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 12px currentColor}
+.dot.running{background:#48d597;color:#48d597}.dot.stopped{background:#ff647c;color:#ff647c}.dot.service{background:#ffc766;color:#ffc766}
+.plant3d-stage{height:320px;position:relative;margin:18px 0 12px;border:1px solid #3b6687;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1a4565 0,#0a2038 65%,#071426 100%);perspective:900px;isolation:isolate}
+.plant3d-grid{position:absolute;inset:-20%;opacity:.25;background-image:linear-gradient(#6bd8ef44 1px,transparent 1px),linear-gradient(90deg,#6bd8ef44 1px,transparent 1px);background-size:38px 38px;transform:rotateX(58deg) rotateZ(-12deg) scale(1.25);transform-origin:center 65%;mask-image:linear-gradient(transparent,#000 22%,#000 85%,transparent)}
+.plant3d-machines{position:absolute;inset:20px 18px 42px;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:22px;align-content:center;align-items:center;z-index:1}
+.plant3d-unit{position:relative;min-height:112px;padding:12px 10px 10px;border:1px solid #6aa9c777;border-radius:10px;background:linear-gradient(145deg,#244f70,#102a46 70%);box-shadow:0 8px 0 #07182b,0 15px 20px #0007,inset 0 1px 0 #ffffff35;transform:translateY(-5px) rotateX(8deg);transition:transform .2s,filter .2s;cursor:pointer;text-align:center}
+.plant3d-unit:before{content:"";position:absolute;left:8px;right:8px;top:-10px;height:10px;background:linear-gradient(90deg,#3b7599,#8bd2dc);transform:skewX(-38deg);border-radius:3px 3px 0 0;filter:brightness(.85)}
+.plant3d-unit:after{content:"";position:absolute;right:-9px;top:-5px;bottom:7px;width:9px;background:#0b2038;transform:skewY(-42deg);border-radius:0 3px 3px 0}
+.plant3d-unit:hover{transform:translateY(-11px) rotateX(5deg) scale(1.035);filter:brightness(1.18)}
+.plant3d-unit .machine-icon{font-size:25px;display:block;margin-bottom:5px;filter:drop-shadow(0 4px 5px #0008)}
+.plant3d-unit strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.plant3d-unit small{display:block;color:#b8cce0;font-size:11px;margin-top:5px}
+.plant3d-unit .state{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:10px;padding:3px 8px;border-radius:20px;background:#071a2a}
+.plant3d-unit.is-running{border-color:#48d59788}.plant3d-unit.is-stopped{border-color:#ff647c}.plant3d-unit.is-service{border-color:#ffc766}
+.plant3d-unit.is-running .state{color:#7ef0ba}.plant3d-unit.is-stopped .state{color:#ff8da0}.plant3d-unit.is-service .state{color:#ffdb91}
+.plant3d-empty{grid-column:1/-1;text-align:center;color:#c0d5e8;padding:40px 10px;line-height:2}
+.plant3d-floor-label{position:absolute;bottom:10px;left:15px;font-size:10px;letter-spacing:2px;color:#75a7c7;opacity:.65}
+.plant3d-footer{font-size:12px;color:var(--muted)}
+@media(max-width:600px){.plant3d-stage{height:390px}.plant3d-machines{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;inset:20px 12px 38px}.plant3d-unit{min-height:105px;padding:10px 6px}.plant3d-legend{gap:9px}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#071b33">
@@ -88,7 +115,13 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <div class="card"><div class="metric">العاملون</div><div class="value" id="mWorkers">0</div><div class="sub">ضمن سجل الموارد البشرية</div></div>
 <div class="card"><div class="metric">قيمة المخزون التقديرية</div><div class="value" id="mStock">0</div><div class="sub">حسب أسعار الوحدات المدخلة</div></div>
 <div class="card"><div class="metric">طلبات قيد المتابعة</div><div class="value" id="mOrders">0</div><div class="sub">طلبات غير مكتملة</div></div>
-</div><div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
+</div>
+<section class="box plant3d-panel" aria-label="المشهد الثلاثي الأبعاد للمصنع">
+ <div class="plant3d-head"><div><span class="pill">LIVE OPERATIONS</span><h3>المصنع ثلاثي الأبعاد</h3><div class="sub">تمثيل بصري مباشر لحالة الآلات المسجلة في المنشأة</div></div><div class="plant3d-legend"><span><i class="dot running"></i> تعمل</span><span><i class="dot stopped"></i> متوقفة</span><span><i class="dot service"></i> تحتاج صيانة</span></div></div>
+ <div class="plant3d-stage"><div class="plant3d-grid"></div><div class="plant3d-machines" id="plant3D"><div class="plant3d-empty">أضف الآلات من قسم إدارة الآلات لتظهر هنا على أرضية المصنع.</div></div><div class="plant3d-floor-label">WDRVM • PRODUCTION FLOOR</div></div>
+ <div class="plant3d-footer"><span id="plant3DStats">بانتظار بيانات الآلات</span><button class="btn" onclick="showPage('machines')">إدارة الآلات ←</button></div>
+</section>
+<div class="layout"><div class="box"><h3>مؤشرات التشغيل</h3><div id="opsSummary" class="muted">أضف بيانات التشغيل لعرض المؤشرات.</div></div><div class="box"><h3>تنبيهات المتابعة</h3><div id="alerts" class="muted">لا توجد تنبيهات بعد.</div></div></div></section>
 <section id="production" class="page"><h2>إدارة الإنتاج والتخطيط</h2><div class="box"><div class="layout"><div><label>المنتج / الصنف</label><input id="productName" placeholder="اسم المنتج"><label>الكمية المنتجة</label><input id="productionQty" type="number" min="0" placeholder="0"></div><div><label>كمية الهدر</label><input id="productionWaste" type="number" min="0" placeholder="0"><label>تاريخ الإنتاج</label><input id="productionDate" type="date"></div></div><button class="btn primary" onclick="addProduction()">حفظ سجل الإنتاج</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المنتج</th><th>الإنتاج</th><th>الهدر</th><th>كفاءة الإنتاج</th><th>إجراء</th></tr></thead><tbody id="productionTable"></tbody></table></div></section>
 <section id="machines" class="page"><h2>إدارة الأصول والآلات</h2><div class="box layout"><div><label>اسم / رمز الآلة</label><input id="machineName" placeholder="مثال: M-01"><label>القسم</label><input id="machineDept" placeholder="القسم"></div><div><label>حالة الآلة</label><select id="machineStatus"><option>تعمل</option><option>متوقفة</option><option>تحتاج صيانة</option></select><label>تاريخ آخر صيانة</label><input id="machineService" type="date"></div></div><button class="btn primary" onclick="addMachine()">إضافة آلة</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>القسم</th><th>الحالة</th><th>آخر صيانة</th><th>إجراء</th></tr></thead><tbody id="machineTable"></tbody></table></div></section>
 <section id="maintenance" class="page"><h2>الصيانة وإدارة الأعطال</h2><div class="box layout"><div><label>الآلة</label><input id="faultMachine" placeholder="اسم الآلة"><label>الأولوية</label><select id="faultPriority"><option>عادي</option><option>متوسط</option><option>عاجل</option></select></div><div><label>وصف العطل والإجراء المطلوب</label><textarea id="faultDescription" placeholder="وصف المشكلة..."></textarea><label>الحالة</label><select id="faultStatus"><option>مفتوح</option><option>قيد الإصلاح</option><option>تم الإصلاح</option></select></div></div><button class="btn primary" onclick="addFault()">تسجيل العطل</button><div class="tablewrap"><table><thead><tr><th>الآلة</th><th>الوصف</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="faultTable"></tbody></table></div></section>
@@ -197,7 +230,27 @@ function addOrder(){let no=$('orderNo').value.trim(),client=$('orderClient').val
 function addFinance(){let amount=num($('finAmount').value),name=$('finName').value.trim();if(!name||amount<=0)return alert('أدخل البند والمبلغ');db.finance.push({type:$('finType').value,name,amount,date:$('finDate').value||today()});persist();$('finName').value='';$('finAmount').value=''}
 function addEnergy(){let source=$('energySource').value.trim(),qty=num($('energyQty').value),rate=num($('energyRate').value);if(!source||qty<=0||rate<0)return alert('أدخل المصدر والاستهلاك وتأكد أن التعرفة غير سالبة');db.energy.push({source,qty,rate,date:$('energyDate').value||today()});persist();['energySource','energyQty','energyRate'].forEach(id=>$(id).value='')}
 function table(id,html){$(id).innerHTML=html}
+function renderPlant3D(){
+ const host=$('plant3D');if(!host)return;
+ const machines=Array.isArray(db.machines)?db.machines:[];
+ const openFaults=(db.faults||[]).filter(f=>f.status!=='تم الإصلاح');
+ const norm=s=>String(s||'').trim().toLocaleLowerCase('ar');
+ const counts={running:0,stopped:0,service:0};
+ host.innerHTML=machines.length?machines.map((m,i)=>{
+  const status=String(m.status||'غير محدد');
+  const stopped=/متوقف/.test(status),needs=/صيان/.test(status);
+  const state=stopped?'stopped':needs?'service':'running';
+  counts[state]++;
+  const fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
+  const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل';
+  const icon=stopped?'⛔':needs?'🛠️':'⚙️';
+  const extra=fault?' • عطل مفتوح':'';
+  return '<button type="button" class="plant3d-unit is-'+state+'" onclick="showPage(\'machines\')" title="فتح سجل الآلات: '+esc(m.name)+'"><span class="machine-icon">'+icon+'</span><strong>'+esc(m.name)+'</strong><small>'+esc(m.dept||'قسم غير محدد')+'</small><span class="state"><i class="dot '+state+'"></i>'+label+extra+'</span></button>';
+ }).join(''):'<div class="plant3d-empty">لا توجد آلات مسجلة بعد.<br>أضف الآلات من قسم إدارة الآلات لتكوين مخطط المصنع.</div>';
+ const el=$('plant3DStats');if(el)el.textContent='إجمالي '+machines.length+' آلة • تعمل '+counts.running+' • متوقفة '+counts.stopped+' • تحتاج صيانة '+counts.service+' • أعطال مفتوحة '+openFaults.length;
+}
 function render(){
+renderPlant3D();
 $('mProd').textContent=db.production.reduce((s,x)=>s+num(x.qty),0).toLocaleString();
 $('mFault').textContent=db.faults.filter(x=>x.status!=='تم الإصلاح').length;
 $('mMachines').textContent=db.machines.length;$('mWorkers').textContent=db.workers.length;
