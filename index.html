@@ -257,10 +257,11 @@ function renderPlant3D(){
  const counts={running:0,stopped:0,service:0};
  host.innerHTML=machines.length?machines.map((m,i)=>{
   const status=String(m.status||'غير محدد');
-  const stopped=/متوقف/.test(status),needs=/صيان/.test(status);
+  const fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
+  const stopped=/متوقف/.test(status);
+  const needs=/صيان/.test(status)||!!fault;
   const state=stopped?'stopped':needs?'service':'running';
   counts[state]++;
-  const fault=openFaults.find(f=>norm(f.machine)===norm(m.name));
   const label=stopped?'متوقفة':needs?'تحتاج صيانة':'تعمل';
   const icon=stopped?'⛔':needs?'🛠️':'⚙️';
   const extra=fault?' • عطل مفتوح':'';
@@ -444,5 +445,5 @@ if ('serviceWorker' in navigator) {
 </script>
 <script src="./wdrvm-2027-enterprise.js?v=2027.12.16.2"></script>
 <script src="./wdrvm-2027-ai-client.js?v=2027.12.16.3"></script>
-<script src="./wdrvm-internal-industrial-engine.js?v=2027.12.16.8"></script>
+<script src="./wdrvm-internal-industrial-engine.js?v=2027.12.16.9"></script>
 </body></html>
