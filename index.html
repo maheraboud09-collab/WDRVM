@@ -274,6 +274,8 @@ tr:hover td{background:rgba(29,77,105,.5)}
 <button class="btn" onclick="loadTeamMembers()">تحديث قائمة الفريق</button>
 <div id="teamRoleStatus" class="note">جارٍ التحقق من صلاحياتك…</div>
 <div id="teamMembersTable" class="tablewrap">تظهر قائمة الفريق بعد الاتصال الآمن.</div>
+<div class="layout" style="margin-top:14px"><div><h4>سجل تغييرات الصلاحيات</h4><p class="note">آخر 50 تغييراً مسجلاً على عضويات هذه المنشأة. يظهر السجل للمالك والمدير ومدير التشغيل وفق سياسة قاعدة البيانات.</p><button class="btn" onclick="loadTeamAudit()">تحديث سجل التدقيق</button></div></div>
+<div id="teamAuditTable" class="tablewrap">سجل التدقيق لم يُحمّل بعد.</div>
 </div>
 <div class="box"><h3>إدارة اشتراكات جميع المصانع — مدير المنصة فقط</h3><button id="platformLoginButton" class="btn primary" onclick="sendPlatformAdminLogin()">تسجيل دخول مدير المنصة عبر البريد</button><div id="platformLoginMessage" class="note">اضغط لإرسال رابط دخول آمن إلى بريد حساب مدير المنصة.</div><div id="platformAdminStatus" class="note warn">يتم التحقق من صلاحية مدير المنصة من قاعدة البيانات.</div><div id="platformSubscriptions" class="tablewrap"></div>
 <div class="layout"><div><label>معرّف المنشأة</label><input id="subOrgId" placeholder="UUID"><label>الخطة</label><select id="subPlan"><option value="trial">تجريبي</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>حالة الاشتراك</label><select id="subStatus"><option value="trial">تجريبي</option><option value="active">فعال</option><option value="past_due">متأخر</option><option value="cancelled">ملغى</option><option value="expired">منتهي</option><option value="suspended">معلق</option></select></div><div><label>دورة الفوترة</label><select id="subCycle"><option value="">غير محددة</option><option value="monthly">شهري</option><option value="yearly">سنوي</option></select><label>قيمة الاشتراك</label><input id="subAmount" type="number" min="0" step="0.01" value="0"><label>العملة</label><input id="subCurrency" value="USD"></div><div><label>تاريخ البداية</label><input id="subStart" type="date"><label>تاريخ الانتهاء</label><input id="subEnd" type="date"><label>ملاحظات</label><input id="subNotes" placeholder="ملاحظات إدارية"></div></div><button class="btn primary" onclick="adminSetSubscription()">حفظ الاشتراك</button></div><div class="box"><h3>حالة التخزين</h3><div id="storageStatus" class="muted">التخزين المحلي لهذا المتصفح.</div></div></section>
@@ -312,6 +314,7 @@ async function initCloud(){
   // Refresh subscription and platform-admin status after the authenticated session is loaded.
   await loadSubscriptions();
   await loadTeamMembers();
+  await loadTeamAudit();
  }catch(e){cloudMessage('التخزين المحلي يعمل؛ تعذر الاتصال السحابي: '+(e.message||e));}
 }
 let cloudSyncPending=false,cloudRetryTimer=null,cloudRetryDelay=3000;
@@ -728,6 +731,20 @@ async function loadTeamMembers(){
  }).join('')+'</tbody></table>';
  if(!canManage){status.textContent+=' — يمكنك الاطلاع فقط؛ الإضافة وتعديل الأدوار للمالك أو المدير.'}
 }
+async function loadTeamAudit(){
+ const box=$('teamAuditTable');if(!box)return;
+ if(!cloudUser||!cloudOrg){box.textContent='الاتصال السحابي غير جاهز.';return}
+ box.textContent='جارٍ تحميل سجل تغييرات الصلاحيات…';
+ const r=await supabaseClient.from('wdrvm_membership_audit')
+  .select('actor_user_id,target_user_id,action,old_role,new_role,created_at')
+  .eq('organization_id',cloudOrg).order('created_at',{ascending:false}).limit(50);
+ if(r.error){box.textContent='تعذر تحميل سجل التدقيق: '+r.error.message;return}
+ const rows=r.data||[];
+ if(!rows.length){box.textContent='لا توجد تغييرات مسجلة على عضويات هذه المنشأة.';return}
+ const labels={member_added:'إضافة عضو',member_removed:'إزالة عضو',role_changed:'تغيير صلاحية'};
+ box.innerHTML='<table><thead><tr><th>التاريخ</th><th>العملية</th><th>منفذ العملية</th><th>الحساب المستهدف</th><th>الدور السابق</th><th>الدور الجديد</th></tr></thead><tbody>'+
+ rows.map(x=>'<tr><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString('ar'):'—')+'</td><td>'+esc(labels[x.action]||x.action)+'</td><td>'+esc(String(x.actor_user_id||'').slice(0,8)||'—')+'</td><td>'+esc(String(x.target_user_id||'').slice(0,8)||'—')+'</td><td>'+esc(x.old_role||'—')+'</td><td>'+esc(x.new_role||'—')+'</td></tr>').join('')+'</tbody></table>';
+}
 async function addTeamMember(){
  const email=$('teamMemberEmail').value.trim().toLowerCase(),role=$('teamMemberRole').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('أدخل بريداً إلكترونياً صحيحاً.');
@@ -761,7 +778,7 @@ async function loadSubscriptions(){
  const row=(own.data||[]).find(x=>x.organization_id===cloudOrg);
  mine.textContent=row?('المنشأة: '+row.organization_name+' | الخطة: '+row.plan+' | الحالة: '+row.status+' | البداية: '+(row.starts_at||'—')+' | الانتهاء: '+(row.ends_at||'مفتوح')+' | القيمة: '+row.amount+' '+row.currency):'لا يوجد اشتراك مسجل لهذه المنشأة.';
  const all=await supabaseClient.rpc('wdrvm_admin_list_subscriptions');
- if(all.error){admin.textContent='لوحة مدير المنصة مقفلة: '+all.error.message+' | معرّف جلسة الدخول الحالي: '+(cloudUser?.id||'غير متاح');list.innerHTML='';return}
+ if(all.error){admin.textContent='لوحة مدير المنصة مقفلة: '+all.error.message;list.innerHTML='';return}
  admin.textContent='تم التحقق من صلاحية مدير المنصة. عدد المنشآت: '+(all.data||[]).length;
  list.innerHTML='<table><thead><tr><th>المنشأة</th><th>الخطة</th><th>الحالة</th><th>الدورة</th><th>الانتهاء</th><th>المعرّف</th></tr></thead><tbody>'+(all.data||[]).map(x=>'<tr><td>'+esc(x.organization_name)+'</td><td>'+esc(x.plan)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.billing_cycle||'—')+'</td><td>'+esc(x.ends_at||'—')+'</td><td><button class="btn" onclick="selectSubscription(\''+esc(x.organization_id)+'\')">اختيار</button></td></tr>').join('')+'</tbody></table>';
 }
