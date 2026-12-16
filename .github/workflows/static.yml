@@ -31,9 +31,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
-          name: wdrvm-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: github-pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-        with:
-          artifact_name: wdrvm-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
