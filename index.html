@@ -208,20 +208,21 @@ const SUPABASE_KEY='sb_publishable_yGNnnpejccg4jxk-_Knduw_vccSmq0L';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let cloudUser=null, cloudOrg=null, cloudBusy=false;
 const cloudMessage=(msg,ok=false)=>{const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=ok?'#48d597':'#ffc766'}};
+const cloudRequest=(request,label,ms=15000)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error(label+': انتهت مهلة الاتصال')),ms);Promise.resolve(request).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})});
 async function initCloud(){
  if(localStorage.getItem('wdrvm_demo_mode')==='1'){cloudMessage('وضع العرض التوضيحي — البيانات افتراضية ومحفوظة محلياً فقط',true);return}
  try{
-  let {data:{session},error}=await supabaseClient.auth.getSession(); if(error)throw error;
-  if(!session){const sign=await supabaseClient.auth.signInAnonymously();if(sign.error)throw sign.error;session=sign.data.session;}
+  let {data:{session},error}=await cloudRequest(supabaseClient.auth.getSession(),'قراءة جلسة الدخول'); if(error)throw error;
+  if(!session){const sign=await cloudRequest(supabaseClient.auth.signInAnonymously(),'إنشاء جلسة آمنة');if(sign.error)throw sign.error;session=sign.data.session;}
   cloudUser=session.user;
-  const boot=await supabaseClient.rpc('wdrvm_bootstrap_org',{p_name:settings.name||'مصنعي'});if(boot.error)throw boot.error;
+  const boot=await cloudRequest(supabaseClient.rpc('wdrvm_bootstrap_org',{p_name:settings.name||'مصنعي'}),'تهيئة المنشأة');if(boot.error)throw boot.error;
   cloudOrg=boot.data;
   // Never copy data left by a different signed-in user into this tenant.
   const previousUser=localStorage.getItem('wdrvm_last_cloud_user');
   const previousOrg=localStorage.getItem('wdrvm_last_cloud_org');
   const identityChanged=(previousUser&&previousUser!==cloudUser.id)||(previousOrg&&previousOrg!==cloudOrg);
   if(identityChanged)keys.forEach(k=>{db[k]=[];localStorage.setItem(k,'[]')});
-  const loaded=await supabaseClient.from('wdrvm_records').select('id,category,data').eq('org_id',cloudOrg);
+  const loaded=await cloudRequest(supabaseClient.from('wdrvm_records').select('id,category,data').eq('org_id',cloudOrg),'تحميل سجلات المنشأة');
   if(loaded.error)throw loaded.error;
   const seen=new Set();
   for(const row of loaded.data||[]){if(keys.includes(row.category)&&Array.isArray(row.data)){db[row.category]=row.data;seen.add(row.category)}}
@@ -247,10 +248,10 @@ async function syncCloud(){
    cloudSyncPending=false;
    for(const k of keys){
     const snapshot=JSON.stringify(db[k]);
-    const found=await supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle();
+    const found=await cloudRequest(supabaseClient.from('wdrvm_records').select('id').eq('org_id',cloudOrg).eq('category',k).limit(1).maybeSingle(),'مزامنة '+k);
     if(found.error)throw found.error;
     const payload={user_id:cloudUser.id,org_id:cloudOrg,category:k,data:JSON.parse(snapshot)};
-    const saved=found.data?await supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):await supabaseClient.from('wdrvm_records').insert(payload);
+    const saved=await cloudRequest(found.data?supabaseClient.from('wdrvm_records').update(payload).eq('id',found.data.id):supabaseClient.from('wdrvm_records').insert(payload),'حفظ '+k);
     if(saved.error)throw saved.error;
     if(JSON.stringify(db[k])!==snapshot)cloudSyncPending=true;
    }
