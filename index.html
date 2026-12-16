@@ -322,9 +322,20 @@ function saveRecipe(){
  $('recipeQty').value='';$('recipeUnit').value='';persist();
 }
 function renderRecipes(){
- const sel=$('recipeMaterial');if(sel){const current=sel.value;sel.innerHTML='<option value="">اختر مادة</option>'+db.materials.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+' — متاح '+num(m.qty)+'</option>').join('');if(db.materials.some(m=>m.name===current))sel.value=current}
- const rows=[];db.materials.forEach(m=>(Array.isArray(m.recipes)?m.recipes:[]).forEach((r,i)=>rows.push({material:m.name,...r,index:i})));
- const body=$('recipeTable');if(body)body.innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.product)+'</td><td>'+esc(r.material)+'</td><td>'+num(r.qtyPerUnit)+'</td><td>'+esc(r.unit||'—')+'</td><td><button class="btn danger" onclick="removeRecipe(\\''+esc(r.material).replace(/\\'/g,"\\\\'")+'\\','+r.index+')">حذف</button></td></tr>').join(''):'<tr><td colspan="5">لم تُعرّف وصفات مواد بعد.</td></tr>';
+ const sel=$('recipeMaterial');
+ if(sel){
+  const current=sel.value;
+  sel.innerHTML='<option value="">اختر مادة</option>'+db.materials.map(m=>'<option value="'+esc(m.name)+'">'+esc(m.name)+' — متاح '+num(m.qty)+'</option>').join('');
+  if(db.materials.some(m=>m.name===current))sel.value=current;
+ }
+ const rows=[];
+ db.materials.forEach(m=>(Array.isArray(m.recipes)?m.recipes:[]).forEach((r,i)=>rows.push({material:m.name,...r,index:i})));
+ const body=$('recipeTable');
+ if(!body)return;
+ body.innerHTML=rows.length?rows.map(r=>{
+  const materialKey=encodeURIComponent(String(r.material)).replace(/'/g,'%27');
+  return '<tr><td>'+esc(r.product)+'</td><td>'+esc(r.material)+'</td><td>'+num(r.qtyPerUnit)+'</td><td>'+esc(r.unit||'—')+'</td><td><button class="btn danger" onclick="removeRecipe(decodeURIComponent(\''+materialKey+'\'),'+r.index+')">حذف</button></td></tr>';
+ }).join(''):'<tr><td colspan="5">لم تُعرّف وصفات مواد بعد.</td></tr>';
 }
 function removeRecipe(materialName,index){const m=db.materials.find(x=>x.name===materialName);if(!m||!Array.isArray(m.recipes))return;if(!confirm('حذف هذا المكوّن من وصفة المنتج؟'))return;m.recipes.splice(index,1);persist()}
 function startWorkOrder(index){
